@@ -1,0 +1,26 @@
+device Tesla T4
+H conversations 6 targets 24 trials 309 mean target words 31.9
+H mean history words 0 0
+H mean history words 1 28.6
+H mean history words 3 73.9
+H mean history words 10 189.9
+H {"model": "ModernBERT-base", "n": 4, "hist": 0, "trials": 201, "pkt": 65.7, "gained": 0, "lost": 0, "word1": 58.0, "word5": 78.7, "repeated_words": 143, "repeated_word5": 39.2, "tokens": 42, "ms": 20.3}
+H {"model": "ModernBERT-base", "n": 4, "hist": 1, "trials": 201, "pkt": 77.1, "gained": 24, "lost": 1, "word1": 66.4, "word5": 84.9, "repeated_words": 143, "repeated_word5": 60.8, "tokens": 79, "ms": 21.0}
+H {"model": "ModernBERT-base", "n": 4, "hist": 3, "trials": 201, "pkt": 88.1, "gained": 45, "lost": 0, "word1": 70.4, "word5": 88.8, "repeated_words": 143, "repeated_word5": 76.2, "tokens": 139, "ms": 22.4}
+H {"model": "ModernBERT-base", "n": 4, "hist": 10, "trials": 201, "pkt": 91.5, "gained": 54, "lost": 2, "word1": 70.9, "word5": 90.5, "repeated_words": 143, "repeated_word5": 86.7, "tokens": 299, "ms": 36.2}
+H {"model": "ModernBERT-base", "n": 8, "hist": 0, "trials": 108, "pkt": 34.3, "gained": 0, "lost": 0, "word1": 55.6, "word5": 77.3, "repeated_words": 145, "repeated_word5": 35.2, "tokens": 42, "ms": 19.0}
+H {"model": "ModernBERT-base", "n": 8, "hist": 1, "trials": 108, "pkt": 58.3, "gained": 26, "lost": 0, "word1": 65.0, "word5": 83.8, "repeated_words": 145, "repeated_word5": 62.1, "tokens": 79, "ms": 20.3}
+H {"model": "ModernBERT-base", "n": 8, "hist": 3, "trials": 108, "pkt": 74.1, "gained": 44, "lost": 1, "word1": 68.9, "word5": 88.5, "repeated_words": 145, "repeated_word5": 77.2, "tokens": 139, "ms": 27.0}
+H {"model": "ModernBERT-base", "n": 8, "hist": 10, "trials": 108, "pkt": 80.6, "gained": 50, "lost": 0, "word1": 69.8, "word5": 89.4, "repeated_words": 145, "repeated_word5": 85.5, "tokens": 298, "ms": 35.6}
+H {"model": "ModernBERT-large", "n": 4, "hist": 0, "trials": 201, "pkt": 70.6, "gained": 0, "lost": 0, "word1": 63.3, "word5": 80.7, "repeated_words": 143, "repeated_word5": 41.3, "tokens": 42, "ms": 23.2}
+H {"model": "ModernBERT-large", "n": 4, "hist": 1, "trials": 201, "pkt": 81.1, "gained": 21, "lost": 0, "word1": 71.0, "word5": 87.3, "repeated_words": 143, "repeated_word5": 64.3, "tokens": 79, "ms": 37.6}
+H {"model": "ModernBERT-large", "n": 4, "hist": 3, "trials": 201, "pkt": 91.5, "gained": 43, "lost": 1, "word1": 75.6, "word5": 92.2, "repeated_words": 143, "repeated_word5": 83.2, "tokens": 139, "ms": 52.4}
+H {"model": "ModernBERT-large", "n": 4, "hist": 10, "trials": 201, "pkt": 96.0, "gained": 51, "lost": 0, "word1": 78.7, "word5": 95.3, "repeated_words": 143, "repeated_word5": 95.8, "tokens": 299, "ms": 99.5}
+H {"model": "ModernBERT-large", "n": 8, "hist": 0, "trials": 108, "pkt": 44.4, "gained": 0, "lost": 0, "word1": 60.2, "word5": 79.1, "repeated_words": 145, "repeated_word5": 42.1, "tokens": 42, "ms": 24.6}
+H {"model": "ModernBERT-large", "n": 8, "hist": 1, "trials": 108, "pkt": 65.7, "gained": 23, "lost": 0, "word1": 69.5, "word5": 87.1, "repeated_words": 145, "repeated_word5": 64.8, "tokens": 79, "ms": 39.9}
+H {"model": "ModernBERT-large", "n": 8, "hist": 3, "trials": 108, "pkt": 82.4, "gained": 41, "lost": 0, "word1": 75.2, "word5": 91.9, "repeated_words": 145, "repeated_word5": 84.1, "tokens": 139, "ms": 58.6}
+H {"model": "ModernBERT-large", "n": 8, "hist": 10, "trials": 108, "pkt": 95.4, "gained": 55, "lost": 0, "word1": 78.6, "word5": 94.5, "repeated_words": 145, "repeated_word5": 95.2, "tokens": 298, "ms": 115.7}
+R {"model": "t5-v1_1-base", "n": 2, "trials": 80, "real_n": 2, "word1": 56.2, "word5": 60.6, "pkt1": 28.7, "pkt5": 35.0, "ms_med": 567.5}
+R {"model": "t5-v1_1-base", "n": 4, "trials": 80, "real_n": 3.9, "word1": 58.1, "word5": 62.3, "pkt1": 13.8, "pkt5": 17.5, "ms_med": 907.8}
+R {"model": "t5-v1_1-base", "n": 8, "trials": 80, "real_n": 7.7, "word1": 57.2, "word5": 60.1, "pkt1": 0, "pkt5": 1.2, "ms_med": 1605.3}
+R {"model": "t5-v1_1-base", "n": 12, "trials": 80, "real_n": 11.4, "word1": 58.2, "word5": 58.9, "pkt1": 0, "pkt5": 0, "ms_med": 2321.0}
