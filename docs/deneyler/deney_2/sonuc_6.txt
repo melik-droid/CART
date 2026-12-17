@@ -1,0 +1,9 @@
+burst1 inter wordcount n=450 p3000=0.904 p1e3=0.873 p1e5=0.933 | all 1-pass=0.904 iterated=0.904 | LM 29ms tok/pkt=9.3 | agent=0.95 free=0.85 support=0.92
+burst1 inter token     n=450 p3000=0.949 p1e3=0.936 p1e5=0.969 | all 1-pass=0.949 iterated=0.949 | LM 28ms tok/pkt=9.4 | agent=0.96 free=0.95 support=0.93
+burst2 wide wordcount n=450 p3000=0.862 p1e3=0.838 p1e5=0.920 | all 1-pass=0.762 iterated=0.776 | LM 28ms tok/pkt=9.4 | agent=0.92 free=0.76 support=0.90
+burst2 wide token     n=450 p3000=0.941 p1e3=0.928 p1e5=0.972 | all 1-pass=0.896 iterated=0.913 | LM 28ms tok/pkt=9.4 | agent=0.97 free=0.90 support=0.95
+burst3 wide wordcount n=450 p3000=0.873 p1e3=0.852 p1e5=0.910 | all 1-pass=0.716 iterated=0.738 | LM 28ms tok/pkt=9.3 | agent=0.95 free=0.78 support=0.89
+burst3 wide token     n=450 p3000=0.944 p1e3=0.922 p1e5=0.970 | all 1-pass=0.867 iterated=0.889 | LM 29ms tok/pkt=9.3 | agent=0.97 free=0.90 support=0.97
+burst5 wide wordcount n=450 p3000=0.849 p1e3=0.820 p1e5=0.899 | all 1-pass=0.569 iterated=0.633 | LM 29ms tok/pkt=9.3 | agent=0.92 free=0.76 support=0.87
+burst5 wide token     n=450 p3000=0.920 p1e3=0.892 p1e5=0.960 | all 1-pass=0.733 iterated=0.820 | LM 29ms tok/pkt=9.3 | agent=0.97 free=0.86 support=0.93
+TOKDONE

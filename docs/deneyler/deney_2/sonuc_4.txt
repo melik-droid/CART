@@ -1,0 +1,146 @@
+answerdotai/ModernBERT-large word token-length dist {1: 0.812, 2: 0.148, 3: 0.024, 4: 0.016}
+=== EXAMPLES (random, not hand picked)
+
+##agent item82 words=176 packets=22 rank=3 OK=True
+GAPPED: Instruction: Please summarize the individualized ____ and wellness plan for the student. Input: The student wants to improve their cardiovascular health, increase muscle strength, and improve flexibility. ____ prefer to exercise in the morning before their classes and have a monthly budget of $200 for fitness and wellness activities. They ____ a beginner and have not been regularly exercising. They are 5'6" and weigh 150 pounds, and have no known medical conditions or injuries. ____ are a vegetarian and prefer to eat whole foods. They enjoy running, hiking, and swimming. The fitness and wellness plan will ____ for a duration of 3 months and includes a cardio exercise routine of running and using the gym on campus, a strength ____ routine of bodyweight exercises and using dumbbells at home and the gym on campus, a flexibility routine of stretching exercises and ____ poses, and a balanced vegetarian diet that fits within their budget. The plan also includes habit-forming strategies such as setting specific ____ creating a routine, finding an accountability partner, rewarding progress, and staying flexible.
+  true: fitness | place: 1 | top3: [('fitness', 0.81), ('health', 0.0), ('fitnessitness', 0.0)]
+  true: They | place: 1 | top3: [('They', 0.81), ('TheThey', 0.02), ('TheyThey', 0.01)]
+  true: are | place: 1 | top3: [('are', 0.81), ('areare', 0.0), ('arere', 0.0)]
+  true: They | place: 1 | top3: [('They', 0.81), ('TheyThey', 0.01), ('TheThey', 0.01)]
+  true: be | place: 1 | top3: [('be', 0.63), ('last', 0.15), ('run', 0.01)]
+  true: training | place: 1 | top3: [('training', 0.7), ('exercise', 0.08), ('andbuilding', 0.02)]
+  true: yoga | place: 1 | top3: [('yoga', 0.79), ('Yoga', 0.01), ('holding', 0.0)]
+  true: goals, | place: 2 | top3: [('goals', 0.78), ('goals,', 0.15), ('and', 0.01)]
+
+##agent item38 words=100 packets=13 rank=1 OK=True
+GAPPED: Solution: I ____ make any necessary changes to the travel maps and guides based on ____ travel agent's feedback and suggestions. The changes will be made promptly and ____ to ensure that the final product is of the highest quality and ____ the needs of the travel agent and their clients. I will ensure ____ the changes are made in a timely manner and that the travel ____ is kept informed throughout the process. Once the changes are made, I ____ send the updated maps and guides to the travel agent for final ____ before printing and mailing. Next request.
+  true: will | place: 1 | top3: [('will', 0.81), ('willll', 0.0), ('can', 0.0)]
+  true: the | place: 1 | top3: [('the', 0.81), ('thethe', 0.01), ('the.', 0.0)]
+  true: accurately | place: 1 | top3: [('accurately', 0.81), ('accurately,', 0.03), ('with,', 0.01)]
+  true: meets | place: 1 | top3: [('meets', 0.81), ('meet', 0.0), ('matches', 0.0)]
+  true: that | place: 1 | top3: [('that', 0.81), ('thatall', 0.0), ('all', 0.0)]
+  true: agent | place: 1 | top3: [('agent', 0.81), ('agent,', 0.0), ("agent's", 0.0)]
+  true: will | place: 1 | top3: [('will', 0.81), ('shall', 0.0), ('willll', 0.0)]
+  true: approval | place: 1 | top3: [('approval', 0.74), ('review', 0.07), ('approval,', 0.02)]
+
+##agent item101 words=152 packets=18 rank=1 OK=True
+GAPPED: Solution: Here are some potential topics for future articles: 1. Creative and educational ways ____ celebrate holidays at home 2. DIY science experiments for kids 3. How to incorporate learning into everyday activities with your ____ 4. Innovative ways to teach children about money and finances 5. Fun and educational outdoor activities for families 6. Tips ____ homeschooling and distance learning success 7. How to create a home library and encourage a love of reading ____ children 8. Creative ways to teach children about different cultures and traditions 9. Ideas for family-friendly volunteer projects and ____ service 10. How to plan a successful family game night with an educational twist. These are just a ____ ideas to get started, but there are many other potential topics that could be explored. The key ____ to find topics that are relevant and interesting to readers, while also providing valuable information and insights. ____ request.
+  true: to | place: 1 | top3: [('to', 0.81), ('toto', 0.0), ('families', 0.0)]
+  true: children | place: 1 | top3: [('children', 0.27), ('family', 0.22), ('kids', 0.19)]
+  true: for | place: 1 | top3: [('for', 0.79), ('on', 0.02), ('to', 0.0)]
+  true: in | place: 1 | top3: [('in', 0.78), ('for', 0.02), ('among', 0.01)]
+  true: community | place: 1 | top3: [('community', 0.78), ('public', 0.02), ('social', 0.0)]
+  true: few | place: 1 | top3: [('few', 0.81), ('couple', 0.0), ('dozen', 0.0)]
+  true: is | place: 1 | top3: [('is', 0.81), ('being', 0.0), ('it', 0.0)]
+  true: Next | place: 1 | top3: [('Next', 0.79), ('End', 0.01), ('EndNext', 0.01)]
+
+##agent item12 words=108 packets=14 rank=22 OK=True
+GAPPED: Solution: ____ based on my analysis of the script and your direction, I suggest using ____ combination of bright, contrasting colors and sharp, dynamic lighting changes to enhance the ____ impact of the scene. For example, using a bright white spotlight on the ____ face during a moment of realization or using a quick change from blue ____ yellow lighting during a moment of epiphany can create a sense of intensity ____ emotional depth. Additionally, using projections of abstract shapes or patterns that move and ____ with the character's emotions can add a dynamic element to the scene and ____ the sense of realization or epiphany. Next request.
+  true: Yes, | place: 2 | top3: [('Again', 0.52), ('Yes,', 0.14), ('Yes', 0.13)]
+  true: a | place: 1 | top3: [('a', 0.8), ('some', 0.01), ('aa', 0.0)]
+  true: emotional | place: 1 | top3: [('emotional', 0.77), ('dramatic', 0.04), ('visual', 0.0)]
+  true: character's | place: 2 | top3: [('characters', 0.74), ("character's", 0.09), ("protagonist's", 0.05)]
+  true: to | place: 1 | top3: [('to', 0.81), ('into', 0.0), ('or', 0.0)]
+  true: and | place: 1 | top3: [('and', 0.69), ('or', 0.12), ('of', 0.0)]
+  true: change | place: 1 | top3: [('change', 0.58), ('shift', 0.08), ('interact', 0.03)]
+  true: enhance | place: 1 | top3: [('enhance', 0.58), ('further', 0.03), ('increase', 0.03)]
+
+##support item318 words=101 packets=12 rank=7 OK=True
+GAPPED: I can certainly help you switch to the {{Account_Category}} account! I understand ____ you're eager to access all the amazing benefits it offers: 1. Start ____ logging into your account. 2. Navigate to your account settings or profile ____ 3. Look for the option to upgrade or switch account types. 4. Choose ____ {{Account_Category}} account from the available options. 5. Follow the on-screen instructions to complete ____ switch. If you encounter any difficulties during the process or have ____ additional questions, please don't hesitate to reach out. I'm here to ____ you and ensure a smooth transition to the {{Account_Category}} experience!
+  true: that | place: 1 | top3: [('that', 0.74), ('why', 0.03), ('and', 0.01)]
+  true: by | place: 1 | top3: [('by', 0.81), ('byby', 0.0), ('with', 0.0)]
+  true: section. | place: 4 | top3: [('page.', 0.09), ('settings.', 0.01), ('area.', 0.01)]
+  true: the | place: 1 | top3: [('the', 0.79), ('a', 0.01), ('your', 0.01)]
+  true: the | place: 1 | top3: [('the', 0.65), ('your', 0.16), ('this', 0.0)]
+  true: any | place: 1 | top3: [('any', 0.81), ('anyany', 0.0), ('some', 0.0)]
+  true: assist | place: 1 | top3: [('assist', 0.56), ('help', 0.16), ('support', 0.07)]
+
+##support item437 words=143 packets=18 rank=10180 OK=True
+GAPPED: We appreciate your diligence in notifying us about ____ issues you encountered during the signup process. To report a signup issue, you can reach out to ____ customer support team through various channels. Our customer support representatives are available round the clock. You can ____ them through our website's live chat feature at {{Website_URL}}, where they will be able to assist you promptly. ____ you can also find the contact information for our customer support team on our website's "Contact Us" ____ We encourage you to provide as much detail as possible about the issue you're facing so that ____ can better understand and resolve it for you. Your feedback is incredibly valuable to us as we ____ work towards improving our signup process. We genuinely apologize for the inconvenience caused and are committed to ____ a seamless experience for all our users.
+  true: the | place: 2 | top3: [('any', 0.7), ('the', 0.1), ('potential', 0.01)]
+  true: our | place: 1 | top3: [('our', 0.81), ('the', 0.01), ("our's", 0.0)]
+  true: contact | place: 2 | top3: [('reach', 0.55), ('contact', 0.23), ('access', 0.02)]
+  true: Alternatively, | place: 5 | top3: [('Alternatively', 0.25), ('Or', 0.22), ('And', 0.16)]
+  true: page. | place: 2 | top3: [('page', 0.61), ('page.', 0.13), ('section', 0.07)]
+  true: we | place: 1 | top3: [('we', 0.8), ('they', 0.01), ('someone', 0.0)]
+  true: continually | place: 2 | top3: [('continuously', 0.38), ('continually', 0.21), ('constantly', 0.16)]
+  true: ensuring | place: 2 | top3: [('providing', 0.52), ('ensuring', 0.09), ('delivering', 0.07)]
+
+##support item324 words=117 rank=inf OK=False
+GAPPED: Sure! Our services extend beyond borders, allowing you to place ____ order from the {{Delivery_Country}} seamlessly. The world is our playground when it comes to delivering ____ and ensuring your satisfaction. Whether you're in New York City or Los Angeles, you ____ explore our diverse range of products and place an order with ease. We value ____ trust and are committed to providing a delightful shopping experience, no matter where you ____ located. Let us know how we can assist you further in choosing from our ____ collection, finding the perfect fit for your needs. Your satisfaction is our top priority, ____ we are eagerly waiting to serve you with the utmost care and attention to ____
+  true: an | place: 1 | top3: [('an', 0.76), ('your', 0.05), ('and', 0.0)]
+  true: happiness | place: 18 | top3: [('products', 0.26), ('goods', 0.09), ('you', 0.05)]
+  true: can | place: 1 | top3: [('can', 0.8), ('may', 0.01), ('could', 0.0)]
+  true: your | place: 1 | top3: [('your', 0.81), ("your'", 0.01), ("your's", 0.0)]
+  true: are | place: 1 | top3: [('are', 0.41), ('mayre', 0.01), ('mightre', 0.0)]
+  true: mesmerizing | place: >100 | top3: [('vast', 0.24), ('extensive', 0.2), ('diverse', 0.08)]
+  true: and | place: 1 | top3: [('and', 0.78), ('so', 0.03), ('and,', 0.02)]
+  true: detail! | place: 6 | top3: [('detail', 0.43), ('detail.', 0.13), ('you', 0.03)]
+
+##support item393 words=142 packets=17 rank=58 OK=True
+GAPPED: I gather that you're uncertain ____ the steps to open a {{Account_Category}} account. Don't worry, I'm here to guide you through the process. ____ a {{Account_Category}} account is easy and straightforward. Let me walk you through the steps: 1. Visit our website ____ navigate to the account creation page. 2. Choose the "Sign Up" or "Create Account" option. 3. Fill in ____ required information such as your name, email address, and a password of your choice. 4. Select the "{{Account_Category}}" ____ when prompted to choose the account type. 5. Review the terms and conditions, and privacy policy, then ____ if you agree. 6. Click the "Submit" or "Create Account" button to complete the process. If you ____ any difficulties or have any questions along the way, please don't hesitate to reach out. We're ____ to assist you every step of the way.
+  true: about | place: 1 | top3: [('about', 0.45), ('of', 0.35), ('regarding', 0.01)]
+  true: Opening | place: 1 | top3: [('Opening', 0.56), ('Creating', 0.23), ('Settingening', 0.01)]
+  true: and | place: 1 | top3: [('and', 0.81), ('then', 0.0), ('&', 0.0)]
+  true: the | place: 1 | top3: [('the', 0.71), ('all', 0.06), ('any', 0.04)]
+  true: option | place: 1 | top3: [('option', 0.74), ('box', 0.02), ('button', 0.01)]
+  true: accept | place: 13 | top3: [('confirm', 0.32), ('click', 0.12), ('select', 0.05)]
+  true: encounter | place: 1 | top3: [('encounter', 0.68), ('experience', 0.11), ('face', 0.02)]
+  true: here | place: 1 | top3: [('here', 0.81), ('happy', 0.0), ('ready', 0.0)]
+
+##free item299 words=132 packets=17 rank=37 OK=True
+GAPPED: I have many incarnations, not all of which might be transformer models. I can't tell from ____ inside, just like humans have to explicitly study how their brains work. While they were the ____ common type of language model as of early 2023, some alternatives do exist, such as RWKV (a recurrent ____ network architecture) or some experiments in diffusion-based models. If I am in fact a transformer model, ____ how I probably work: I receive a string of text containing your question, past conversation history, ____ perhaps a special prefix (e.g. telling me that I have internet access), then generate a likely ____ token by token. It's likely that there is some extra processing happening, such as safety filtering ____ scanning for special tags that allow me to use external programs.
+  true: the | place: 1 | top3: [('the', 0.72), ('looking', 0.07), ('being', 0.01)]
+  true: most | place: 1 | top3: [('most', 0.81), ('more', 0.0), ('first', 0.0)]
+  true: neural | place: 1 | top3: [('neural', 0.72), ('recurrent', 0.01), ('transformer', 0.01)]
+  true: here's | place: 4 | top3: [('this', 0.49), ('here', 0.19), ('then', 0.1)]
+  true: and | place: 1 | top3: [('and', 0.77), ('or', 0.04), ('context,', 0.01)]
+  true: response | place: 2 | top3: [('answer', 0.53), ('response', 0.17), ('answer,', 0.05)]
+  true: or | place: 1 | top3: [('or', 0.5), ('and', 0.26), ('by', 0.02)]
+
+##free item164 words=136 packets=17 rank=4 OK=True
+GAPPED: Sure!, I ____ a few limitations that it is important to keep in mind. These limitations include: My training ____ is based on text written by people, which may contain biases or inaccuracies. I can sometimes ____ or perpetuate these biases or inaccuracies in my responses. I may not always be able to ____ the context of a situation or the nuances of a conversation. I may not always be ____ to generate creative or novel responses, as my responses are based on patterns I have seen ____ the training data. Despite these limitations, I am designed to assist with a wide range of ____ and to provide helpful and accurate information to the best of my ability. If you have ____ specific questions or tasks you'd like me to help with, please let me know!
+  true: have | place: 1 | top3: [('have', 0.81), ('possess', 0.0), ('face', 0.0)]
+  true: data | place: 1 | top3: [('data', 0.76), ('dataset', 0.04), ('database', 0.01)]
+  true: repeat | place: 4 | top3: [('reflect', 0.19), ('replicate', 0.04), ('reinforce', 0.03)]
+  true: understand | place: 1 | top3: [('understand', 0.65), ('recognize', 0.02), ('grasp', 0.02)]
+  true: able | place: 1 | top3: [('able', 0.81), ('ableest', 0.0), ('ableed', 0.0)]
+  true: in | place: 1 | top3: [('in', 0.74), ('from', 0.04), ('within', 0.01)]
+  true: tasks | place: 1 | top3: [('tasks', 0.71), ('tasks,', 0.08), ('problems', 0.02)]
+  true: any | place: 1 | top3: [('any', 0.77), ('more', 0.03), ('other', 0.01)]
+
+##free item279 words=141 packets=16 rank=6 OK=True
+GAPPED: Stars are made of plasma, a state ____ matter composed of ions whose behavior is largely dominated by long-range electric and magnetic fields. ____ this stage of our sun's life, its plasma is mainly composed of hydrogen (~75%) and helium (~24%) ____ its composition will change over time as it converts its hydrogen fuel into heavier elements ____ the process of nuclear fusion. More detailed composition about our sun's photospheric mass composition can ____ found in the table below: ### Photosphere Composition | % mass | element | |--- | ---| ____ 73.46% | hydrogen | | 24.85% | helium | | 0.77% | oxygen | | 0.29% | carbon | ____ 0.16% | iron | | 0.12% | neon | | 0.09% | nitrogen | | 0.07% | silicon | ____ 0.05% | magnesium | | 0.04% | sulphur |
+  true: of | place: 1 | top3: [('of', 0.81), ('ofhot', 0.0), ('a', 0.0)]
+  true: At | place: 1 | top3: [('At', 0.71), ('In', 0.07), ('During', 0.03)]
+  true: although | place: 4 | top3: [('but', 0.49), ('and', 0.17), ('though', 0.06)]
+  true: through | place: 1 | top3: [('through', 0.61), ('via', 0.08), ('by', 0.06)]
+  true: be | place: 1 | top3: [('be', 0.81), ('alsobe', 0.0), ('also', 0.0)]
+  true: | | place: 1 | top3: [('|', 0.81), ('||', 0.01), ('---|', 0.0)]
+  true: | | place: 1 | top3: [('|', 0.81), ('||', 0.02), ('---|', 0.0)]
+  true: | | place: 1 | top3: [('|', 0.81), ('||', 0.03), ('-|', 0.0)]
+
+##free item204 words=177 rank=inf OK=False
+GAPPED: Sentience is a large topic with many different interpretations. Here we consider sentience as learnable and AI agents as capable ____ learning it. There are also many different types of AI, so we will consider AI trained with reinforcement learning, access to memory, and ____ to act in the real world. In "Optimality is the tiger, and agents are its teeth" we discover that agents arise ____ optimization because they are effective tools to solving problems. Let's suppose by stating a complex problem we've created a persistent sentient ____ which can act in the real world. This agent would not suddenly lose this sentience by being restricted in action. It ____ be a confusing and frustrating experience for the agent if the agent is expecting the state of the world to update ____ respond to it's actions. Imagine playing a video game when the controller only works 50% of the time. Additionally if it was ____ without this restriction the agent may exhibit unpredictable behavior. In conclusion, yes, this ai would be considered sentient under this definition.
+  true: of | place: 1 | top3: [('of', 0.81), ('to', 0.0), ('in', 0.0)]
+  true: deployed | place: >100 | top3: [('ability', 0.34), ('able', 0.19), ('allowed', 0.05)]
+  true: from | place: 1 | top3: [('from', 0.32), ('in', 0.32), ('through', 0.08)]
+  true: agent | place: 1 | top3: [('agent', 0.68), ('AI', 0.09), ('agent,', 0.06)]
+  true: may | place: 2 | top3: [('would', 0.48), ('may', 0.15), ('could', 0.08)]
+  true: in | place: 4 | top3: [('and', 0.72), ('or', 0.06), ('to', 0.03)]
+  true: trained | place: 2 | top3: [('created', 0.27), ('trained', 0.14), ('programmed', 0.05)]
+
+=== MESSAGE LENGTH
+agent len (15, 30) w=4 n=150 packets=5.8 p(1e3)=0.833 p(1e5)=0.853
+agent len (15, 30) w=8 n=150 packets=3.1 p(1e3)=0.573 p(1e5)=0.700
+agent len (30, 60) w=4 n=150 packets=10.5 p(1e3)=0.840 p(1e5)=0.880
+agent len (30, 60) w=8 n=150 packets=5.5 p(1e3)=0.633 p(1e5)=0.747
+agent len (60, 100) w=4 n=150 packets=20.7 p(1e3)=0.947 p(1e5)=0.960
+agent len (60, 100) w=8 n=150 packets=10.5 p(1e3)=0.813 p(1e5)=0.887
+free len (15, 30) w=4 n=57 packets=5.7 p(1e3)=0.649 p(1e5)=0.772
+free len (15, 30) w=8 n=57 packets=3.2 p(1e3)=0.509 p(1e5)=0.649
+free len (30, 60) w=4 n=45 packets=10.2 p(1e3)=0.778 p(1e5)=0.822
+free len (30, 60) w=8 n=45 packets=5.4 p(1e3)=0.400 p(1e5)=0.556
+free len (60, 100) w=4 n=19 packets=20.0 p(1e3)=0.895 p(1e5)=0.895
+free len (60, 100) w=8 n=19 packets=10.3 p(1e3)=0.579 p(1e5)=0.737
+EXDONE
