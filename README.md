@@ -20,4 +20,4 @@ Projeye yeni bakan biri önce bu sayfayı, sonra `IS_PLANI.md` dosyasını okuma
 
 - `docs/`: yaşayan belgeler. Değiştikçe güncellenir.
 - `docs/deneyler/`: biten deneylerin raporu, kodu ve ham çıktıları. Sonradan değiştirilmez.
-- `data/`: veri setleri. GitHub'a gönderilmez; 2. deneyin verisini üreten kod `docs/deneyler/deney_2/1_veri.py`.
+- `data/`: veri setleri ve ham sonuçlar. Kaynaklar ve lisanslar: [data/README.md](data/README.md).

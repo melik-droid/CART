@@ -19,6 +19,6 @@ Bu depoda iki kişi (Alperen ve Melik) kendi Claude ajanlarıyla çalışıyor. 
 - **Her bilgi tek yerde durur.** Başka dosyada gerekiyorsa kopyalama, bağlantı ver. Yeni `.md` açmadan önce mevcut dosyalardan birine sığıp sığmadığına bak.
 - Biten deney raporlarının sonuçlarını değiştirme. Yeni bulgu yeni deney raporuna yazılır.
 - Ölçüm, hesap ve varsayımı açıkça ayır. Ön deney sayıları final raporuna girmez.
-- `data/` klasörünü commit etme; veri setlerinin lisansları kontrol edilmedi.
+- Dışarıdan yeni veri eklerken lisansını kontrol et ve `data/README.md` dosyasına yaz.
 - Belgeler sade Türkçe yazılır, teknik terimler İngilizce kalır.
 - Diğer kişinin rolündeki bir dosyayı değiştireceksen önce kullanıcıya söyle.
