@@ -1,8 +1,10 @@
 # CART: Ön Deney Sonuçları
 
-Tarih: 17 Aralık 2026. Ortam: Google Colab, Tesla T4 GPU. İlgili belgeler: [KARARLAR.md](KARARLAR.md), [GOREV_DAGILIMI.md](GOREV_DAGILIMI.md).
+Tarih: 17 Aralık 2026. Ortam: Google Colab, Tesla T4 GPU. İlgili belgeler: [KARARLAR.md](../KARARLAR.md), [GOREV_DAGILIMI.md](../GOREV_DAGILIMI.md).
 
 > **Bu sonuçlar yön gösterir, rapora doğrudan girmemeli.** Mesajlar deney için yazıldı, örnek sayısı küçük ve ağ simüle edilmedi. Ayrıntılar 8. bölümde.
+>
+> **Devamı var:** [DENEY_2.md](DENEY_2.md). 9. bölümdeki geçmiş sınırı ve 100.000 deneme ikinci deneyden sonra değişti; 10. bölümdeki 1, 2 ve 4 numaralı ölçümler orada yapıldı.
 
 ## 1. Kısa sonuç
 
@@ -133,7 +135,7 @@ Adil bütçede FEC yaklaşık 2 yedek paket gönderebilir: 25 paketlik mesajda d
 | %5 | %73 | %94 | 461 ms | 418 ms |
 | %10 | %36 | %89 | 682 ms | 473 ms |
 
-Az kayıpta FEC, çok kayıpta CART daha hızlı görünüyor. Geçmişsiz CART ise FEC'in gerisinde kalıyor. CART'ın oranı tek kayıpla ve kısa mesajlarla ölçüldüğü için bu tablo CART lehine iyimser olabilir. Varsayımların tamamı ve diğer yöntemler [KARARLAR.md](KARARLAR.md) 7. bölümde.
+Az kayıpta FEC, çok kayıpta CART daha hızlı görünüyor. Geçmişsiz CART ise FEC'in gerisinde kalıyor. CART'ın oranı tek kayıpla ve kısa mesajlarla ölçüldüğü için bu tablo CART lehine iyimser olabilir. Varsayımların tamamı ve diğer yöntemler [KARARLAR.md](../KARARLAR.md) 7. bölümde.
 
 ### 7.2 Süre
 
@@ -177,8 +179,8 @@ Masked modele her kelimenin kaç token olduğu verildi. Yalnızca tek token'lı 
 Kod deneme amaçlıdır, projenin kodu değildir. Süreler makineye göre değişir.
 
 ```bash
-colab run --gpu T4 --timeout 900 docs/on_deney/model_testi.py
-colab run --gpu T4 --timeout 900 docs/on_deney/gecmis_ve_t5_testi.py
+colab run --gpu T4 --timeout 900 docs/deneyler/deney_1/model_testi.py
+colab run --gpu T4 --timeout 900 docs/deneyler/deney_1/gecmis_ve_t5_testi.py
 ```
 
-Ham sonuçlar: `docs/on_deney/model_testi_sonuc.txt` ve `docs/on_deney/gecmis_ve_t5_sonuc.txt`. İlk testteki T5 denemesi tokenizer dosyası okunamadığı için hata verdi; T5 sonuçları ikinci koşudan, aynı test verisiyle alındı. Toplam harcama yaklaşık 0.7 Colab compute unit.
+Ham sonuçlar: `docs/deneyler/deney_1/model_testi_sonuc.txt` ve `docs/deneyler/deney_1/gecmis_ve_t5_sonuc.txt`. İlk testteki T5 denemesi tokenizer dosyası okunamadığı için hata verdi; T5 sonuçları ikinci koşudan, aynı test verisiyle alındı. Toplam harcama yaklaşık 0.7 Colab compute unit.

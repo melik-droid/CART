@@ -1,0 +1,79 @@
+lib ok 450
+=== A masked, w=8 N=3
+FacebookAI/roberta-base word token-length dist {1: 0.819, 2: 0.145, 3: 0.019, 4: 0.018}
+roberta-base                 w= 8 N= 3 agent    n= 150 top1=0.748 top5=0.924 in100=0.977 | p(1e3)=0.713 p(1e5)=0.813 p(1e6)=0.820 | T_LM med=25ms p90=31 tok=365
+roberta-base                 w= 8 N= 3 free     n= 150 top1=0.647 top5=0.849 in100=0.936 | p(1e3)=0.447 p(1e5)=0.567 p(1e6)=0.607 | T_LM med=26ms p90=28 tok=410
+roberta-base                 w= 8 N= 3 support  n= 150 top1=0.684 top5=0.904 in100=0.976 | p(1e3)=0.547 p(1e5)=0.767 p(1e6)=0.807 | T_LM med=20ms p90=28 tok=204
+roberta-base                 w= 8 N= 3 ALL      n= 450 top1=0.693 top5=0.892 in100=0.963 | p(1e3)=0.569 p(1e5)=0.716 p(1e6)=0.744 | T_LM med=24ms p90=29 tok=326
+FacebookAI/roberta-large word token-length dist {1: 0.819, 2: 0.145, 3: 0.019, 4: 0.018}
+roberta-large                w= 8 N= 3 agent    n= 150 top1=0.779 top5=0.944 in100=0.979 | p(1e3)=0.773 p(1e5)=0.847 p(1e6)=0.853 | T_LM med=52ms p90=77 tok=365
+roberta-large                w= 8 N= 3 free     n= 150 top1=0.675 top5=0.867 in100=0.950 | p(1e3)=0.527 p(1e5)=0.627 p(1e6)=0.660 | T_LM med=72ms p90=80 tok=410
+roberta-large                w= 8 N= 3 support  n= 150 top1=0.704 top5=0.927 in100=0.983 | p(1e3)=0.673 p(1e5)=0.813 p(1e6)=0.847 | T_LM med=34ms p90=42 tok=204
+roberta-large                w= 8 N= 3 ALL      n= 450 top1=0.719 top5=0.912 in100=0.971 | p(1e3)=0.658 p(1e5)=0.762 p(1e6)=0.787 | T_LM med=47ms p90=79 tok=326
+answerdotai/ModernBERT-large word token-length dist {1: 0.812, 2: 0.148, 3: 0.024, 4: 0.016}
+ModernBERT-large             w= 8 N= 3 agent    n= 150 top1=0.801 top5=0.963 in100=0.991 | p(1e3)=0.840 p(1e5)=0.920 p(1e6)=0.927 | T_LM med=72ms p90=100 tok=375
+ModernBERT-large             w= 8 N= 3 free     n= 150 top1=0.691 top5=0.895 in100=0.952 | p(1e3)=0.533 p(1e5)=0.640 p(1e6)=0.660 | T_LM med=98ms p90=166 tok=466
+ModernBERT-large             w= 8 N= 3 support  n= 150 top1=0.725 top5=0.943 in100=0.989 | p(1e3)=0.753 p(1e5)=0.893 p(1e6)=0.913 | T_LM med=44ms p90=59 tok=204
+ModernBERT-large             w= 8 N= 3 ALL      n= 450 top1=0.739 top5=0.934 in100=0.977 | p(1e3)=0.709 p(1e5)=0.818 p(1e6)=0.833 | T_LM med=66ms p90=119 tok=348
+answerdotai/ModernBERT-base word token-length dist {1: 0.812, 2: 0.148, 3: 0.024, 4: 0.016}
+ModernBERT-base              w= 8 N= 3 agent    n= 150 top1=0.757 top5=0.936 in100=0.982 | p(1e3)=0.740 p(1e5)=0.853 p(1e6)=0.867 | T_LM med=38ms p90=48 tok=375
+ModernBERT-base              w= 8 N= 3 free     n= 150 top1=0.647 top5=0.842 in100=0.926 | p(1e3)=0.433 p(1e5)=0.547 p(1e6)=0.573 | T_LM med=43ms p90=75 tok=466
+ModernBERT-base              w= 8 N= 3 support  n= 150 top1=0.693 top5=0.920 in100=0.984 | p(1e3)=0.647 p(1e5)=0.820 p(1e6)=0.867 | T_LM med=30ms p90=41 tok=204
+ModernBERT-base              w= 8 N= 3 ALL      n= 450 top1=0.699 top5=0.899 in100=0.964 | p(1e3)=0.607 p(1e5)=0.740 p(1e6)=0.769 | T_LM med=37ms p90=53 tok=348
+=== B ModernBERT-base: words per packet, history
+ModernBERT-base              w= 4 N= 3 agent    n= 150 top1=0.768 top5=0.918 in100=0.966 | p(1e3)=0.867 p(1e5)=0.873 p(1e6)=0.873 | T_LM med=34ms p90=44 tok=368
+ModernBERT-base              w= 4 N= 3 free     n= 150 top1=0.581 top5=0.799 in100=0.901 | p(1e3)=0.613 p(1e5)=0.680 p(1e6)=0.693 | T_LM med=42ms p90=70 tok=460
+ModernBERT-base              w= 4 N= 3 support  n= 150 top1=0.678 top5=0.888 in100=0.973 | p(1e3)=0.860 p(1e5)=0.893 p(1e6)=0.893 | T_LM med=29ms p90=42 tok=197
+ModernBERT-base              w= 4 N= 3 ALL      n= 450 top1=0.675 top5=0.868 in100=0.947 | p(1e3)=0.780 p(1e5)=0.816 p(1e6)=0.820 | T_LM med=35ms p90=51 tok=342
+ModernBERT-base              w= 6 N= 3 agent    n= 150 top1=0.766 top5=0.916 in100=0.964 | p(1e3)=0.753 p(1e5)=0.807 p(1e6)=0.813 | T_LM med=37ms p90=45 tok=371
+ModernBERT-base              w= 6 N= 3 free     n= 150 top1=0.633 top5=0.829 in100=0.933 | p(1e3)=0.540 p(1e5)=0.653 p(1e6)=0.693 | T_LM med=43ms p90=73 tok=463
+ModernBERT-base              w= 6 N= 3 support  n= 150 top1=0.684 top5=0.900 in100=0.966 | p(1e3)=0.720 p(1e5)=0.807 p(1e6)=0.813 | T_LM med=29ms p90=37 tok=201
+ModernBERT-base              w= 6 N= 3 ALL      n= 450 top1=0.694 top5=0.882 in100=0.954 | p(1e3)=0.671 p(1e5)=0.756 p(1e6)=0.773 | T_LM med=35ms p90=53 tok=345
+ModernBERT-base              w=12 N= 3 agent    n= 150 top1=0.790 top5=0.945 in100=0.983 | p(1e3)=0.627 p(1e5)=0.793 p(1e6)=0.807 | T_LM med=40ms p90=49 tok=382
+ModernBERT-base              w=12 N= 3 free     n= 150 top1=0.677 top5=0.872 in100=0.949 | p(1e3)=0.300 p(1e5)=0.480 p(1e6)=0.520 | T_LM med=45ms p90=74 tok=473
+ModernBERT-base              w=12 N= 3 support  n= 150 top1=0.692 top5=0.923 in100=0.979 | p(1e3)=0.340 p(1e5)=0.613 p(1e6)=0.727 | T_LM med=30ms p90=34 tok=211
+ModernBERT-base              w=12 N= 3 ALL      n= 450 top1=0.720 top5=0.913 in100=0.970 | p(1e3)=0.422 p(1e5)=0.629 p(1e6)=0.684 | T_LM med=37ms p90=56 tok=355
+ModernBERT-base              w= 8 N= 0 agent    n= 150 top1=0.717 top5=0.892 in100=0.952 | p(1e3)=0.513 p(1e5)=0.653 p(1e6)=0.667 | T_LM med=29ms p90=42 tok=169
+ModernBERT-base              w= 8 N= 0 free     n= 150 top1=0.659 top5=0.847 in100=0.937 | p(1e3)=0.460 p(1e5)=0.553 p(1e6)=0.593 | T_LM med=29ms p90=39 tok=204
+ModernBERT-base              w= 8 N= 0 support  n= 150 top1=0.692 top5=0.921 in100=0.982 | p(1e3)=0.620 p(1e5)=0.800 p(1e6)=0.860 | T_LM med=31ms p90=38 tok=192
+ModernBERT-base              w= 8 N= 0 ALL      n= 450 top1=0.689 top5=0.887 in100=0.957 | p(1e3)=0.531 p(1e5)=0.669 p(1e6)=0.707 | T_LM med=30ms p90=40 tok=188
+ModernBERT-base              w= 8 N= 1 agent    n= 150 top1=0.739 top5=0.911 in100=0.963 | p(1e3)=0.593 p(1e5)=0.720 p(1e6)=0.727 | T_LM med=32ms p90=42 tok=211
+ModernBERT-base              w= 8 N= 1 free     n= 150 top1=0.653 top5=0.845 in100=0.936 | p(1e3)=0.460 p(1e5)=0.553 p(1e6)=0.587 | T_LM med=32ms p90=36 tok=227
+ModernBERT-base              w= 8 N= 1 support  n= 150 top1=0.693 top5=0.920 in100=0.984 | p(1e3)=0.647 p(1e5)=0.820 p(1e6)=0.867 | T_LM med=32ms p90=41 tok=204
+ModernBERT-base              w= 8 N= 1 ALL      n= 450 top1=0.695 top5=0.892 in100=0.961 | p(1e3)=0.567 p(1e5)=0.698 p(1e6)=0.727 | T_LM med=32ms p90=40 tok=214
+ModernBERT-base              w= 8 N=10 agent    n= 150 top1=0.766 top5=0.937 in100=0.980 | p(1e3)=0.720 p(1e5)=0.853 p(1e6)=0.860 | T_LM med=95ms p90=146 tok=919
+ModernBERT-base              w= 8 N=10 free     n= 150 top1=0.647 top5=0.842 in100=0.926 | p(1e3)=0.433 p(1e5)=0.547 p(1e6)=0.567 | T_LM med=43ms p90=75 tok=476
+ModernBERT-base              w= 8 N=10 support  n= 150 top1=0.693 top5=0.920 in100=0.984 | p(1e3)=0.647 p(1e5)=0.820 p(1e6)=0.867 | T_LM med=28ms p90=31 tok=204
+ModernBERT-base              w= 8 N=10 ALL      n= 450 top1=0.702 top5=0.900 in100=0.963 | p(1e3)=0.600 p(1e5)=0.740 p(1e6)=0.764 | T_LM med=43ms p90=113 tok=533
+=== C several packets lost at once (w=8,N=3): per-packet p
+w=8 lost=1 n=450 per-packet p=0.740 all recovered=0.740
+w=8 lost=2 n=450 per-packet p=0.708 all recovered=0.549
+w=8 lost=3 n=450 per-packet p=0.663 all recovered=0.382
+w=8 lost=5 n=450 per-packet p=0.572 all recovered=0.151
+w=12 lost=1 n=450 per-packet p=0.629 all recovered=0.629
+w=12 lost=2 n=450 per-packet p=0.544 all recovered=0.371
+w=12 lost=3 n=450 per-packet p=0.469 all recovered=0.180
+w=12 lost=5 n=450 per-packet p=0.259 all recovered=0.029
+=== D real digest search, cap 1e5, 4-byte digest
+n 150 accepted correct 0.7266666666666667 FALSE accepts 0 rank-estimate p 0.72
+search ms: accepted median 4.269643000043288 p90 52.40003840008289 | failed median 1383.1357599999592 | tries median (accepted) 32.0
+=== CPU latency ModernBERT-base / roberta-base
+cpu threads 1 2
+=== E generative models on first 50 per source (w=8,N=3)
+Qwen2.5-0.5B                 w= 8 N= 3 agent    n=  50 top1=0.546 top5=0.841 in100=0.959 | p(1e3)=0.320 p(1e5)=0.560 p(1e6)=0.620 | T_LM med=1129ms p90=1254 tok=396
+Qwen2.5-0.5B                 w= 8 N= 3 free     n=  50 top1=0.317 top5=0.629 in100=0.852 | p(1e3)=0.040 p(1e5)=0.180 p(1e6)=0.280 | T_LM med=1135ms p90=1376 tok=456
+Qwen2.5-0.5B                 w= 8 N= 3 support  n=  50 top1=0.333 top5=0.661 in100=0.897 | p(1e3)=0.040 p(1e5)=0.320 p(1e6)=0.380 | T_LM med=1102ms p90=1356 tok=199
+Qwen2.5-0.5B                 w= 8 N= 3 ALL      n= 150 top1=0.399 top5=0.711 in100=0.902 | p(1e3)=0.133 p(1e5)=0.353 p(1e6)=0.427 | T_LM med=1120ms p90=1362 tok=350
+t5-base                      w= 8 N= 3 agent    n=  50 top1=0.844 top5=0.959 in100=0.985 | p(1e3)=0.820 p(1e5)=0.900 p(1e6)=0.900 | T_LM med=4433ms p90=5898 tok=395
+t5-base                      w= 8 N= 3 free     n=  50 top1=0.726 top5=0.847 in100=0.916 | p(1e3)=0.400 p(1e5)=0.480 p(1e6)=0.500 | T_LM med=5369ms p90=6780 tok=476
+t5-base                      w= 8 N= 3 support  n=  50 top1=0.762 top5=0.917 in100=0.959 | p(1e3)=0.620 p(1e5)=0.680 p(1e6)=0.700 | T_LM med=2874ms p90=4018 tok=199
+t5-base                      w= 8 N= 3 ALL      n= 150 top1=0.777 top5=0.908 in100=0.953 | p(1e3)=0.613 p(1e5)=0.687 p(1e6)=0.700 | T_LM med=4243ms p90=6195 tok=356
+t5 greedy-only (top-1) ms median 907.7427765000721
+=== paired comparison on the same 150 packets
+roberta-base p(1e5)= 0.68 top1 0.682 n 150
+roberta-large p(1e5)= 0.74 top1 0.721 n 150
+ModernBERT-large p(1e5)= 0.793 top1 0.741 n 150
+ModernBERT-base p(1e5)= 0.72 top1 0.704 n 150
+Qwen2.5-0.5B p(1e5)= 0.353 top1 0.399 n 150
+t5-base p(1e5)= 0.687 top1 0.777 n 150
+DONE

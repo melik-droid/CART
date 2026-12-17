@@ -2,9 +2,9 @@
 
 CSE 476/575, Fall 2026. Ekip: Yusuf Alperen Çelik, Melik Ahmet Caymazoğlu.
 
-Son güncelleme: 17 Aralık 2026. Görev dağılımı ayrı dosyada: [GOREV_DAGILIMI.md](GOREV_DAGILIMI.md).
+Son güncelleme: 17 Aralık 2026. Görev dağılımı: [GOREV_DAGILIMI.md](GOREV_DAGILIMI.md). İlerleme takibi: [IS_PLANI.md](IS_PLANI.md).
 
-**Sayılar hakkında:** Kurtarma oranları ve model süreleri ön deneyde ölçüldü ([ON_DENEY.md](ON_DENEY.md)). Mesaj tamamlanma oranları ve gecikmeler bu ölçümlerden yapılan **hesaplardır**, simülasyonla doğrulanmadan rapora girmemeli.
+**Sayılar hakkında:** Kurtarma oranları ve model süreleri iki ön deneyde ölçüldü ([DENEY_1.md](deneyler/DENEY_1.md), [DENEY_2.md](deneyler/DENEY_2.md)). Mesaj tamamlanma oranları ve gecikmeler bu ölçümlerden yapılan **hesaplardır**, simülasyonla doğrulanmadan rapora girmemeli.
 
 ## 1. Özet
 
@@ -13,12 +13,12 @@ Son güncelleme: 17 Aralık 2026. Görev dağılımı ayrı dosyada: [GOREV_DAGI
 | 1 | Kurtarma akışı | Sıralı: önce LM, olmazsa NACK | Uyarlamalı akış |
 | 2 | Digest | Paket başına bir kısa hash, uzak bir pakette taşınır | Kelime veya grup başına hash |
 | 3 | Çalışma ortamı | Ortak çekirdek; önce simülasyon, sonra UDP | |
-| 4 | LM | ModernBERT large, 8 kelimelik paket, 10 mesaja kadar geçmiş (başlangıç ayarları) | |
-| 5 | Baseline | TCP tarzı, FEC (XOR ve Reed-Solomon), tek büyük paket | |
+| 4 | LM | ModernBERT large, 8 kelimelik paket, yaklaşık 250 token geçmiş, en fazla 3.000 hash denemesi (başlangıç ayarları) | |
+| 5 | Baseline | TCP tarzı ve FEC (XOR ve Reed-Solomon), hem küçük paketle hem dolu çerçeveyle; tek büyük paket | |
 | 6 | Link senaryosu | Ana: uydu IoT. Karşı örnek: genel kablosuz | |
-| 7 | Paketleme | Kelime yerine token dağıtılır, paketler karışık sırayla gönderilir | |
+| 7 | Paketleme | Kelime yerine token dağıtılır, pakete token numarası (2 B) konur, paketler geniş adımlı sırayla gönderilir | |
 | 8 | Kayıp kaynağı | Sionna kayıp listesini önceden üretir | |
-| 9 | İlk ek hedef | CART + FEC, özellikle konuşmanın ilk mesajlarında | |
+| 9 | CART + FEC | Ana planda; CART ile birlikte ölçülür | |
 
 ### Kullanılan terimler
 - **`p`**: kaybolan bir paketin LM ile tamamen kurtarılma ihtimali.
@@ -73,12 +73,14 @@ Karar verilirken kullanılan örnek (varsayım): pakette 8 kelime (yaklaşık 48
 
 **Neden paket başına?** En az ek yük onda ve proposal'daki tarife en yakın olan o. Kelime başına hash'in %33'lük ek yüküyle 3 pakete 1 parity konabilir; bu da FEC'e karşı zayıf kalır.
 
-**Nasıl çalışır?** Digest yalnızca doğrulama için kullanılmaz. LM her boşluk için birkaç aday verir, kombinasyonlar olasılık sırasıyla denenir, digest'i tutturan kabul edilir. Deneme sayısına üst sınır konur; ön deneyde 100.000 kullanıldı.
+**Nasıl çalışır?** Digest yalnızca doğrulama için kullanılmaz. LM her boşluk için birkaç aday verir, kombinasyonlar olasılık sırasıyla denenir, digest'i tutturan kabul edilir. Deneme sayısına üst sınır konur; başlangıç değeri **3.000**.
+
+**Neden 3.000?** Saf Python'da 100.000 denemelik başarısız bir tarama 1,4 saniye sürdü, yani 600 ms'lik RTT'den uzun. 3.000 deneme yaklaşık 40 ms sürüyor ve ortalama gecikmeyi en düşük yapan değerlerden biri. Tarama derlenmiş bir dille yazılırsa sınır yeniden ayarlanır.
 
 **Sonuçları:**
 - Doğru kelimelerden biri bile aday listesinde yoksa paketin tamamı NACK'e gider.
-- 100.000 deneme ve 4 B hash ile yanlış kabul ihtimali en kötü durumda yaklaşık %0.002'dir. Sıfır olmadığı için mesajın tamamına ayrıca uzun bir hash eklenmesi önerildi.
-- Bir paketin digest'i ve "exact" bilgisi hemen yanındaki pakette değil, uzak bir pakette taşınır. Aksi halde burst ikisini birden götürür.
+- 3.000 deneme ve 4 B hash ile yanlış kabul ihtimali paket başına en kötü durumda yaklaşık %0.00007'dir. Sıfır olmadığı için mesajın tamamına ayrıca uzun bir hash eklenmesi önerildi.
+- Bir paketin digest'i hemen yanındaki pakette değil, uzak bir pakette taşınır. Aksi halde burst ikisini birden götürür.
 - Digest her pakette gider, tasarruf ise yalnızca kayıp olduğunda oluşur. %10 kayıp ve %30 kurtarmada tasarruf trafiğin yaklaşık %3'ü, digest yükü (40 B header'lı 88 B pakette) yaklaşık %4.5'tir. Bu yüzden "daha az retransmission" denebilir; "daha az bant genişliği" ancak ölçüm gösterirse söylenebilir.
 
 ## 5. Karar 3: simülasyon ve UDP
@@ -99,17 +101,17 @@ ns-3 elendi: C++ ve LM entegrasyonu bu kapsam için ağır.
 
 ## 6. Karar 4: LM ve başlangıç ayarları
 
-**Karar:** Masked LM olarak **ModernBERT large**. Başlangıç ayarı pakette 8 kelime (yaklaşık 10 token) ve **en fazla** 10 önceki mesaj. Üçü de kodda parametredir.
+**Karar:** Masked LM olarak **ModernBERT large**. Başlangıç ayarı pakette 8 kelime (yaklaşık 10 token) ve **en fazla yaklaşık 250 token** geçmiş. Üçü de kodda parametredir.
 
 | Model türü | Ön deney sonucu (8 kelimelik paket, ilk 5 aday) |
 |---|---|
 | **Masked: ModernBERT large (seçilen)** | Paketlerin %65'i, 37 ms. Aday taramasıyla %94 |
-| Span doldurma: T5 v1.1 base | %1, 1605 ms |
+| Span doldurma: T5 v1.1 base | %1, 1605 ms. Eski t5-base ikinci deneyde daha iyiydi (taramayla %69) ama yine çok yavaş |
 | Generative: Qwen2.5 1.5B | %1, 1094 ms |
 
-**Neden 8 kelime?** 12 kelimede kurtarma %94'ten %83'e düşüyor. 4 kelimede %98 ama iki kat paket, header ve digest gerekiyor. Deneylerde 4-12 arası denenir.
+**Neden 8 kelime?** 12 kelimede kurtarma %94'ten %83'e düşüyor. 4 kelimede %98 ama iki kat paket, header ve digest gerekiyor. Paketi küçültmek mesajı hızlandırmaz: `p` artar ama daha çok paket kaybolur. Deneylerde 4-12 arası denenir.
 
-**Neden geçmiş?** Kısa mesajlarda, 8 kelimelik pakette:
+**Neden geçmiş?** İlk deneyde, kısa mesajlarda ve 8 kelimelik pakette:
 
 | Önceki mesaj | Kurtarma | Süre |
 |---|---|---|
@@ -118,7 +120,9 @@ ns-3 elendi: C++ ve LM entegrasyonu bu kapsam için ağır.
 | 3 | %82 | 59 ms |
 | 10 | %95 | 116 ms |
 
-**Konuşmanın başı:** 10 bir şart değil, üst sınırdır. Model elinde kaç mesaj varsa onu kullanır. Bu yüzden CART ilk mesajlarda daha zayıf başlar; doğruluk etkilenmez, yalnızca daha çok retransmission olur. İki önlem:
+**Neden sınır token ile?** Bu tabloda 10 mesaj yaklaşık 260 token'dı. İkinci deneyde mesajlar daha uzundu: 3 mesaj (yaklaşık 200 token) yetti, 10 mesaj ek fayda sağlamadı ve modeli yavaşlattı. İkisi de 200-250 token civarını gösteriyor.
+
+**Konuşmanın başı:** 250 token bir şart değil, üst sınırdır. Model elinde ne kadar geçmiş varsa onu kullanır. Bu yüzden CART ilk mesajlarda daha zayıf başlar; doğruluk etkilenmez, yalnızca daha çok retransmission olur. İki önlem:
 1. İlk mesajlarda CART + FEC (9. karar). Kaç mesaj süreceği deneyle belirlenir, başlangıç önerisi 3.
 2. Alıcı agent'ın görev tanımını ve bildiği isimleri modele geçmiş gibi vermek. Ek byte gerektirmez.
 
@@ -126,45 +130,45 @@ ns-3 elendi: C++ ve LM entegrasyonu bu kapsam için ağır.
 
 **Sonuçları:**
 - Geçmişe yalnızca tamamlanmış ve doğrulanmış mesajlar girer.
+- Birden fazla kayıpta, kurtarılan paketin token'ları yerine konur ve model kalan boşluklar için yeniden çalıştırılır. İkinci deneyde 5 kayıpta mesajın tamamını kurtarma oranını %73'ten %82'ye çıkardı.
 - Süreler T4 GPU'da ölçüldü. RoBERTa base aynı makinenin işlemcisinde yaklaşık 340 ms sürdü; alıcıda GPU veya benzeri bir hızlandırıcı gerekir.
 - Raporda "alıcının kendi LM'i tahmin ediyor" yerine "alıcının yanında küçük bir boşluk doldurma modeli çalışıyor" denmeli.
 
 ## 7. Karar 5: baseline'lar
 
 **Karar:** CART üç yöntemle karşılaştırılır:
-1. **TCP tarzı:** CART ile aynı küçük paketler, yalnızca retransmission.
+1. **TCP tarzı:** yalnızca retransmission.
 2. **FEC:** CART'ın digest'iyle aynı byte bütçesi. XOR parity ve daha güçlü bir tür olan Reed-Solomon.
 3. **Tek büyük paket:** mesaj bölünmeden gönderilir.
 
 **Neden yalnızca TCP tarzı değil?** "Neden FEC kullanmadınız?" ve "Mesajı neden böldünüz?" soruları cevapsız kalırdı.
 
-**FEC bütçesi:** 25 paketlik mesajda digest'ler 100 B tutar, bir yedek paket yaklaşık 56 B'dir. Adil bütçe yaklaşık **2 yedek pakettir**.
+**FEC bütçesi:** CART'ın digest'leriyle aynı byte. 17 paketlik mesajda digest'ler 68 B tutar; küçük paketle yaklaşık 2, dolu çerçeveyle yaklaşık 1 yedek eder.
 
 **FEC'in sınırı:** XOR'da bir grupta tek kayıp kesin kurtarılır, iki kayıpta retransmission gerekir. Reed-Solomon, 2 yedekle herhangi 2 kaybı kurtarır.
 
+### Dolu çerçeveli rakip
+
+**Karar (17 Aralık 2026):** TCP tarzı ve FEC, 85 B'lık çerçeveyi dolduran paketlerle de ölçülür. Gerçek bir protokol küçük paket göndermek zorunda değildir; yalnızca küçük paketli rakiple karşılaştırmak CART'ı haksız yere iyi gösterir.
+
 ### Hesaplanan karşılaştırma
 
-Varsayımlar: 8 kelimelik 25 paket, bağımsız kayıp, RTT 600 ms, retransmission kaybolmuyor, hash tarama ve paket gönderme süresi yok, exact paket yok. FEC sütunu iki gruba birer XOR yedeğidir; Reed-Solomon biraz daha iyi olur. CART oranları tek paket kaybıyla ve kısa mesajlarla ölçüldü, bu yüzden özellikle %5 ve %10 satırları **iyimser olabilir**.
+17 küçük pakete bölünen mesaj. Bütün yöntemler token numarası gönderir. Varsayımlar: kayıplar bağımsız ve paket boyutuna bağlı değil, exact paket yok, digest'ler ulaşıyor, FEC Reed-Solomon. CART'ın kurtarma oranları ikinci deneyde ölçüldü; 4 ve 5'ten fazla kayıp için tahmindir.
 
 Retransmission beklemeden tamamlanan mesajlar:
 
-| Kayıp | TCP tarzı | FEC, 2 yedek | CART, geçmişsiz | CART, 3 mesaj | CART, 10 mesaj |
+| Kayıp | CART | TCP tarzı, küçük paket | TCP tarzı, dolu çerçeve | FEC, küçük paket (2 yedek) | FEC, dolu çerçeve (1 yedek) |
 |---|---|---|---|---|---|
-| %1 | %78 | %98 | %87 | %96 | %99 |
-| %2 | %60 | %94 | %76 | %92 | %98 |
-| %5 | %28 | %73 | %49 | %80 | %94 |
-| %10 | %7 | %36 | %24 | %64 | %89 |
+| %1 | %99 | %84 | %95 | %100 | %100 |
+| %2 | %98 | %71 | %90 | %99 | %99 |
+| %5 | %96 | %42 | %77 | %93 | %97 |
+| %10 | %93 | %17 | %59 | %71 | %89 |
 
-Ortalama tamamlanma süresi:
+Toplam byte: CART yaklaşık 520, dolu çerçeveli TCP tarzı 360, dolu çerçeveli FEC 440. Geçmişsiz CART bu tablodan zayıftır; token dağıtımıyla henüz ölçülmedi.
 
-| Kayıp | TCP tarzı | FEC, 2 yedek | CART, 10 mesaj | Hızlı olan |
-|---|---|---|---|---|
-| %1 | 433 ms | 310 ms | 332 ms | FEC |
-| %2 | 538 ms | 334 ms | 360 ms | FEC |
-| %5 | 734 ms | 461 ms | 418 ms | CART |
-| %10 | 857 ms | 682 ms | 473 ms | CART |
+**Simülasyonda sınanacak ana hipotez:** CART, yüksek kayıpta (yaklaşık %10) dolu çerçeveli FEC'i geçer; %5 ve altında geçmez. Burst'te durum ayrıca ölçülmeli. Hesabın kodu: `docs/deneyler/deney_2/8_dolu_cerceve_hesabi.py`.
 
-**Sonucu:** Geçmişsiz CART, FEC'e kaybediyor. 10 mesaj geçmişle az kayıpta FEC, çok kayıpta CART daha hızlı görünüyor. Bu, simülasyonda sınanacak ana hipotezdir.
+**CART'ın paket boyutu da yeniden ölçülecek:** 8 kelimelik paket çerçevenin yarısından azını dolduruyor. 16 ve 24 token'lık paketler denenecek.
 
 ## 8. Karar 6: link senaryosu
 
@@ -181,16 +185,46 @@ Ortalama tamamlanma süresi:
 - Çerçeve boyutu, RTT, kayıp ve burst simülatörde parametredir; ikinci senaryo az iş ekler.
 - %10 kayıp yüksek bir orandır, zorlama testi olarak görülmeli. Uyduda hangi oranın gerçekçi olduğu Sionna ile belirlenir.
 
-**Doğrulanacak:** 85 B çerçeve boyutu varsayımdır, 3GPP standardından kontrol edilmeli. 3GPP'nin uydu IoT için HARQ feedback'in kapatılmasını tartıştığı görüldü; nihai durum da kontrol edilmeli.
+**Çerçeve boyutu:** 85 B, NB-IoT'nin ilk sürümündeki (Cat NB1) downlink sınırıyla aynıdır: 680 bit. Aynı sürümde uplink 1000 bit (125 B), Cat NB2'de iki yön de 2536 bit (317 B). 317 B'de aynı mesaj yalnızca yaklaşık 4 parçaya bölünür ve "mesaj zaten parçalanır" gerekçesi zayıflar; bu yüzden deneylerde 125 B ve 317 B de denenmeli.
+
+**Doğrulanacak:** Bu değerler ikincil kaynaklardan alındı, 3GPP standardından (TS 36.213) kontrol edilmeli. 3GPP'nin uydu IoT için HARQ feedback'in kapatılmasını tartıştığı görüldü; nihai durum da kontrol edilmeli.
 
 ## 9. Karar 7: paketleme
 
 **Karar:**
 - **Kelime yerine token dağıtılır** (interleaving). Alıcı eksik yerlerin sayısını ve konumunu kesin bilir; masked LM'e kaç maske konacağı sorunu ek byte olmadan çözülür. Bedeli: iki taraf aynı tokenizer'ı kullanmalı.
-- **Paketler karışık sırayla gönderilir** (1, 6, 2, 7, 3, 8...). Böylece burst'te art arda kaybolan paketler mesajda yan yana duran token'ları taşımaz. Ek byte gerekmez.
-- **Digest ve "exact" bilgisi uzak bir pakette taşınır.**
+- **Paketler geniş adımlı sırayla gönderilir** (14 pakette 1, 4, 7, 10, 13, 2, 5...). Böylece burst'te art arda kaybolan paketler mesajda yakın duran token'ları taşımaz. Ek byte gerekmez. Adım, paket sayısıyla aralarında asal olan ve art arda 5 paketi birbirinden en uzak tutan sayıdır; iki taraf da paket sayısından hesaplar.
+- **Pakete metin değil token numarası konur** (17 Aralık 2026). Her token 2 B: ModernBERT sözlüğü yaklaşık 50 bin satır, 2 B ile 65.536 farklı numara yazılabilir. Örnek bir pakette metin 50 B, numaralar 20 B tuttu. Rakipler de aynı kodlamayı kullanır. Bedeli: paket doğrudan okunmaz, demoda çevrilerek gösterilir.
+- **Digest uzak bir pakette taşınır.**
 
-Ön deneyde kelimeler dağıtıldı ve token sayısı modele verildi; token dağıtımının kendisi henüz denenmedi. Dağıtılmamış hal ile karşılaştırma sıradaki testtedir.
+### Paket formatı (başlangıç önerisi, A2'de koda dökülürken kesinleşir)
+
+| Alan | Boyut | Ne işe yarar? |
+|---|---|---|
+| Mesaj numarası | 2 B | Paketin hangi mesaja ait olduğu |
+| Paket türü | 1 B | Metin, exact, yedek (FEC), NACK veya ACK |
+| Paket numarası | 1 B | Boşluğu bulmak ve token'ları yerine koymak |
+| Toplam paket sayısı | 1 B | Kaç paket beklendiği |
+| Exact paket sayısı | 1 B | İlk kaç paketin exact olduğu |
+| Toplam token sayısı | 2 B | Kaybolan paketin kaç token taşıdığı |
+| **Header toplamı** | **8 B** | |
+| Digest | 4 B | Uzaktaki başka bir metin paketinin hash'i |
+| Token numaraları | token başına 2 B | 85 B çerçeveye en fazla 36 token sığar |
+
+- **Exact paketler en küçük numaraları alır.** Her header'da exact paket sayısı yazdığı için alıcı, kaybolan paketin exact olup olmadığını ayrı bir işaret olmadan bilir.
+- **Exact paketler, token'ların metindeki yerini de taşır** (başlangıç konumu ve uzunluk). Exact paket kaybolursa metin token'larının yeri de hesaplanamaz; alıcı bu durumda LM'i denemeden bütün eksikleri ister. RTT zaten bekleneceği için ek gecikme olmaz.
+- **Mesaj hash'i (8 B)** birbirinden uzak iki pakette gider.
+- **Digest**, mesaj numarası, paket numarası ve token numaraları üzerinden hesaplanır.
+
+İkinci deneyde ölçülen, kurtarılan paket oranı (3.000 deneme):
+
+| Art arda kayıp | Token dağıtımı, geniş adım | Kelime dağıtımı, geniş adım | Kelime dağıtımı, yarım kaydırma (1, 6, 2, 7...) | Dağıtılmamış |
+|---|---|---|---|---|
+| 1 | **%95** | %78 | %78 | %8 |
+| 3 | **%94** | %77 | %61 | %2 |
+| 5 | **%92** | %73 | %40 | %1 |
+
+Kelime sütunlarında token sayısı alıcıya verilmedi. Yarım kaydırma ilk seçilen sıraydı; 3 ve daha uzun burst'lerde geride kaldığı için değiştirildi.
 
 ## 10. Karar 8: Sionna
 
@@ -207,7 +241,7 @@ Ortalama tamamlanma süresi:
 
 ## 11. Karar 9: CART + FEC
 
-**Karar:** Temel CART çalıştıktan sonraki **ilk ek hedef**. Uyarlamalı akıştan önce gelir.
+**Karar:** Ana plandadır (17 Aralık 2026'da ek hedef olmaktan çıkarıldı). Neden: dolu çerçeveli FEC %5 ve altında CART'tan geri kalmıyor; ikisinin birleşimi her kayıp oranında daha iyi sonuç verebilir.
 
 **Nasıl?** Tek kaybı yedek paket anında kurtarır, fazlası kalırsa LM devreye girer. Öncelikli kullanım yeri, geçmişin henüz birikmediği ilk mesajlardır. Gönderici kaçıncı mesajda olduğunu bildiği için ek sinyal gerekmez.
 
@@ -220,6 +254,8 @@ Proposal'daki Figure 1'de bulunmayan, çözülmesi gereken durumlar (öneri):
 - **Son paketin kaybı:** Sequence boşluğu oluşmaz. Header'da toplam paket sayısı ve alıcıda timer gerekir.
 - **Mesajın tamamının veya NACK'in kaybı:** Göndericide de timer gerekir.
 - **Mesaj hash'i:** Yanlış kabulü yakalamak için mesajın tamamına uzun bir hash eklenmeli.
+- **Sırasız gelen paket:** UDP sıra garantisi vermez. Boşluk görülünce hemen kayıp denmez, kısa bir süre beklenir. Baseline'lar da aynı kuralı kullanır.
+- **Birden fazla kayıp:** `recover` her kayıp paketin digest'ini ayrı alır ve paket başına sonuç döndürür (arayüz `GOREV_DAGILIMI.md` içinde).
 
 ## 13. Benzer çalışmalar (kısa tarama)
 
@@ -229,29 +265,26 @@ Proposal'daki Figure 1'de bulunmayan, çözülmesi gereken durumlar (öneri):
 
 Taramada, tahmini digest ile doğrulayıp tutmazsa NACK'e dönen bir sistem bulunamadı. Tarama kısa olduğu için "ilk biziz" iddiası daha geniş bir literatür taraması gerektirir.
 
-## 14. Bonus hedefleri
+## 14. Dersin beklentisi ve bonuslar
 
-| Bonus | Puan | Durum |
+**Asıl iş 25 dakikalık sunumdur.** Bir konsepti ve geleceğe yönelik bir fikri anlatır. Kod ve deneyler bu fikri destekler.
+
+| Bonus | Puan | Bizdeki karşılığı |
 |---|---|---|
-| Projede [NVIDIA Sionna](https://developer.nvidia.com/sionna) kullanmak | 30 | Hedefleniyor, kullanım şekli belli (8. karar) |
-| Final raporunu Overleaf'te bilimsel konferans makalesine çevirmek | 20 | Hedefleniyor |
+| Sionna ve implementasyon | 30 | CART, simülatör ve Sionna ile üretilen uydu kanalı kayıpları |
+| Final raporunu Overleaf'te IEEE LaTeX formatında konferans makalesine çevirmek | 20 | Rapor baştan bu formatta yazılır |
 
-**Hocadan teyit edilecekler:** Kayıpları Sionna ile üretmek 30 puan için yeterli mi? Makalede istenen şablon ve sayfa sınırı var mı?
+- **Sionna ana plandadır** (8. karar). Duyuruda hoca Sionna'yı kuvvetle öneriyor ve 30 puanı kod veya simülasyon geliştirmeye veriyor; ikisini birden yapmak en güvenli yoldur.
+- **Mevcut internet yapısını kullanan projelerden** hoca kod bekliyor. CART UDP üzerinde çalıştığı için bu gruba sayılabilir; o durumda kod bonus değil, zorunlu olur. İki durumda da kod yazıldığı için plan değişmez.
+- **Teslim:** sunum, ilgili belgeler ve kod MS Teams'e yüklenir.
 
-**Makale için öneri (onay bekliyor):** Rapor baştan Overleaf'te, İngilizce ve IEEE konferans şablonuyla yazılır, böylece sonradan çevirme işi kalmaz.
+## 15. Ölçülmeyenler
 
-## 15. Sıradaki test
+Çoklu kayıp, burst, gönderme sırası, token dağıtımı ve tarama süresi ikinci deneyde ölçüldü. Geriye kalanlar:
+1. Token dağıtımıyla geçmişin etkisi (0, 125, 250 ve 500 token).
+2. Demo bilgisayarında (Mac) model süresi.
+3. JSON ve exact alanı bol mesajlar.
 
-Ön deneyin en büyük boşluğu: her denemede tek paket kayboldu. Sıradaki testte ölçülecekler:
-1. Aynı anda birden fazla paket kaybı.
-2. Burst, normal ve karışık gönderme sırasıyla.
-3. Dağıtılmış ve dağıtılmamış hal.
-4. Hash tarama süresi.
+## 16. Açık sorular
 
-## 16. Açık kalanlar
-
-- Teslim tarihi ve istenenler (kod, rapor, sunum, canlı demo, ara teslim).
-- Kim hangi rolü alıyor?
-- Bonus koşulları (hocadan teyit).
-- Mesajların dili (öneri: İngilizce) ve gerçek veri kaynağı.
-- Uydu çerçeve boyutu.
+[IS_PLANI.md](IS_PLANI.md) dosyasında.

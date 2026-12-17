@@ -1,0 +1,34 @@
+burst1         contig  n=450 packet p=0.080 (1e5: 0.113) | all recovered 1-pass=0.080 iterated=0.080 iter packet p=0.080 | LM ms 72/72
+burst1         inter   n=450 packet p=0.776 (1e5: 0.849) | all recovered 1-pass=0.776 iterated=0.776 iter packet p=0.776 | LM ms 76/76
+burst2         contig  n=450 packet p=0.028 (1e5: 0.038) | all recovered 1-pass=0.004 iterated=0.009 iter packet p=0.030 | LM ms 79/83
+burst2         inter   n=450 packet p=0.511 (1e5: 0.641) | all recovered 1-pass=0.316 iterated=0.558 iter packet p=0.632 | LM ms 80/107
+burst2         half    n=450 packet p=0.778 (1e5: 0.833) | all recovered 1-pass=0.644 iterated=0.662 iter packet p=0.787 | LM ms 81/101
+burst2         wide    n=450 packet p=0.763 (1e5: 0.829) | all recovered 1-pass=0.620 iterated=0.640 iter packet p=0.773 | LM ms 79/102
+random2        inter   n=450 packet p=0.731 (1e5: 0.807) | all recovered 1-pass=0.578 iterated=0.644 iter packet p=0.764 | LM ms 79/102
+burst3         contig  n=450 packet p=0.019 (1e5: 0.025) | all recovered 1-pass=0.002 iterated=0.002 iter packet p=0.021 | LM ms 88/92
+burst3         inter   n=450 packet p=0.331 (1e5: 0.448) | all recovered 1-pass=0.084 iterated=0.398 iter packet p=0.499 | LM ms 89/139
+burst3         half    n=450 packet p=0.608 (1e5: 0.697) | all recovered 1-pass=0.296 iterated=0.496 iter packet p=0.689 | LM ms 87/135
+burst3         wide    n=450 packet p=0.769 (1e5: 0.839) | all recovered 1-pass=0.518 iterated=0.564 iter packet p=0.787 | LM ms 89/121
+random3        inter   n=450 packet p=0.664 (1e5: 0.746) | all recovered 1-pass=0.400 iterated=0.509 iter packet p=0.716 | LM ms 89/130
+burst4         contig  n=450 packet p=0.018 (1e5: 0.022) | all recovered 1-pass=0.002 iterated=0.004 iter packet p=0.019 | LM ms 96/102
+burst4         inter   n=450 packet p=0.213 (1e5: 0.326) | all recovered 1-pass=0.011 iterated=0.227 iter packet p=0.357 | LM ms 96/161
+burst4         half    n=450 packet p=0.518 (1e5: 0.645) | all recovered 1-pass=0.162 iterated=0.404 iter packet p=0.645 | LM ms 98/166
+burst4         wide    n=450 packet p=0.747 (1e5: 0.827) | all recovered 1-pass=0.420 iterated=0.511 iter packet p=0.783 | LM ms 95/142
+random4        inter   n=450 packet p=0.607 (1e5: 0.705) | all recovered 1-pass=0.211 iterated=0.380 iter packet p=0.685 | LM ms 97/160
+burst5         contig  n=450 packet p=0.012 (1e5: 0.016) | all recovered 1-pass=0.000 iterated=0.000 iter packet p=0.013 | LM ms 106/112
+burst5         inter   n=450 packet p=0.157 (1e5: 0.244) | all recovered 1-pass=0.002 iterated=0.167 iter packet p=0.310 | LM ms 108/186
+burst5         half    n=450 packet p=0.404 (1e5: 0.524) | all recovered 1-pass=0.038 iterated=0.287 iter packet p=0.568 | LM ms 106/206
+burst5         wide    n=450 packet p=0.732 (1e5: 0.808) | all recovered 1-pass=0.298 iterated=0.407 iter packet p=0.780 | LM ms 105/163
+random5        inter   n=450 packet p=0.575 (1e5: 0.682) | all recovered 1-pass=0.169 iterated=0.398 iter packet p=0.680 | LM ms 106/182
+GE loss=0.05 burst=2: P(message hit)=0.350 mean lost given hit=2.18
+GE0.05/2       contig  n=450 packet p=0.048 (1e5: 0.069) | all recovered 1-pass=0.062 iterated=0.062 iter packet p=0.049 | LM ms 82/86
+GE0.05/2       inter   n=450 packet p=0.486 (1e5: 0.584) | all recovered 1-pass=0.491 iterated=0.600 iter packet p=0.577 | LM ms 82/110
+GE0.05/2       half    n=450 packet p=0.643 (1e5: 0.734) | all recovered 1-pass=0.571 iterated=0.651 iter packet p=0.718 | LM ms 83/110
+GE0.05/2       wide    n=450 packet p=0.725 (1e5: 0.793) | all recovered 1-pass=0.620 iterated=0.651 iter packet p=0.754 | LM ms 83/105
+GE loss=0.1 burst=3: P(message hit)=0.511 mean lost given hit=3.19
+GE0.1/3        contig  n=450 packet p=0.030 (1e5: 0.038) | all recovered 1-pass=0.038 iterated=0.038 iter packet p=0.032 | LM ms 91/96
+GE0.1/3        inter   n=450 packet p=0.317 (1e5: 0.414) | all recovered 1-pass=0.327 iterated=0.464 iter packet p=0.426 | LM ms 92/135
+GE0.1/3        half    n=450 packet p=0.503 (1e5: 0.601) | all recovered 1-pass=0.433 iterated=0.542 iter packet p=0.597 | LM ms 91/137
+GE0.1/3        wide    n=450 packet p=0.648 (1e5: 0.720) | all recovered 1-pass=0.509 iterated=0.567 iter packet p=0.709 | LM ms 91/130
+full s 2130.812846660614
+BURSTDONE
