@@ -177,8 +177,22 @@ Bunlar inceleme sırasında çıkan ve önerilen noktalardır, henüz ayrı ayr�
 
 Taramada, tahmini digest ile doğrulayıp tutmazsa NACK'e dönen bir sistem bulunamadı. Tarama kısa olduğu için "ilk biziz" iddiası daha geniş bir literatür taraması gerektirir.
 
-## 11. Açık kalanlar
+## 11. Bonus hedefleri
 
+| Bonus | Puan | Durum |
+|---|---|---|
+| Projede [NVIDIA Sionna](https://developer.nvidia.com/sionna) kullanmak | 30 | Hedefleniyor, kullanım şekline karar verilmedi |
+| Final raporunu Overleaf'te bilimsel konferans makalesine çevirmek | 20 | Hedefleniyor |
+
+Sionna puanının tam koşulu hocadan teyit edilmeli: hangi kullanım yeterli sayılıyor?
+
+**Sionna için öneri (onay bekliyor):** Sionna, uydu linkinde hangi çerçevenin kaybolduğunu önceden üretir ve dosyaya yazar. Protokol simülatörü bu kayıp izlerini okur. Uydu kanalı için [OpenNTN](https://github.com/ant-uni-bremen/OpenNTN) eklentisi kullanılabilir: 3GPP TR 38.811 uydu kanal modellerini içerir, GEO yüksekliğini destekler.
+
+**Makale için öneri (onay bekliyor):** Rapor baştan konferans makalesi düzeninde yazılır, böylece sonradan çevirme işi kalmaz.
+
+## 12. Açık kalanlar
+
+- Sionna'nın projeye nasıl bağlanacağı ve bonus koşulları.
 - Ön deney sonucu: model, `p`, `T_LM` ve paketteki kelime sayısı.
 - Kelime mi, token mı interleave edilecek?
 - Mesajların dili (öneri: İngilizce) ve veri kaynağı.
