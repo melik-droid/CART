@@ -21,3 +21,25 @@ Projeye yeni bakan biri önce bu sayfayı, sonra `IS_PLANI.md` dosyasını okuma
 - `docs/`: yaşayan belgeler. Değiştikçe güncellenir.
 - `docs/deneyler/`: biten deneylerin raporu, kodu ve ham çıktıları. Sonradan değiştirilmez.
 - `data/`: veri setleri ve ham sonuçlar. Kaynaklar ve lisanslar: [data/README.md](data/README.md).
+- `src/cart/`: kod. `tests/`: testler.
+
+## Kod
+
+| Klasör | İçinde ne var? | Kim? |
+|---|---|---|
+| `src/cart/interface.py` | A ile B arasındaki arayüz ve digest fonksiyonları | Birlikte |
+| `src/cart/fakes.py` | B'nin kodu hazır olana kadar kullanılan sahte tokenizer ve `recover` | Alperen |
+| `src/cart/sim/` | Simülatör (A1) | Alperen |
+| `src/cart/core/` | Paket formatı, packetizer, gönderici ve alıcı (A2, A3) | Alperen |
+| `src/cart/baselines/` | TCP tarzı, FEC, tek büyük paket, CART + FEC (A4, A7) | Alperen |
+| `src/cart/recovery/` | Tokenizer, exact alanlar, LM, aday arama (B3-B5) | Melik |
+| `src/cart/udp/` | UDP sürücüsü ve demo (B8) | Melik |
+
+Kurulum ve testler (Python 3.11 veya üstü):
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"   # LM de gerekiyorsa: ".[dev,lm]"
+.venv/bin/pytest
+```
+
+`uv` kullanan için: `uv run --extra dev pytest`.
