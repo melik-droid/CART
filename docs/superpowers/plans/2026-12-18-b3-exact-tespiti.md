@@ -31,7 +31,7 @@
 
 ---
 
-### Görev 1: Kurallarla exact aralıklar
+### Task 1: Kurallarla exact aralıklar
 
 **Dosyalar:**
 - Oluştur: `src/cart/recovery/exact.py`
@@ -98,7 +98,7 @@ git commit -m "feat(recovery): find exact spans with rules"
 
 ---
 
-### Görev 2: `Tokenizer` sözleşmesini uygulayan sınıf
+### Task 2: `Tokenizer` sözleşmesini uygulayan sınıf
 
 **Dosyalar:**
 - Oluştur: `src/cart/recovery/tokenizer.py`
@@ -160,7 +160,7 @@ git commit -m "feat(recovery): ModernBERT tokenizer with exact flags"
 
 ---
 
-### Görev 3: Elle etiketlenmiş set ve ölçüm
+### Task 3: Elle etiketlenmiş set ve ölçüm
 
 **Dosyalar:**
 - Oluştur: `data/exact_etiketli.jsonl`, `src/cart/recovery/eval_exact.py`
