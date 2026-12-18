@@ -9,6 +9,12 @@
 | `burst.json` | Art arda kayıp ve gönderme sırası denemeleri (metin yok) |
 | `token.json` | Token dağıtımı denemeleri (metin yok) |
 
+## `deney_3/`
+
+| Dosya | İçinde ne var? |
+|---|---|
+| `deney_3.json` | Paket boyu ve geçmiş denemeleri (metin yok). Mesajlar `deney_2/items.json` dosyasından |
+
 ## Kaynaklar ve lisanslar
 
 `items.json` aşağıdaki veri setlerinden seçilmiş 150'şer mesajdan oluşur. Değişiklikler: yalnızca 100-200 kelimelik İngilizce mesajlar seçildi, boşluklar teke indirildi, kelimelere bölünüp exact alanlar işaretlendi. Her parça kendi lisansıyla paylaşılır.

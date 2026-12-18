@@ -11,7 +11,7 @@ CSE 476/575, Fall 2026. Ekip: Yusuf Alperen Çelik, Melik Ahmet Caymazoğlu.
 | **Şu an neredeyiz, sırada ne var?** | [docs/IS_PLANI.md](docs/IS_PLANI.md) |
 | Neye, neden karar verdik? | [docs/KARARLAR.md](docs/KARARLAR.md) |
 | Bir işin ayrıntısı ne, ne zaman bitmiş sayılır? | [docs/GOREV_DAGILIMI.md](docs/GOREV_DAGILIMI.md) |
-| Deneylerde ne bulduk? | [docs/deneyler/](docs/deneyler/): [1](docs/deneyler/DENEY_1.md), [2](docs/deneyler/DENEY_2.md) |
+| Deneylerde ne bulduk? | [docs/deneyler/](docs/deneyler/): [1](docs/deneyler/DENEY_1.md), [2](docs/deneyler/DENEY_2.md), [3](docs/deneyler/DENEY_3.md) |
 | Hocaya verilen öneri | [CSE476_CART_Team_Proposal.pdf](CSE476_CART_Team_Proposal.pdf) |
 
 Projeye yeni bakan biri önce bu sayfayı, sonra `IS_PLANI.md` dosyasını okumalı.
