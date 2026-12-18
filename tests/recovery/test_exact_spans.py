@@ -1,3 +1,7 @@
+import time
+
+import pytest
+
 from cart.recovery.exact import find_exact_spans
 
 
@@ -69,3 +73,10 @@ def test_domain_without_scheme():
 def test_placeholders():
     t = "call {{Customer_Support_Phone_Number}} or pay ${{Refund_Amount}} now"
     assert sub(t, find_exact_spans(t)) == ["{{Customer_Support_Phone_Number}}", "${{Refund_Amount}}"]
+
+
+@pytest.mark.parametrize("text", ["a." * 32000, "a-" * 32000, "a" * 64000, "a@" * 32000])
+def test_long_input_is_fast(text):
+    t0 = time.perf_counter()
+    find_exact_spans(text)
+    assert time.perf_counter() - t0 < 1.0

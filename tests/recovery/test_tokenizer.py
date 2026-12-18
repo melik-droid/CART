@@ -5,9 +5,13 @@ import pytest
 pytest.importorskip("tokenizers")  # optional dependency (comes with the "lm" extra)
 
 from cart.interface import MAX_TOKEN_ID, Tokenizer
-from cart.recovery.tokenizer import ModernBertTokenizer
+from tokenizers import Tokenizer as HFTokenizer
+
+from cart.recovery.tokenizer import MODEL_NAME, ModernBertTokenizer
 
 T = ModernBertTokenizer()
+_HF = HFTokenizer.from_pretrained(MODEL_NAME)
+SPECIAL = {_HF.token_to_id(t) for t in ("[MASK]", "[CLS]", "[SEP]", "[PAD]", "[UNK]", "<|padding|>")} - {None}
 
 
 def d(i):
@@ -51,9 +55,10 @@ def test_caps_setting():
 @pytest.mark.parametrize(
     "m",
     ["Order 4821, total $49.90.", "Merhaba dünya 😀 naïve", "İstanbul ığüşöç",
-     "a  b\n\tc", "x\r\ny", '{"a":1}', "cafe\u0301", ""],
+     "a  b\n\tc", "x\r\ny", '{"a":1}', "cafe\u0301", "", "use [MASK] here", "a [CLS] b <|padding|> c"],
 )
 def test_roundtrip(m):
     ids = [i for i, _ in T.tokenize_message(m)]
     assert T.decode(ids) == unicodedata.normalize("NFC", m)
     assert all(0 <= i <= MAX_TOKEN_ID for i in ids)
+    assert not set(ids) & SPECIAL

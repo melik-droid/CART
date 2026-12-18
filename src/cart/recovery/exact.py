@@ -10,9 +10,10 @@ from __future__ import annotations
 
 import re
 
+# Repetitions are bounded so a long message (a log, a base64 blob) is scanned in linear time.
 _URL = re.compile(r"https?://\S+|www\.\S+")
-_EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
-_DOMAIN = re.compile(r"\b(?:[\w-]+\.)+(?:com|org|net|io|ai|dev|edu|gov|co|tr|de|uk)\b")
+_EMAIL = re.compile(r"[\w.+-]{1,64}@[\w-]{1,63}\.[\w.-]{1,253}")
+_DOMAIN = re.compile(r"\b(?:[\w-]{1,63}\.){1,8}(?:com|org|net|io|ai|dev|edu|gov|co|tr|de|uk)\b")
 _PLACEHOLDER = re.compile(r"\$?\{\{[^{}]*\}\}")  # Bitext data stands real values in as {{Order_Number}} etc.
 _URL_TRAIL = ".,;:!?)]}\"'"
 # JSON structure characters never belong to a chunk, except a comma between digits (1,249.90)

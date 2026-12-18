@@ -21,6 +21,8 @@ class ModernBertTokenizer:
     def __init__(self, caps_exact: bool = True) -> None:
         self.caps_exact = caps_exact
         self._tok = _HFTokenizer.from_pretrained(MODEL_NAME)
+        # Text like "[MASK]" in a message is ordinary text, never a special token.
+        self._tok.encode_special_tokens = True
 
     def tokenize_message(self, message: str) -> list[tuple[int, bool]]:
         text = unicodedata.normalize("NFC", message)
