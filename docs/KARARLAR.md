@@ -216,7 +216,7 @@ Toplam byte: CART yaklaşık 520, dolu çerçeveli TCP tarzı 360, dolu çerçev
 - **Exact paketler en küçük numaraları alır.** Her header'da exact paket sayısı yazdığı için alıcı, kaybolan paketin exact olup olmadığını ayrı bir işaret olmadan bilir.
 - **Exact paketler, token'ların metindeki yerini de taşır** (başlangıç konumu ve uzunluk). Exact paket kaybolursa metin token'larının yeri de hesaplanamaz; alıcı bu durumda LM'i denemeden bütün eksikleri ister. RTT zaten bekleneceği için ek gecikme olmaz.
 - **Mesaj hash'i (8 B)** birbirinden uzak iki pakette gider.
-- **Digest**, mesaj numarası, paket numarası ve token numaraları üzerinden hesaplanır.
+- **Digest**, paket numarası ve token numaraları üzerinden hesaplanır (BLAKE2b, 4 B). Mesaj numarası dahil edilmez, çünkü `recover`'a gitmiyor ve aramada digest'i B yeniden hesaplıyor. Mesaj hash'i de BLAKE2b, 8 B. İki fonksiyon da `src/cart/interface.py` içinde.
 
 İkinci deneyde ölçülen, kurtarılan paket oranı (3.000 deneme):
 

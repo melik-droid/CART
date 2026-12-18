@@ -25,7 +25,7 @@ Durumlar: ⬜ başlamadı · 🔄 sürüyor · ✅ bitti · ⛔ bekliyor
 
 | Sıra | İş | Ne gerekir? | Durum |
 |---|---|---|---|
-| 1 | Kod iskeleti: klasörler, testler, bağımlılıklar | | ⬜ |
+| 1 | Kod iskeleti: klasörler, testler, bağımlılıklar | | ✅ |
 | 2 | A1. Simülatör | Kod iskeleti | ⬜ |
 | 3 | A2. Packetizer ve paket formatı | Kod iskeleti | ⬜ |
 | 4 | A3. Gönderici ve alıcı mantığı (sahte `recover` ile) | A1, A2 | ⬜ |
@@ -79,6 +79,7 @@ En yeni kayıt en üstte.
 
 | Tarih | Kim | Ne oldu? |
 |---|---|---|
+| 18 Aralık 2026 | Alperen | Kod iskeleti kuruldu: `src/cart/`, testler, arayüz (`interface.py`) ve sahte tokenizer ile `recover` (`fakes.py`). |
 | 18 Aralık 2026 | Melik | Üçüncü deney (paket boyu ve geçmiş) ölçüldü: [DENEY_3.md](deneyler/DENEY_3.md). 8 token'lık paket seçildi. |
 | 17 Aralık 2026 | Alperen, Melik | Pakete metin yerine token numarası konmasına karar verildi, paket formatının ilk hali yazıldı. |
 | 17 Aralık 2026 | Alperen | Teslim ve bonus koşulları netleşti: asıl iş 25 dakikalık konsept sunumu, Sionna ve implementasyon 30, IEEE LaTeX formatında rapor 20 puan. Konferansa katılınmayacak. |

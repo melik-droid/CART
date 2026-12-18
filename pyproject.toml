@@ -1,0 +1,23 @@
+[project]
+name = "cart"
+version = "0.1.0"
+description = "Context-Aware Recovery Transport for AI agents (CSE 476/575 term project)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+# Masked LM for recovery (role B). Large download; the protocol core and tests do not need it.
+lm = ["torch", "transformers>=4.48"]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
