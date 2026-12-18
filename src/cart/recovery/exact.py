@@ -1,7 +1,8 @@
 """Rule-based detection of exact fields: parts of a message the LM must never predict.
 
 Exact: anything with a digit (numbers, dates, times, amounts, versions, phone numbers, IDs),
-URLs, e-mail addresses, file paths and, by default, all-capital words. Not exact: names,
+URLs, e-mail addresses, domain names, file paths, {{placeholders}} and, by default, all-capital
+words (also joined by - or _, like TSHIRT-BLK-M). Not exact: names,
 JSON keys and punctuation, true/false/null and plain-word values. When in doubt a part is
 exact: extra protection only costs efficiency, the digest catches wrong predictions.
 """
@@ -11,11 +12,14 @@ import re
 
 _URL = re.compile(r"https?://\S+|www\.\S+")
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
+_DOMAIN = re.compile(r"\b(?:[\w-]+\.)+(?:com|org|net|io|ai|dev|edu|gov|co|tr|de|uk)\b")
+_PLACEHOLDER = re.compile(r"\$?\{\{[^{}]*\}\}")  # Bitext data stands real values in as {{Order_Number}} etc.
 _URL_TRAIL = ".,;:!?)]}\"'"
-_CHUNK = re.compile(r'[^\s{}\[\],"]+')  # JSON structure characters never belong to a chunk
+# JSON structure characters never belong to a chunk, except a comma between digits (1,249.90)
+_CHUNK = re.compile(r'(?:[^\s{}\[\],"]|(?<=\d),(?=\d))+')
 _STRIP = ".,;:!?()'"
 _DIGIT = re.compile(r"\d")
-_CAPS = re.compile(r"[A-Z]{2,}")
+_CAPS = re.compile(r"[A-Z]{2,}(?:[-_][A-Z0-9]+)*")
 
 
 def _trim(text: str, a: int, b: int, chars: str) -> tuple[int, int]:
@@ -43,6 +47,8 @@ def find_exact_spans(text: str, caps_exact: bool = True) -> list[tuple[int, int]
     for m in _EMAIL.finditer(text):
         a, b = _trim(text, m.start(), m.end(), ".")
         spans.append((a, b))
+    for rx in (_DOMAIN, _PLACEHOLDER):
+        spans += [(m.start(), m.end()) for m in rx.finditer(text)]
     for m in _CHUNK.finditer(text):
         a, b = _trim(text, m.start(), m.end(), _STRIP)
         if a < b and _is_exact(text[a:b], caps_exact):

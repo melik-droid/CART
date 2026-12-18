@@ -39,7 +39,7 @@ Durumlar: ⬜ başlamadı · 🔄 sürüyor · ✅ bitti · ⛔ bekliyor
 | Sıra | İş | Ne gerekir? | Durum |
 |---|---|---|---|
 | 1 | B1c. Daha büyük paketlerin ölçümü: 8, 16, 24 token | | ✅ |
-| 2 | B3. Exact alan tespiti | | ⬜ |
+| 2 | B3. Exact alan tespiti | | ✅ |
 | 3 | B4. LM modülü | | ⬜ |
 | 4 | B5. Aday arama ve digest kontrolü | B4 | ⬜ |
 | 5 | B2. Mesaj veri seti | B3 | ⬜ |
@@ -79,6 +79,7 @@ En yeni kayıt en üstte.
 
 | Tarih | Kim | Ne oldu? |
 |---|---|---|
+| 19 Aralık 2026 | Melik | B3 bitti: `ModernBertTokenizer` (`tokenize_message`, `decode`) ve exact kuralları `src/cart/recovery/` içinde. 100 mesajlık elle etiketlenmiş sette exact karakterlerin %0,4'ü kaçırıldı (yalnızca rakamsız ID). Arayüz bölümü `tokenize_message` ve `decode` ile güncellendi. |
 | 18 Aralık 2026 | Alperen | Kod iskeleti kuruldu: `src/cart/`, testler, arayüz (`interface.py`) ve sahte tokenizer ile `recover` (`fakes.py`). |
 | 18 Aralık 2026 | Melik | Üçüncü deney (paket boyu ve geçmiş) ölçüldü: [DENEY_3.md](deneyler/DENEY_3.md). 8 token'lık paket seçildi. |
 | 17 Aralık 2026 | Alperen, Melik | Pakete metin yerine token numarası konmasına karar verildi, paket formatının ilk hali yazıldı. |

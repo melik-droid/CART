@@ -49,3 +49,23 @@ def test_json_spaced():
 def test_compact_json():
     t = '{"items":3,"id":"A7F3","ok":false}'
     assert sub(t, find_exact_spans(t)) == ["3", "A7F3"]
+
+
+def test_thousands_separator():
+    t = "total $1,249.90 and €1.200,50 due; steps 1, 2 and 3"
+    assert sub(t, find_exact_spans(t)) == ["$1,249.90", "€1.200,50", "1", "2", "3"]
+
+
+def test_caps_with_hyphens():
+    t = "sku TSHIRT-BLK-M and PIN_CODE but not Wi-Fi"
+    assert sub(t, find_exact_spans(t)) == ["TSHIRT-BLK-M", "PIN_CODE"]
+
+
+def test_domain_without_scheme():
+    t = "visit shop.acme.io or example.com. Built with Node.js, e.g. today."
+    assert sub(t, find_exact_spans(t)) == ["shop.acme.io", "example.com"]
+
+
+def test_placeholders():
+    t = "call {{Customer_Support_Phone_Number}} or pay ${{Refund_Amount}} now"
+    assert sub(t, find_exact_spans(t)) == ["{{Customer_Support_Phone_Number}}", "${{Refund_Amount}}"]

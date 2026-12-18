@@ -99,6 +99,8 @@ Sorumluluk: eksik metnin tahmini, doğrulanması, deney verisi ve sonuçların y
 - **Token'a çevirme:** mesaj tek parça halinde ModernBERT tokenizer'ıyla bölünür. Exact bir parçayla tek karakteri bile çakışan token'ın tamamı exact sayılır. Böylece alıcının gördüğü token'lar göndericininkiyle birebir aynı kalır.
 - **Arayüz:** `find_exact` yerine `tokenize_message` ve `decode` (4. bölüm). Tokenizer tek yerde, B'de kalır; exact sınırı token ortasına düşmez. Ağa giden format değişmez. Alperen 18 Aralık 2026'da onayladı.
 - **Test:** her kural için birim testi; ayrıca yaklaşık 100 mesajlık elle etiketlenmiş set (ikinci deneyin mesajlarından ve JSON'lu agent mesajlarından). Etiketleri Melik kontrol eder. Kaçırılan exact token oranı (hedef sıfır) ve gereksiz yere exact sayılan token oranı raporlanır.
+- **Sonradan eklenen kurallar (19 Aralık 2026, ilk ölçümden sonra, Melik onayıyla):** rakamlar arasındaki virgül bölünmez (`$1,249.90`), tire veya alt çizgiyle bağlı büyük harf blokları exact (`TSHIRT-BLK-M`), şemasız alan adları exact (`shop.acme.io`), Bitext yer tutucuları (`{{Order_Number}}`) exact. Rakamsız küçük harfli ID'ler (`abcdef`) bilerek exact sayılmaz; yanlış tahmini digest reddeder.
+- **Ölçüm (19 Aralık 2026):** 100 mesajlık set (`data/exact_etiketli.jsonl`), karakter düzeyinde. Kaçırılan: 1.492 etiketli karakterin 6'sı (%0,4), hepsi `abcdef`. Gereksiz exact: bütün karakterlerin %1,3'ü; bunun çoğu kelime yerine geçen Bitext yer tutucuları (`{{Account_Type}}`), gerçek mesajlarda olmaz. Kod: `src/cart/recovery/` (`exact.py`, `tokenizer.py`, `eval_exact.py`).
 
 ### B4. LM modülü
 - Boşluklu metin ve geçmiş girer; her boşluk için adaylar ve olasılıklar çıkar.
