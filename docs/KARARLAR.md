@@ -13,7 +13,7 @@ Son güncelleme: 17 Aralık 2026. Görev dağılımı: [GOREV_DAGILIMI.md](GOREV
 | 1 | Kurtarma akışı | Sıralı: önce LM, olmazsa NACK | Uyarlamalı akış |
 | 2 | Digest | Paket başına bir kısa hash, uzak bir pakette taşınır | Kelime veya grup başına hash |
 | 3 | Çalışma ortamı | Ortak çekirdek; önce simülasyon, sonra UDP | |
-| 4 | LM | ModernBERT large, 8 kelimelik paket, yaklaşık 250 token geçmiş, en fazla 3.000 hash denemesi (başlangıç ayarları) | |
+| 4 | LM | ModernBERT large, 8 token'lık paket, yaklaşık 250 token geçmiş, en fazla 3.000 hash denemesi (başlangıç ayarları) | |
 | 5 | Baseline | TCP tarzı ve FEC (XOR ve Reed-Solomon), hem küçük paketle hem dolu çerçeveyle; tek büyük paket | |
 | 6 | Link senaryosu | Ana: uydu IoT. Karşı örnek: genel kablosuz | |
 | 7 | Paketleme | Kelime yerine token dağıtılır, pakete token numarası (2 B) konur, paketler geniş adımlı sırayla gönderilir | |
@@ -101,7 +101,7 @@ ns-3 elendi: C++ ve LM entegrasyonu bu kapsam için ağır.
 
 ## 6. Karar 4: LM ve başlangıç ayarları
 
-**Karar:** Masked LM olarak **ModernBERT large**. Başlangıç ayarı pakette 8 kelime (yaklaşık 10 token) ve **en fazla yaklaşık 250 token** geçmiş. Üçü de kodda parametredir.
+**Karar:** Masked LM olarak **ModernBERT large**. Başlangıç ayarı pakette **8 token** ve **en fazla yaklaşık 250 token** geçmiş. Üçü de kodda parametredir.
 
 | Model türü | Ön deney sonucu (8 kelimelik paket, ilk 5 aday) |
 |---|---|
@@ -109,7 +109,9 @@ ns-3 elendi: C++ ve LM entegrasyonu bu kapsam için ağır.
 | Span doldurma: T5 v1.1 base | %1, 1605 ms. Eski t5-base ikinci deneyde daha iyiydi (taramayla %69) ama yine çok yavaş |
 | Generative: Qwen2.5 1.5B | %1, 1094 ms |
 
-**Neden 8 kelime?** 12 kelimede kurtarma %94'ten %83'e düşüyor. 4 kelimede %98 ama iki kat paket, header ve digest gerekiyor. Paketi küçültmek mesajı hızlandırmaz: `p` artar ama daha çok paket kaybolur. Deneylerde 4-12 arası denenir.
+**Neden 8 token? (18 Aralık 2026)** Üçüncü deneyde ([DENEY_3.md](deneyler/DENEY_3.md)) tek kayıpta paketlerin 8 token'da %97'si, 16'da %84'ü, 24'te %72'si, 36'da %46'sı kurtarıldı; burst'te fark daha büyük. Büyük paket daha az kaybolsa da bu düşüşü karşılamıyor: %10 kayıpta 8 token'lık CART mesajların %94'ünü, çerçeveyi dolduran TCP tarzı rakip %61'ini beklemeden tamamlıyor (hesap). Bedeli: mesaj başına yaklaşık 4 kat çerçeve ve %49 fazla byte. Bu yüzden ana deneylerde çerçeve sayısı ve byte da raporlanır, paket boyu parametre olarak kalır.
+
+İlk deneydeki kelime ölçümü: 12 kelimede kurtarma %94'ten %83'e düşüyor, 4 kelimede %98 ama iki kat paket gerekiyor.
 
 **Neden geçmiş?** İlk deneyde, kısa mesajlarda ve 8 kelimelik pakette:
 
@@ -168,7 +170,7 @@ Toplam byte: CART yaklaşık 520, dolu çerçeveli TCP tarzı 360, dolu çerçev
 
 **Simülasyonda sınanacak ana hipotez:** CART, yüksek kayıpta (yaklaşık %10) dolu çerçeveli FEC'i geçer; %5 ve altında geçmez. Burst'te durum ayrıca ölçülmeli. Hesabın kodu: `docs/deneyler/deney_2/8_dolu_cerceve_hesabi.py`.
 
-**CART'ın paket boyutu da yeniden ölçülecek:** 8 kelimelik paket çerçevenin yarısından azını dolduruyor. 16 ve 24 token'lık paketler denenecek.
+**CART'ın paket boyutu yeniden ölçüldü:** 16, 24 ve 36 token'lık paketlerde kurtarma belirgin şekilde düştü, 8 token seçildi (6. bölüm, [DENEY_3.md](deneyler/DENEY_3.md)).
 
 ## 8. Karar 6: link senaryosu
 
@@ -280,10 +282,10 @@ Taramada, tahmini digest ile doğrulayıp tutmazsa NACK'e dönen bir sistem bulu
 
 ## 15. Ölçülmeyenler
 
-Çoklu kayıp, burst, gönderme sırası, token dağıtımı ve tarama süresi ikinci deneyde ölçüldü. Geriye kalanlar:
-1. Token dağıtımıyla geçmişin etkisi (0, 125, 250 ve 500 token).
-2. Demo bilgisayarında (Mac) model süresi.
-3. JSON ve exact alanı bol mesajlar.
+Çoklu kayıp, burst, gönderme sırası, token dağıtımı ve tarama süresi ikinci deneyde; paket boyu ve token dağıtımıyla geçmişin etkisi üçüncü deneyde ölçüldü. Geriye kalanlar:
+1. Demo bilgisayarında (Mac) model süresi.
+2. JSON ve exact alanı bol mesajlar.
+3. Digest'i de kaybolan paketlerin etkisi.
 
 ## 16. Açık sorular
 
