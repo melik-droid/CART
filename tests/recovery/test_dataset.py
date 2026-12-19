@@ -46,3 +46,10 @@ def test_describe_counts():
     (r,) = describe(convs, FakeTokenizer())
     assert r["src"] == "camel" and r["split"] == "final" and r["messages"] == 12
     assert r["one_packet_share"] == 0.0 and r["exact_share"] == 0.0
+
+
+@pytest.mark.parametrize("split,src", [("Final", None), ("final", "IoT")])
+def test_load_messages_rejects_unknown_split_or_src(tmp_path, split, src):
+    p = write(tmp_path / "c.jsonl", [row(0)])
+    with pytest.raises(ValueError):
+        load_messages(p, split, src)

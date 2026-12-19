@@ -105,8 +105,8 @@ Sorumluluk: eksik metnin tahmini, doğrulanması, deney verisi ve sonuçların y
   | iot | tune | 7 | 84 | 55 | 83 | 3 | %24,6 | %0 |
   | iot | final | 13 | 156 | 53 | 87,5 | 3 | %25,4 | %0 |
 
-  - CAMEL mesajları tasarımda tahmin edilenden kısa çıktı (100 yerine ortanca 38 kelime): deney 2'de 100-200 kelimelik mesajlar süzülmüştü, burada konuşmanın tamamı alındı. CAMEL mesajlarının %18'i tek pakete sığar ve CART'la kurtarılamaz; bunlar sonuçlarda ayrı gösterilmeli.
-  - IoT mesajları 41-70 kelime ve exact oranı yüksek (%25): ID, zaman ve ölçüm değerleri. Bu, exact paketlerin maliyetini ölçmek için iyi bir zor durum.
+  - CAMEL mesajları tasarımda tahmin edilenden kısa çıktı (100 yerine ortanca 37 kelime; bölümlerde 35 ve 38,5): deney 2'de 100-200 kelimelik mesajlar süzülmüştü, burada konuşmanın tamamı alındı. CAMEL mesajlarının %18'i tek pakete sığar ve CART'la kurtarılamaz; bunlar sonuçlarda ayrı gösterilmeli.
+  - IoT mesajları 40-76 kelime ve exact oranı yüksek (%25): ID, zaman ve ölçüm değerleri. Bu, exact paketlerin maliyetini ölçmek için iyi bir zor durum.
   - Aynı komutla iki kez kurulan dosya birebir aynı.
 
 ### B3. Exact alan tespiti

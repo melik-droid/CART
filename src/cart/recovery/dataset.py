@@ -56,6 +56,8 @@ def to_messages(conversations: Iterable[Conversation]) -> list[Message]:
 
 
 def load_messages(path: str | Path, split: str, src: str | None = None) -> list[Message]:
+    if split not in SPLITS or src not in (None, *SOURCES):
+        raise ValueError(f"unknown split or src: {split!r}, {src!r}")  # a typo must not give zero messages
     return to_messages(c for c in load_conversations(path) if c.split == split and src in (None, c.src))
 
 

@@ -22,9 +22,9 @@ Ana deneylerin konuşmaları (B2). Tasarım ve istatistik: `docs/GOREV_DAGILIMI.
 | Dosya | İçinde ne var? |
 |---|---|
 | `conversations.jsonl` | 80 konuşma × 12 mesaj. Her satır: `id`, `src` (`camel` veya `iot`), `split` (`tune` veya `final`), `messages`. Kurulum: `uv run --extra dev --with huggingface_hub python -m cart.recovery.build_dataset data/b2/conversations.jsonl data/b2/iot.jsonl` |
-| `iot.jsonl` | 20 uydu IoT konuşması (`scenario`, `messages`). Bu proje için Claude tarafından yazıldı (19 Aralık 2026); senaryolar, isimler ve değerler kurgudur. Depodaki diğer kendi içeriğimizle aynı koşullarla paylaşılır. Raporda "LLM ile yazıldı" diye belirtilmeli. |
+| `iot.jsonl` | 20 uydu IoT konuşması (`scenario`, `messages`). Bu proje için Claude tarafından yazıldı (19 Aralık 2026); senaryolar, isimler ve değerler kurgudur. Depoda henüz bir lisans dosyası yok; lisansını ekip belirleyecek. Raporda "LLM ile yazıldı" diye belirtilmeli. |
 
-- `camel` konuşmaları [CAMEL AI Society](https://huggingface.co/datasets/camel-ai/ai_society) veri setinden (CC BY-NC 4.0, aşağıdaki tablo). En az 12 mesajlı ve tamamı ASCII olan konuşmalardan `random.Random(476)` ile 60 tanesi seçildi, ilk 12 mesajı alındı, boşluklar teke indirildi.
+- `camel` konuşmaları [CAMEL AI Society](https://huggingface.co/datasets/camel-ai/ai_society) veri setinden (CC BY-NC 4.0, aşağıdaki tablo). En az 12 mesajlı ve ilk 12 mesajı ASCII olan konuşmalardan `random.Random(476)` ile 60 tanesi seçildi, ilk 12 mesajı alındı, boşluklar teke indirildi.
 
 ## `exact_etiketli.jsonl`
 
