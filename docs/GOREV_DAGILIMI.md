@@ -113,6 +113,26 @@ Sorumluluk: eksik metnin tahmini, doğrulanması, deney verisi ve sonuçların y
 - Aynı girdinin sonucu saklanır, deneyler tekrar koşulduğunda model yeniden çalışmaz.
 - **Bitti sayılır:** ön deneydeki isabet oranları bu modülle de elde edilir.
 
+**Tasarım (19 Aralık 2026, Melik):**
+- **B4 ile B5'in sınırı:** B4 yalnızca tahmin yapar. Arama, digest kontrolü ve "kurtarılanı yerine koy, modeli yeniden çalıştır" döngüsü B5'tedir; `recover` B5'te yazılır. Böylece B4 tek başına test edilir ve ölçülür.
+- **Arayüz** (`src/cart/recovery/lm.py`, B'nin içinde; ortak arayüz değişmez):
+  ```python
+  MaskedLM(cache_path=None, top_k=100, history_tokens=250, device=None)
+  predict(tokens, positions, history) -> Prediction
+  # tokens: mesajın bütün token'ları, tahmin edilecek yerlerde None
+  # positions: tahmin edilecek yerler; tokens içindeki her None burada olmalı
+  # history: önceki doğrulanmış mesajlar (metin), eskiden yeniye
+  # Prediction: candidates (positions sırasıyla her yer için {token: log olasılık}, en iyi top_k), elapsed_ms
+  ```
+- **Modele giden girdi:** `[CLS]` + geçmiş + mesaj + `[SEP]`. Geçmiş, mesajlar B3'ün tokenizer'ıyla bölünüp `[SEP]` ile birleştirilerek kurulur; en yeniden geriye doğru `history_tokens` kadarı alınır. Model sınırı (8.192 token) aşılırsa önce geçmiş kısalır. Tahmin edilecek yerlere `[MASK]` konur, hepsi tek çalıştırmada tahmin edilir.
+- **Adaylar:** özel token'lar (`[MASK]`, `[SEP]` ve benzerleri) hiç aday olmaz, çünkü tokenizer metinden özel token üretmez (B3).
+- **Süre (karar, 19 Aralık 2026):** model ilk çalıştığında gerçek süre ölçülür ve sonuçla birlikte cache'e yazılır; aynı girdi yeniden gelince saklanan süre kullanılır. Ölçülen kısım: modelin çalışması ve aday seçimi (GPU'da bitmesi beklenerek). Model yükleme ve ilk ısınma çalıştırması sayılmaz. Süre makineye bağlıdır; raporda ölçülen makine yazılır.
+- **Cache:** diskte tek SQLite dosyası (`cache_path`; verilmezse yalnızca bellekte). Anahtar: model adı, `top_k`, modele giden token'lar ve maskeli yerler. Dosya git'e girmez. Colab'da üretilen dosya Mac'te de kullanılabilir.
+- **Donanım:** CUDA, yoksa MPS (Mac), yoksa CPU. CUDA'da fp16, diğerlerinde fp32.
+- **Görev tanımı ve isimler:** şimdilik yok. Gerekirse geçmişin başına bir mesaj olarak eklenir, ayrı kod gerekmez.
+- **Test:** girdinin kurulması, geçmişin kırpılması, cache (aynı girdide modelin ikinci kez çalışmadığı ve saklanan sürenin döndüğü) sahte bir modelle, torch olmadan test edilir. Gerçek modelle olan test, torch ve model yoksa atlanır.
+- **"Bitti sayılır" ölçümü:** Colab T4'te, üçüncü deneyin verisi ve dağıtımıyla (8 token, tek kayıp ve art arda 3 kayıp, 250 token geçmiş) doğru cevabın 3.000 denemeye kadar bulunduğu blok oranı hesaplanır. Deney 3'teki %97 ve %96'dan en fazla 2 puan farklıysa tamam sayılır. Geçmiş artık kelime kelime değil mesaj olarak bölündüğü için küçük fark beklenir. Model süresi de raporlanır.
+
 ### B5. Aday arama ve digest kontrolü
 - Aday kombinasyonları olasılık sırasıyla denenir, deneme sayısına üst sınır konur (başlangıç 3.000).
 - Tarama süresi ölçülür ve `T_LM`'e eklenir.
