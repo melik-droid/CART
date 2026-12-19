@@ -50,6 +50,7 @@ class SendStats:
     packets: int = 0  # all data packets, with the next two
     resent_packets: int = 0  # because of a NACK
     probes: int = 0
+    first_probe_at: float = float("inf")
     bytes: int = 0
 
 

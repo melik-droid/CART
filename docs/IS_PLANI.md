@@ -29,7 +29,7 @@ Durumlar: ⬜ başlamadı · 🔄 sürüyor · ✅ bitti · ⛔ bekliyor
 | 2 | A1. Simülatör | Kod iskeleti | ✅ |
 | 3 | A2. Packetizer ve paket formatı | Kod iskeleti | ✅ |
 | 4 | A3. Gönderici ve alıcı mantığı (sahte `recover` ile) | A1, A2 | ✅ |
-| 5 | A5. Ölçüm kaydı | A3 | ⬜ |
+| 5 | A5. Ölçüm kaydı | A3 | ✅ |
 | 6 | A4. Rakipler: TCP tarzı, FEC, tek büyük paket | A3 | ⬜ |
 | 7 | A6. Sionna kayıp listeleri (30 puanın parçası) | A1 | ⬜ |
 | 8 | A7. CART + FEC | A4 | ⬜ |
@@ -45,6 +45,18 @@ Durumlar: ⬜ başlamadı · 🔄 sürüyor · ✅ bitti · ⛔ bekliyor
 | 5 | B2. Mesaj veri seti | B3 | ⬜ |
 | 6 | B8. UDP sürücüsü ve demo | A3 | ⬜ |
 | 7 | B7. Analiz ve grafik kodu | A5 | ⬜ |
+
+### Melik'in işleri için notlar
+
+Alperen'in bitirdiği işlerden çıkan ve bu işleri etkileyen bilgiler. İş bitince notu silinir.
+
+| İş | Not |
+|---|---|
+| B4, B5 | `recover` ve `packet_digest` içindeki "paket numarası" artık **blok numarasıdır**. Ağdaki bir pakette 3 blok (8'er token) var, bu yüzden bir paket kaybolunca genelde aynı anda 3 blok kurtarılır. |
+| B4, B5 | `Result.elapsed_ms`, `recover` çağrısının başından o sonuca kadar geçen süredir; bloklar için sıfırdan başlamaz. Örnek: ilk blok 30 ms'de, ikincisi ondan 20 ms sonra bulunduysa 30 ve 50 yazılır. |
+| B5 | Ölçülmesi gereken: iki veya daha fazla paket (6+ blok) birden kaybolunca kurtarma oranı (`KARARLAR.md` 15. bölüm). |
+| B7 | Başlayabilir. Veri her mesaja bir satırlık CSV; sütunların anlamı `src/cart/sim/experiment.py` içindeki `Record` sınıfında. Örnek dosya: `python -m cart.sim.experiment ornek.csv`. `recovery` sütunu `fake` ile başlayan satırlar sonuç sayılmaz. |
+| B8 | Başlayabilir. Protokolün tamamı `src/cart/core/endpoint.py` içindeki `Endpoint` sınıfında. UDP sürücüsünün yapacakları `core/events.py` içinde yazılı, örnek sürücü `src/cart/sim/session.py`. |
 
 ## Buluşma noktaları (birlikte)
 
@@ -77,6 +89,7 @@ En yeni kayıt en üstte.
 
 | Tarih | Kim | Ne oldu? |
 |---|---|---|
+| 19 Aralık 2026 | Alperen | A5 bitti: `src/cart/sim/experiment.py` her mesaj için CSV'ye bir satır yazar. B7 başlayabilir; sahte LM'li örnek dosya: `python -m cart.sim.experiment ornek.csv`. |
 | 19 Aralık 2026 | Alperen | A3 bitti: gönderici, alıcı ve ikisini birleştiren `Endpoint` (`src/cart/core/`), simülatör sürücüsü (`src/cart/sim/session.py`). B8 aynı `Endpoint`'i kullanır; sürücünün yapacakları `core/events.py` içinde yazılı. Karar: `elapsed_ms`, `recover` çağrısının başından o sonuca kadar geçen süredir (`GOREV_DAGILIMI.md`, Arayüz). |
 | 19 Aralık 2026 | Alperen | A2 bitti (`src/cart/core/`). Kararlar: pakette 3 blok, exact paketler iki kez, ana hız 26 kbps, sunum Türkçe, kalan her şey İngilizce. `recover` arayüzü değişmedi; "paket numarası" artık blok numarası. |
 | 19 Aralık 2026 | Alperen | A1 simülatörü bitti (`src/cart/sim/`). Küçük paketlerin düşük veri hızında çok süre tuttuğu görüldü, iki açık soru eklendi. |
