@@ -140,6 +140,15 @@ Sorumluluk: eksik metnin tahmini, doğrulanması, deney verisi ve sonuçların y
 - Digest tutarsa metin kabul edilir, tutmazsa `None` döner.
 - **Bitti sayılır:** yanlış kabul oranı ölçülmüş ve beklenen değerle karşılaştırılmış.
 
+**Tasarım (19 Aralık 2026, Melik):**
+- **Dosya:** `src/cart/recovery/recoverer.py`. `LMRecoverer(lm, max_tries=3000, max_passes=4, try_ms=...)`, `interface.Recoverer`'ı uygular; ortak arayüz değişmez.
+- **Akış:** digest'i olmayan blok denenmez, `None` döner. Bütün eksik yerler için `lm.predict` bir kez çalışır. Her blok için (blok numarası sırasıyla) kombinasyonlar en olasıdan başlayarak denenir ve `interface.packet_digest` ile kontrol edilir, blok başına en fazla 3.000 deneme. Bulunanlar yerine konur, kalanlar için model yeniden çalışır; en fazla 4 tur, bir turda hiçbiri bulunmazsa durur.
+- **Süre (karar, 19 Aralık 2026):** arama süresi ölçülmez, deneme sayısı × sabit maliyet (`try_ms`) olarak hesaplanır; böylece tekrar koşunca aynı sonuç çıkar. `try_ms` Colab'da bir kez ölçülür, ölçüldüğü makine kodda yazılır. Bir bloğun `elapsed_ms` değeri çağrının başından o blok bulunana kadar birikir: geçen turların model süreleri ve aramaları, bu turun model süresi ve o bloğa kadarki aramalar. Bulunamayan blok çağrının toplam süresini alır.
+- **Confidence:** kabul edilen kombinasyonun olasılığı (log olasılıklar toplamının üssü); bulunamazsa 0. B6 bunu kullanır.
+- **Simülatöre bağlama:** `lm_recovery(lm)` Alperen'in deney koşucusundaki `Recovery`'yi üretir; Alperen'in dosyası değişmez.
+- **Ölçüm 1, gerçek akış (Colab):** deney 2'nin mesajları B3 tokenizer'ıyla bölünür, Alperen'in paket düzeniyle (pakette 3 blok) 1 ve 2 metin paketi kaybedilir. Digest'i de kaybolan bloklar ayrı sayılır. Kurtarılan blok, bütün blokları kurtarılan mesaj ve süre raporlanır. Bu, iki paket (6 blok) kaybının ilk ölçümüdür.
+- **Ölçüm 2, yanlış kabul:** digest bilerek 1 ve 2 byte'a kısaltılır. Ölçülen yanlış kabul sayısı, denenen yanlış kombinasyon sayısından hesaplanan beklenen sayıyla (`1 - (1 - 2^-8k)^n`) karşılaştırılır. Tutarsa 4 byte için hesaplanan oran raporlanır.
+
 ### B6. Confidence eşiği
 - Hangi confidence altında LM sonucunun hiç denenmeyeceği veriyle belirlenir.
 - **Bitti sayılır:** eşik, son deneyde kullanılmayan veriyle seçilmiş.
