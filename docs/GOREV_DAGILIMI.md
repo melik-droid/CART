@@ -152,8 +152,8 @@ Sorumluluk: eksik metnin tahmini, doğrulanması, deney verisi ve sonuçların y
 
   | Kayıp | Digest'i gelen bloklardan kurtarılan | Digest'i de kaybolan blok | Bütün blokları kurtarılan mesaj | `elapsed_ms` medyan / en büyük |
   |---|---|---|---|---|
-  | 1 metin paketi (3 blok) | %96,7 (1.278 blok) | %0 | %92,9 | 30 / 255 ms |
-  | 2 metin paketi (6 blok) | %94,5 (2.074 blok) | %20,0 | %60,2 | 34 / 520 ms |
+  | 1 metin paketi (3 blok) | %96,7 (1.278 bloktan) | %0 | %92,9 | 30 / 255 ms |
+  | 2 metin paketi (6 blok) | %94,5 (2.074 bloktan) | %20,0 | %60,2 | 34 / 520 ms |
 
   - 2 pakette mesajların düşük çıkmasının ana sebebi digest kaybı: digest yarım mesaj uzakta taşındığı için kısa mesajlarda iki kayıp sık sık bir bloğu ve digest'ini birlikte götürüyor. Bu A'nın tasarımını ilgilendirir (digest mesafesi), Alperen'e iletilecek.
   - Süreler `try_ms = 0,0137` ile hesaplandı; ölçülen değer 0,0091 (Colab T4 CPU; Mac'te 0,0034), yani gerçek süreler biraz daha kısa.
@@ -164,7 +164,7 @@ Sorumluluk: eksik metnin tahmini, doğrulanması, deney verisi ve sonuçların y
     | 2 byte | 2 / 3,3 | 11 / 10,0 |
     | 1 byte | 148 / 145,8 | 392 / 395,7 |
 
-    Hepsi beklenen değerin 1 standart sapması içinde. Formül tuttuğu için 4 byte'ta blok başına yanlış kabul en fazla 3.000 / 2³² ≈ %0,00007 (hesap); mesaj hash'i bunları da yakalar.
+    Hepsi beklenen değerin 1 standart sapması içinde. Formül tuttuğu için 4 byte'ta yanlış kabul tur başına en fazla 3.000 / 2³² ≈ %0,00007, bir blok 4 tura kadar arandığı için blok başına en fazla 4 × 3.000 / 2³² ≈ %0,00028 (hesap); mesaj hash'i bunları da yakalar.
   - İlk koşuda beklenen değer, kısaltılmış aramanın kendi deneme sayısından hesaplanmıştı ve 1 byte'ta düşük çıktı (148'e karşı 93). Sebep: arama ilk yanlış kabulde durduğu için deneme sayısı kısalıyor. Hesap 4 byte'lık koşunun deneme sayısına bağlanınca düzeldi.
   - Kod: `src/cart/recovery/` (`recoverer.py`, `eval_recover.py`).
 
