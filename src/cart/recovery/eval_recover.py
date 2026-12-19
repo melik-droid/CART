@@ -3,8 +3,11 @@
 1. Messages of experiment 2 are split with the B3 tokenizer and laid out like the sender does
    (3 blocks of 8 tokens per packet). One or two text packets are lost; blocks whose digest was
    in a lost packet too are counted apart.
-2. The same losses with the digest cut to 1 and 2 bytes: the measured false accepts are
-   compared with the count expected from the wrong combinations tried.
+2. The same losses with the digest cut to 1 and 2 bytes. In the first pass the model sees the
+   same input whatever the digest size, so the wrong combinations ranked above the truth are
+   known from the 4-byte run. The first-pass false accepts are compared with the count
+   expected from those. (Counting the tries of the cut run itself would underestimate: a
+   search stops at its first false accept.)
 
 Run: python -m cart.recovery.eval_recover items.json lm.sqlite
 """
@@ -74,11 +77,14 @@ def main(items_path: str, cache_path: str) -> None:
             truth = [t for t, _ in pairs]
             missing = {b: [places[i] for i in layout.tokens_of(b)] for b in blocks}
             cases.append((truth, missing, no_digest, x["hist"]))
+        exposure: dict[tuple[int, int], int] = {}  # (case, block) -> wrong tries before the truth, 4-byte run
         for digest_bytes in (4, 2, 1):
             rec = LMRecoverer(lm, digest_bytes=digest_bytes)
             searchable = recovered = no_dig = wrong = 0
-            whole, elapsed, wrong_tries = [], [], []
-            for truth, missing, no_digest, hist in cases:
+            whole, elapsed = [], []
+            first_wrong = 0
+            first_exposure = []
+            for case, (truth, missing, no_digest, hist) in enumerate(cases):
                 gone = {p for ps in missing.values() for p in ps}
                 tokens = [None if i in gone else t for i, t in enumerate(truth)]
                 digests = {
@@ -97,18 +103,26 @@ def main(items_path: str, cache_path: str) -> None:
                     else:
                         wrong += 1
                         ok = False
-                    for f in rec.last.get(b, []):
-                        wrong_tries.append(f.tries - (1 if f.tokens == real else 0))
+                    passes = rec.last.get(b, [])
+                    if not passes:
+                        continue
+                    f = passes[0]
+                    if digest_bytes == 4:
+                        exposure[case, b] = f.tries - (1 if f.tokens == real else 0)
+                    else:
+                        first_exposure.append(exposure[case, b])
+                        first_wrong += f.tokens is not None and f.tokens != real
                 whole.append(ok)
                 elapsed.append(max((res.elapsed_ms for res in out.values()), default=0.0))
-            exp = expected_false_accepts(wrong_tries, digest_bytes)
+            exp = expected_false_accepts(first_exposure, digest_bytes)
             print(
                 f"k={k} packets lost, digest {digest_bytes} B: messages={len(cases)} "
                 f"blocks searchable={searchable} recovered={recovered / max(1, searchable):.3f} "
                 f"digest lost too={no_dig / max(1, no_dig + searchable):.3f} "
                 f"all recovered={statistics.mean(whole):.3f} "
                 f"elapsed median={statistics.median(elapsed):.1f} max={max(elapsed):.1f} ms | "
-                f"false accepts measured={wrong} expected~{exp:.2f} (sd {math.sqrt(exp):.2f})",
+                f"false accepts (final) {wrong} | first pass measured={first_wrong} "
+                f"expected={exp:.2f} (sd {math.sqrt(exp):.2f})",
                 flush=True,
             )
     print("cached results per machine:", lm.cache_machines(), flush=True)

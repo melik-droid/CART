@@ -148,6 +148,25 @@ Sorumluluk: eksik metnin tahmini, doğrulanması, deney verisi ve sonuçların y
 - **Simülatöre bağlama:** `lm_recovery(lm)` Alperen'in deney koşucusundaki `Recovery`'yi üretir; Alperen'in dosyası değişmez.
 - **Ölçüm 1, gerçek akış (Colab):** deney 2'nin mesajları B3 tokenizer'ıyla bölünür, Alperen'in paket düzeniyle (pakette 3 blok) 1 ve 2 metin paketi kaybedilir. Digest'i de kaybolan bloklar ayrı sayılır. Kurtarılan blok, bütün blokları kurtarılan mesaj ve süre raporlanır. Bu, iki paket (6 blok) kaybının ilk ölçümüdür.
 - **Ölçüm 2, yanlış kabul:** digest bilerek 1 ve 2 byte'a kısaltılır. Ölçülen yanlış kabul sayısı, denenen yanlış kombinasyon sayısından hesaplanan beklenen sayıyla (`1 - (1 - 2^-8k)^n`) karşılaştırılır. Tutarsa 4 byte için hesaplanan oran raporlanır.
+- **Ölçüm (19 Aralık 2026, Colab T4):** `python -m cart.recovery.eval_recover`, deney 2'nin 450 mesajı, B3 tokenizer'ı ve Alperen'in paket düzeni (pakette 3 blok), 250 token geçmiş.
+
+  | Kayıp | Digest'i gelen bloklardan kurtarılan | Digest'i de kaybolan blok | Bütün blokları kurtarılan mesaj | `elapsed_ms` medyan / en büyük |
+  |---|---|---|---|---|
+  | 1 metin paketi (3 blok) | %96,7 (1.278 blok) | %0 | %92,9 | 30 / 255 ms |
+  | 2 metin paketi (6 blok) | %94,5 (2.074 blok) | %20,0 | %60,2 | 34 / 520 ms |
+
+  - 2 pakette mesajların düşük çıkmasının ana sebebi digest kaybı: digest yarım mesaj uzakta taşındığı için kısa mesajlarda iki kayıp sık sık bir bloğu ve digest'ini birlikte götürüyor. Bu A'nın tasarımını ilgilendirir (digest mesafesi), Alperen'e iletilecek.
+  - Süreler `try_ms = 0,0137` ile hesaplandı; ölçülen değer 0,0091 (Colab T4 CPU; Mac'te 0,0034), yani gerçek süreler biraz daha kısa.
+  - **Yanlış kabul:** 4 byte'ta 3.352 blokta 0. Formülün kontrolü için digest kısaltıldı; ilk turdaki yanlış kabuller, gerçeğin önünde sıralanan yanlış kombinasyon sayısından hesaplanan beklenen değerle karşılaştırıldı:
+
+    | Digest | 1 paket: ölçülen / beklenen | 2 paket: ölçülen / beklenen |
+    |---|---|---|
+    | 2 byte | 2 / 3,3 | 11 / 10,0 |
+    | 1 byte | 148 / 145,8 | 392 / 395,7 |
+
+    Hepsi beklenen değerin 1 standart sapması içinde. Formül tuttuğu için 4 byte'ta blok başına yanlış kabul en fazla 3.000 / 2³² ≈ %0,00007 (hesap); mesaj hash'i bunları da yakalar.
+  - İlk koşuda beklenen değer, kısaltılmış aramanın kendi deneme sayısından hesaplanmıştı ve 1 byte'ta düşük çıktı (148'e karşı 93). Sebep: arama ilk yanlış kabulde durduğu için deneme sayısı kısalıyor. Hesap 4 byte'lık koşunun deneme sayısına bağlanınca düzeldi.
+  - Kod: `src/cart/recovery/` (`recoverer.py`, `eval_recover.py`).
 
 ### B6. Confidence eşiği
 - Hangi confidence altında LM sonucunun hiç denenmeyeceği veriyle belirlenir.

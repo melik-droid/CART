@@ -41,7 +41,7 @@ Durumlar: ⬜ başlamadı · 🔄 sürüyor · ✅ bitti · ⛔ bekliyor
 | 1 | B1c. Daha büyük paketlerin ölçümü: 8, 16, 24 token | | ✅ |
 | 2 | B3. Exact alan tespiti | | ✅ |
 | 3 | B4. LM modülü | | ✅ |
-| 4 | B5. Aday arama ve digest kontrolü | B4 | 🔄 |
+| 4 | B5. Aday arama ve digest kontrolü | B4 | ✅ |
 | 5 | B2. Mesaj veri seti | B3 | ⬜ |
 | 6 | B8. UDP sürücüsü ve demo | A3 | ⬜ |
 | 7 | B7. Analiz ve grafik kodu | A5 | ⬜ |
@@ -52,9 +52,6 @@ Alperen'in bitirdiği işlerden çıkan ve bu işleri etkileyen bilgiler. İş b
 
 | İş | Not |
 |---|---|
-| B4, B5 | `recover` ve `packet_digest` içindeki "paket numarası" artık **blok numarasıdır**. Ağdaki bir pakette 3 blok (8'er token) var, bu yüzden bir paket kaybolunca genelde aynı anda 3 blok kurtarılır. |
-| B4, B5 | `Result.elapsed_ms`, `recover` çağrısının başından o sonuca kadar geçen süredir; bloklar için sıfırdan başlamaz. Örnek: ilk blok 30 ms'de, ikincisi ondan 20 ms sonra bulunduysa 30 ve 50 yazılır. |
-| B5 | Ölçülmesi gereken: iki veya daha fazla paket (6+ blok) birden kaybolunca kurtarma oranı (`KARARLAR.md` 15. bölüm). |
 | B7 | Başlayabilir. Veri her mesaja bir satırlık CSV; sütunların anlamı `src/cart/sim/experiment.py` içindeki `Record` sınıfında. Örnek dosya: `python -m cart.sim.experiment ornek.csv`. `recovery` sütunu `fake` ile başlayan satırlar sonuç sayılmaz. |
 | B8 | Başlayabilir. Protokolün tamamı `src/cart/core/endpoint.py` içindeki `Endpoint` sınıfında. UDP sürücüsünün yapacakları `core/events.py` içinde yazılı, örnek sürücü `src/cart/sim/session.py`. |
 
@@ -89,6 +86,7 @@ En yeni kayıt en üstte.
 
 | Tarih | Kim | Ne oldu? |
 |---|---|---|
+| 19 Aralık 2026 | Melik | B5 bitti: gerçek `recover` (`LMRecoverer`, `src/cart/recovery/recoverer.py`), simülatöre `lm_recovery(lm)` ile bağlanır. Colab T4: 1 paket kaybında blokların %96,7'si, 2 pakette %94,5'i kurtarıldı; 2 pakette blokların %20'sinin digest'i de kayboluyor. 4 byte'ta yanlış kabul yok, kısaltılmış digest'le formül doğrulandı. |
 | 19 Aralık 2026 | Melik | B4 bitti: `MaskedLM.predict` (`src/cart/recovery/lm.py`), ölçülen süre sonuçla birlikte SQLite cache'e yazılır. Colab T4'te deney 3 tekrarlandı: tek kayıpta %96,4 (önce %96,9), art arda 3 kayıpta %96,1 (önce %96,2), model 27-28 ms. |
 | 19 Aralık 2026 | Melik | A2'deki yeni paket formatı (pakette 3 blok, exact paketler iki kez) onaylandı. B4 tasarımı `GOREV_DAGILIMI.md` B4 bölümünde; plan `docs/superpowers/plans/2026-12-19-b4-lm-modulu.md`. |
 | 19 Aralık 2026 | Alperen | A5 bitti: `src/cart/sim/experiment.py` her mesaj için CSV'ye bir satır yazar. B7 başlayabilir; sahte LM'li örnek dosya: `python -m cart.sim.experiment ornek.csv`. |

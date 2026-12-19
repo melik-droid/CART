@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from .. import interface
 from ..interface import Result
 
-TRY_MS = 0.0137  # one digest try; experiment 2 (41 ms / 3,000), replaced by the B5 measurement
+TRY_MS = 0.0091  # one digest try in ms; measured on the Colab T4 VM CPU, 19 Dec 2026 (0.0089 and 0.0093)
 
 
 @dataclass(frozen=True)
