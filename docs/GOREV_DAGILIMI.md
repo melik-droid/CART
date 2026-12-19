@@ -88,6 +88,15 @@ Sorumluluk: eksik metnin tahmini, doğrulanması, deney verisi ve sonuçların y
 - Eşik ayarı ve son deney için ayrı bölümler.
 - **Bitti sayılır:** iki bölüm ayrılmış, mesaj uzunluğu ve exact alan oranı raporlanmış.
 
+**Tasarım (19 Aralık 2026, Melik):**
+- **Kaynak (karar, 19 Aralık 2026: karışık):**
+  - `camel`: CAMEL AI Society'den 60 konuşmanın ilk 12 mesajı (720 mesaj). En az 12 mesajlı konuşmalar `Random(476)` ile seçilir; yalnızca ASCII, boşluklar teke indirilir (deney 2'deki işlem).
+  - `iot`: uydu IoT senaryosunda iki agent arasında 20 konuşma × 12 mesaj (240 mesaj). Bu oturumda Claude yazar (karar: hazır setteki JSON'lu konuşmalar çok kısa). Mesajlar 40-150 kelime, JSON alanları ve exact değerler (ID, zaman, ölçüm) içerir. Raporda "LLM ile yazıldı" diye belirtilir, sonuçları ayrı gösterilir.
+- **Neden Hermes değil?** Hermes function calling'de 11+ mesajlı konuşma yalnızca 153 tane ve mesajlar ortanca 11 kelime. Bu kadar kısa mesaj tek pakete sığar; digest başka pakette taşındığı için tek paketlik mesajda CART'ın kurtaracağı bir şey yoktur.
+- **Bölümler:** konuşma düzeyinde, her grupta üçte biri `tune` (B6), üçte ikisi `final`. Bir konuşmanın mesajları tek bölümdedir.
+- **Dosyalar:** `data/b2/iot.jsonl` (elle yazılan), `data/b2/conversations.jsonl` (her satır bir konuşma: `id`, `src`, `split`, `messages`). `src/cart/recovery/dataset.py` içindeki `load_messages(path, split)`, Alperen'in `Message` biçimini üretir: konuşmanın i. mesajı, önceki mesajlar geçmiş olarak verilerek ayrı bir mesajdır; ilk mesaj da dahil.
+- **Uzunluk süzülmez;** tek pakete sığan mesaj oranı raporlanır.
+
 ### B3. Exact alan tespiti
 - Şüpheli durumda alan exact sayılır: fazladan koruma yalnızca verim kaybettirir.
 - A'nın packetizer'ı bu fonksiyonu gönderici tarafında çağırır.

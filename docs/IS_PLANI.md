@@ -42,7 +42,7 @@ Durumlar: ⬜ başlamadı · 🔄 sürüyor · ✅ bitti · ⛔ bekliyor
 | 2 | B3. Exact alan tespiti | | ✅ |
 | 3 | B4. LM modülü | | ✅ |
 | 4 | B5. Aday arama ve digest kontrolü | B4 | ✅ |
-| 5 | B2. Mesaj veri seti | B3 | ⬜ |
+| 5 | B2. Mesaj veri seti | B3 | 🔄 |
 | 6 | B8. UDP sürücüsü ve demo | A3 | ⬜ |
 | 7 | B7. Analiz ve grafik kodu | A5 | ⬜ |
 
