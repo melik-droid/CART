@@ -29,7 +29,7 @@ Projeye yeni bakan biri önce bu sayfayı, sonra `IS_PLANI.md` dosyasını okuma
 |---|---|---|
 | `src/cart/interface.py` | A ile B arasındaki arayüz ve digest fonksiyonları | Birlikte |
 | `src/cart/fakes.py` | B'nin kodu hazır olana kadar kullanılan sahte tokenizer ve `recover` | Alperen |
-| `src/cart/sim/` | Simülatör (A1) ve çekirdeği simülatörde çalıştıran sürücü | Alperen |
+| `src/cart/sim/` | Simülatör (A1), çekirdeği simülatörde çalıştıran sürücü, deney koşucusu ve ölçüm kaydı (A5) | Alperen |
 | `src/cart/core/` | Paket formatı, packetizer, gönderici ve alıcı (A2, A3) | Alperen |
 | `src/cart/baselines/` | TCP tarzı, FEC, tek büyük paket, CART + FEC (A4, A7) | Alperen |
 | `src/cart/recovery/` | Tokenizer, exact alanlar, LM, aday arama (B3-B5) | Melik |

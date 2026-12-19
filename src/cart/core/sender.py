@@ -88,6 +88,7 @@ class Sender:
                 continue
             actions.append(self._transmit(message, message.probe, now, probe=True))
             message.stats.probes += 1
+            message.stats.first_probe_at = min(message.stats.first_probe_at, now)
             message.silent += 1
             self._wait(message)
         return actions

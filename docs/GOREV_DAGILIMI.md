@@ -51,6 +51,8 @@ Sorumluluk: mesajın paketlere bölünmesinden karşı tarafta tamamlanmasına k
 ### A5. Ölçüm kaydı
 - Her mesaj için: tamamlanma süresi, gönderilen toplam byte (header ve digest dahil), retransmission sayısı, LM deneme ve başarı sayısı, yanlış kabul sayısı.
 - **Bitti sayılır:** çıktı, B'nin grafik kodunun okuyabildiği ortak formatta.
+- **Format:** CSV, her mesaj bir satır. Sütunların anlamı `src/cart/sim/experiment.py` içindeki `Record` sınıfında yazılı.
+- `recovery` sütunu kullanılan modeli gösterir. `fake` ile başlayan satırlar sahte LM'dendir, sonuçlara girmez.
 
 ### A6. Sionna kayıp listeleri
 - Sionna 2 ve OpenNTN ile GEO uydu kanalı; farklı sinyal seviyelerinde çerçeve kaybı.
