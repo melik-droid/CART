@@ -96,6 +96,18 @@ Sorumluluk: eksik metnin tahmini, doğrulanması, deney verisi ve sonuçların y
 - **Bölümler:** konuşma düzeyinde, her grupta üçte biri `tune` (B6), üçte ikisi `final`. Bir konuşmanın mesajları tek bölümdedir.
 - **Dosyalar:** `data/b2/iot.jsonl` (elle yazılan), `data/b2/conversations.jsonl` (her satır bir konuşma: `id`, `src`, `split`, `messages`). `src/cart/recovery/dataset.py` içindeki `load_messages(path, split)`, Alperen'in `Message` biçimini üretir: konuşmanın i. mesajı, önceki mesajlar geçmiş olarak verilerek ayrı bir mesajdır; ilk mesaj da dahil.
 - **Uzunluk süzülmez;** tek pakete sığan mesaj oranı raporlanır.
+- **Ölçüm (19 Aralık 2026):** `python -m cart.recovery.dataset data/b2/conversations.jsonl` (B3 tokenizer'ı, Alperen'in paket düzeni). Metin paketi: exact olmayan token'ların paketleri.
+
+  | Grup | Bölüm | Konuşma | Mesaj | Kelime (ortanca) | Token (ortanca) | Metin paketi (ortanca) | Exact token oranı | Tek pakete sığan mesaj |
+  |---|---|---|---|---|---|---|---|---|
+  | camel | tune | 20 | 240 | 35 | 47 | 2 | %2,2 | %17,9 |
+  | camel | final | 40 | 480 | 38,5 | 48,5 | 2 | %2,5 | %17,9 |
+  | iot | tune | 7 | 84 | 55 | 83 | 3 | %24,6 | %0 |
+  | iot | final | 13 | 156 | 53 | 87,5 | 3 | %25,4 | %0 |
+
+  - CAMEL mesajları tasarımda tahmin edilenden kısa çıktı (100 yerine ortanca 38 kelime): deney 2'de 100-200 kelimelik mesajlar süzülmüştü, burada konuşmanın tamamı alındı. CAMEL mesajlarının %18'i tek pakete sığar ve CART'la kurtarılamaz; bunlar sonuçlarda ayrı gösterilmeli.
+  - IoT mesajları 41-70 kelime ve exact oranı yüksek (%25): ID, zaman ve ölçüm değerleri. Bu, exact paketlerin maliyetini ölçmek için iyi bir zor durum.
+  - Aynı komutla iki kez kurulan dosya birebir aynı.
 
 ### B3. Exact alan tespiti
 - Şüpheli durumda alan exact sayılır: fazladan koruma yalnızca verim kaybettirir.

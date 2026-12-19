@@ -36,3 +36,13 @@ def test_rejects_bad_rows(tmp_path, bad):
 def test_split_is_per_conversation(tmp_path):
     with pytest.raises(ValueError):
         load_conversations(write(tmp_path / "c.jsonl", [row(0), row(0, "tune")]))
+
+
+def test_describe_counts():
+    from cart.fakes import FakeTokenizer
+    from cart.recovery.dataset import describe
+
+    convs = [Conversation("camel-000", "camel", "final", tuple(["word " * 100] * 12))]
+    (r,) = describe(convs, FakeTokenizer())
+    assert r["src"] == "camel" and r["split"] == "final" and r["messages"] == 12
+    assert r["one_packet_share"] == 0.0 and r["exact_share"] == 0.0
