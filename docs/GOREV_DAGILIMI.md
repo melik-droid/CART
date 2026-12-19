@@ -163,6 +163,7 @@ recover(tokens, missing, history, digests) -> dict[int, Result]
 # digests: paket numarası -> digest (digest'i de kaybolan paket yer almaz)
 # Sonuç her kayıp paket için ayrıdır.
 # Result: tokens (kurtarılamazsa None), elapsed_ms, confidence
+# elapsed_ms: çağrının başından bu sonuca kadar geçen süre; A, çağrının süresi olarak en büyüğünü alır
 ```
 
 - A, gerçek LM hazır olana kadar belirli oranda başarılı olan sahte bir `recover` kullanır.

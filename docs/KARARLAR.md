@@ -223,7 +223,7 @@ Bir retransmission beklemek en az 600 ms. Yani düşük hızda küçük paketin 
 | Alan | Boyut | Ne işe yarar? |
 |---|---|---|
 | Mesaj numarası | 2 B | Paketin hangi mesaja ait olduğu |
-| Paket türü | 1 B | Metin, exact, yedek (FEC), NACK veya ACK |
+| Paket türü | 1 B | Metin, exact, yedek (FEC), NACK veya ACK; iki biti işaret: "mesaj hash'i var" ve "cevap ver" |
 | Paket numarası | 1 B | Boşluğu bulmak ve token'ları yerine koymak |
 | Exact paket sayısı | 1 B | İlk kaç paketin exact olduğu |
 | Toplam token sayısı | 2 B | Mesajın uzunluğu |
@@ -271,15 +271,25 @@ Kelime sütunlarında token sayısı alıcıya verilmedi. Yarım kaydırma ilk s
 
 **Bedeli:** digest'e ek olarak yedek paket de gönderilir; karşılaştırmada toplam byte mutlaka verilmeli.
 
-## 12. Tasarımda ele alınacak noktalar
+## 12. Kayıp durumları nasıl ele alınıyor?
 
-Proposal'daki Figure 1'de bulunmayan, çözülmesi gereken durumlar (öneri):
+Proposal'daki Figure 1'de bulunmayan durumlar (kod: `src/cart/core/`, 19 Aralık 2026). Rakipler de aynı kodu kullanır; yalnızca LM adımı kapalıdır.
 
-- **Son paketin kaybı:** Sequence boşluğu oluşmaz. Header'da toplam paket sayısı ve alıcıda timer gerekir.
-- **Mesajın tamamının veya NACK'in kaybı:** Göndericide de timer gerekir.
-- **Mesaj hash'i:** Yanlış kabulü yakalamak için mesajın tamamına uzun bir hash eklenmeli.
-- **Sırasız gelen paket:** UDP sıra garantisi vermez. Boşluk görülünce hemen kayıp denmez, kısa bir süre beklenir. Baseline'lar da aynı kuralı kullanır.
-- **Birden fazla kayıp:** `recover` her kayıp paketin digest'ini ayrı alır ve paket başına sonuç döndürür (arayüz `GOREV_DAGILIMI.md` içinde).
+| Durum | Ne yapılır? |
+|---|---|
+| Sırasız veya geç gelen paket | Eksik paket, beklenen varış anından 10 ms sonra kayıp sayılır (parametre) |
+| Son paketin kaybı | Alıcı ilk gelen header'dan kaç paket olduğunu ve her birinin ne zaman gelmesi gerektiğini hesaplar |
+| Mesajın tamamının, NACK'in veya ACK'in kaybı | Gönderici süresinde cevap almazsa tek bir paketi "cevap ver" işaretiyle yeniden yollar; alıcı eksikleri ister ya da ACK'i tekrarlar |
+| Tekrar gönderilen paketin kaybı | Alıcının süresi dolar, paket yeniden istenir |
+| Çift gelen paket | Yok sayılır, mesaj ikinci kez teslim edilmez |
+| Mesaj hash'inin tutmaması | Önce LM'in doldurdukları, yine tutmazsa her şey yeniden istenir; üçüncüde vazgeçilir |
+| Link tamamen koparsa | Bir paket 10 kez istendikten ya da gönderici 6 kez cevap alamadıktan sonra iki taraf da "başarısız" der (parametre) |
+
+- **LM ne zaman denenmez?** Eksiklerden biri bile LM ile tamamlanamıyorsa (exact paket, digest'i de kaybolan blok, mesaj hash'ini taşıyan iki paketin de kaybı) hepsi hemen istenir. RTT zaten bekleneceği için LM zaman kazandırmaz. Yeni bir paket gelirse LM yeniden denenebilir.
+- **Hash'i doğrulanmayan mesaj teslim edilmez.**
+- **Geçmiş:** tarafın kendi gönderdiği mesajlar da dahildir, çünkü onları kesin bilir.
+- **Mesajlar arasında sıra beklenmez:** tamamlanan mesaj hemen teslim edilir.
+- **"LM mi, NACK mi?"** kararı `receiver.py` içindeki `recover_first` fonksiyonundadır.
 
 ## 13. Benzer çalışmalar (kısa tarama)
 

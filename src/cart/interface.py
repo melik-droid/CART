@@ -25,7 +25,9 @@ class Result:
     """Recovery result for one lost packet."""
 
     tokens: list[int] | None  # the packet's tokens in the order of its missing positions; None if not recovered
-    elapsed_ms: float  # model and search time, added to the simulator's virtual clock
+    # Model and search time from the start of the recover() call until this result.
+    # The call as a whole takes the largest value; the simulator adds that to its clock.
+    elapsed_ms: float
     confidence: float  # 0..1
 
 
