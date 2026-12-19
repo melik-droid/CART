@@ -9,7 +9,7 @@ dependencies = []
 [project.optional-dependencies]
 # Masked LM for recovery (role B). Large download; the protocol core and tests do not need it.
 lm = ["torch", "transformers>=4.48"]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "tokenizers<1"]
 
 [build-system]
 requires = ["setuptools>=69"]
