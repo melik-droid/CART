@@ -132,6 +132,7 @@ Sorumluluk: eksik metnin tahmini, doğrulanması, deney verisi ve sonuçların y
 - **Görev tanımı ve isimler:** şimdilik yok. Gerekirse geçmişin başına bir mesaj olarak eklenir, ayrı kod gerekmez.
 - **Test:** girdinin kurulması, geçmişin kırpılması, cache (aynı girdide modelin ikinci kez çalışmadığı ve saklanan sürenin döndüğü) sahte bir modelle, torch olmadan test edilir. Gerçek modelle olan test, torch ve model yoksa atlanır.
 - **"Bitti sayılır" ölçümü:** Colab T4'te, üçüncü deneyin verisi ve dağıtımıyla (8 token, tek kayıp ve art arda 3 kayıp, 250 token geçmiş) doğru cevabın 3.000 denemeye kadar bulunduğu blok oranı hesaplanır. Deney 3'teki %97 ve %96'dan en fazla 2 puan farklıysa tamam sayılır. Geçmiş artık kelime kelime değil mesaj olarak bölündüğü için küçük fark beklenir. Model süresi de raporlanır.
+- **Ölçüm (19 Aralık 2026, Colab T4):** `python -m cart.recovery.eval_lm`, deney 3'ün 450 mesajı ve aynı kayıplarla. 3.000 denemeye kadar bulunan blok oranı: tek kayıpta %96,4 (deney 3'te %96,9), art arda 3 kayıpta %96,1 (%96,2); 3 bloğun hepsinin kurtarıldığı mesaj %90,7 (%91,1). Model süresi medyanı 27-28 ms. Aynı komut ikinci kez koşunca sonuçlar cache'ten birebir aynı geldi (41 s yerine 4 s). Kod: `src/cart/recovery/lm.py`, `eval_lm.py`.
 
 ### B5. Aday arama ve digest kontrolü
 - Aday kombinasyonları olasılık sırasıyla denenir, deneme sayısına üst sınır konur (başlangıç 3.000).

@@ -40,7 +40,7 @@ Durumlar: ⬜ başlamadı · 🔄 sürüyor · ✅ bitti · ⛔ bekliyor
 |---|---|---|---|
 | 1 | B1c. Daha büyük paketlerin ölçümü: 8, 16, 24 token | | ✅ |
 | 2 | B3. Exact alan tespiti | | ✅ |
-| 3 | B4. LM modülü | | 🔄 |
+| 3 | B4. LM modülü | | ✅ |
 | 4 | B5. Aday arama ve digest kontrolü | B4 | ⬜ |
 | 5 | B2. Mesaj veri seti | B3 | ⬜ |
 | 6 | B8. UDP sürücüsü ve demo | A3 | ⬜ |
@@ -89,6 +89,7 @@ En yeni kayıt en üstte.
 
 | Tarih | Kim | Ne oldu? |
 |---|---|---|
+| 19 Aralık 2026 | Melik | B4 bitti: `MaskedLM.predict` (`src/cart/recovery/lm.py`), ölçülen süre sonuçla birlikte SQLite cache'e yazılır. Colab T4'te deney 3 tekrarlandı: tek kayıpta %96,4 (önce %96,9), art arda 3 kayıpta %96,1 (önce %96,2), model 27-28 ms. |
 | 19 Aralık 2026 | Melik | A2'deki yeni paket formatı (pakette 3 blok, exact paketler iki kez) onaylandı. B4 tasarımı `GOREV_DAGILIMI.md` B4 bölümünde; plan `docs/superpowers/plans/2026-12-19-b4-lm-modulu.md`. |
 | 19 Aralık 2026 | Alperen | A5 bitti: `src/cart/sim/experiment.py` her mesaj için CSV'ye bir satır yazar. B7 başlayabilir; sahte LM'li örnek dosya: `python -m cart.sim.experiment ornek.csv`. |
 | 19 Aralık 2026 | Alperen | A3 bitti: gönderici, alıcı ve ikisini birleştiren `Endpoint` (`src/cart/core/`), simülatör sürücüsü (`src/cart/sim/session.py`). B8 aynı `Endpoint`'i kullanır; sürücünün yapacakları `core/events.py` içinde yazılı. Karar: `elapsed_ms`, `recover` çağrısının başından o sonuca kadar geçen süredir (`GOREV_DAGILIMI.md`, Arayüz). |
