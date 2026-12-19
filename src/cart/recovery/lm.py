@@ -147,3 +147,56 @@ class MaskedLM:
         result = Prediction(candidates, (time.perf_counter() - start) * 1e3)
         self._cache.put(key, result)
         return result
+
+
+class ModernBertScorer:
+    """ModernBERT large on CUDA (fp16), else MPS, else CPU (fp32)."""
+
+    max_len = 8192
+
+    def __init__(self, device: str | None = None) -> None:
+        import torch
+        from transformers import AutoModelForMaskedLM, AutoTokenizer
+
+        from .tokenizer import MODEL_NAME
+
+        if device is None:
+            device = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
+        self._torch = torch
+        self.device = device
+        self.name = MODEL_NAME
+        tok = AutoTokenizer.from_pretrained(MODEL_NAME)
+        dtype = torch.float16 if device == "cuda" else torch.float32
+        self._model = AutoModelForMaskedLM.from_pretrained(MODEL_NAME, dtype=dtype).to(device).eval()
+        self.specials = Specials(tok.cls_token_id, tok.sep_token_id, tok.mask_token_id)
+        # Candidates: printable, non-special tokens only (same filter as experiment 3).
+        special = set(tok.all_special_ids)
+        names = tok.convert_ids_to_tokens(list(range(len(tok))))
+        allowed = [
+            i
+            for i, t in enumerate(names)
+            if t is not None and i not in special and not t.startswith(("[unused", "<|", "|||"))
+        ]
+        vocab = self._model.config.vocab_size
+        allowed_set = set(allowed)
+        self.banned_ids = [i for i in range(vocab) if i not in allowed_set]
+        bias = torch.full((vocab,), float("-inf"))
+        bias[allowed] = 0.0
+        self._bias = bias.to(device)
+        self.score([self.specials.cls, self.specials.mask, self.specials.sep], [1], 1)  # warm-up, not timed
+
+    def _sync(self) -> None:
+        if self.device == "cuda":
+            self._torch.cuda.synchronize()
+        elif self.device == "mps":
+            self._torch.mps.synchronize()
+
+    def score(self, input_ids: list[int], mask_indices: list[int], top_k: int) -> list[dict[int, float]]:
+        torch = self._torch
+        with torch.no_grad():
+            x = torch.tensor([input_ids], device=self.device)
+            logits = self._model(input_ids=x, attention_mask=torch.ones_like(x)).logits[0]
+            rows = logits[torch.tensor(mask_indices, device=self.device)].float()
+            values, ids = (torch.log_softmax(rows, -1) + self._bias).topk(top_k, -1)
+            self._sync()
+        return [dict(zip(i, v)) for i, v in zip(ids.tolist(), values.tolist())]
