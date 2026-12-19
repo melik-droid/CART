@@ -2,7 +2,7 @@
 
 CSE 476/575, Fall 2026. Ekip: Yusuf Alperen Çelik, Melik Ahmet Caymazoğlu.
 
-Son güncelleme: 17 Aralık 2026. Görev dağılımı: [GOREV_DAGILIMI.md](GOREV_DAGILIMI.md). İlerleme takibi: [IS_PLANI.md](IS_PLANI.md).
+Son güncelleme: 19 Aralık 2026. Görev dağılımı: [GOREV_DAGILIMI.md](GOREV_DAGILIMI.md). İlerleme takibi: [IS_PLANI.md](IS_PLANI.md).
 
 **Sayılar hakkında:** Kurtarma oranları ve model süreleri iki ön deneyde ölçüldü ([DENEY_1.md](deneyler/DENEY_1.md), [DENEY_2.md](deneyler/DENEY_2.md)). Mesaj tamamlanma oranları ve gecikmeler bu ölçümlerden yapılan **hesaplardır**, simülasyonla doğrulanmadan rapora girmemeli.
 
@@ -16,7 +16,7 @@ Son güncelleme: 17 Aralık 2026. Görev dağılımı: [GOREV_DAGILIMI.md](GOREV
 | 4 | LM | ModernBERT large, 8 token'lık paket, yaklaşık 250 token geçmiş, en fazla 3.000 hash denemesi (başlangıç ayarları) | |
 | 5 | Baseline | TCP tarzı ve FEC (XOR ve Reed-Solomon), hem küçük paketle hem dolu çerçeveyle; tek büyük paket | |
 | 6 | Link senaryosu | Ana: uydu IoT. Karşı örnek: genel kablosuz | |
-| 7 | Paketleme | Kelime yerine token dağıtılır, pakete token numarası (2 B) konur, paketler geniş adımlı sırayla gönderilir | |
+| 7 | Paketleme | Kelime yerine token dağıtılır, pakete token numarası (2 B) konur; 8 token'lık bloklar geniş adımlı sırayla, pakete 3 blok olacak şekilde gönderilir; exact paketler iki kez gider | |
 | 8 | Kayıp kaynağı | Sionna kayıp listesini önceden üretir | |
 | 9 | CART + FEC | Ana planda; CART ile birlikte ölçülür | |
 
@@ -189,7 +189,9 @@ Toplam byte: CART yaklaşık 520, dolu çerçeveli TCP tarzı 360, dolu çerçev
 
 **Çerçeve boyutu:** 85 B, NB-IoT'nin ilk sürümündeki (Cat NB1) downlink sınırıyla aynıdır: 680 bit. Aynı sürümde uplink 1000 bit (125 B), Cat NB2'de iki yön de 2536 bit (317 B). 317 B'de aynı mesaj yalnızca yaklaşık 4 parçaya bölünür ve "mesaj zaten parçalanır" gerekçesi zayıflar; bu yüzden deneylerde 125 B ve 317 B de denenmeli.
 
-**Veri hızı (19 Aralık 2026, açık konu):** Küçük paket de bir çerçevenin tamamı kadar süre tutar. Simülatörle, kayıpsız durumda 20 küçük paketin (8 token) ve 5 dolu çerçevenin varış süresi:
+**Veri hızı (karar, 19 Aralık 2026):** Ana değer **26 kbps**, çünkü 85 B ile aynı yönün (downlink) değeridir. 2, 10 ve 62 kbps de denenir. Teorik tepe hızıdır, gerçek uydu daha yavaş olabilir.
+
+**Neden önemli?** Küçük paket de bir çerçevenin tamamı kadar süre tutar. Simülatörle, kayıpsız durumda 20 küçük paketin (8 token) ve 5 dolu çerçevenin varış süresi:
 
 | Veri hızı (varsayım) | 20 küçük paket | 5 dolu çerçeve | Fark |
 |---|---|---|---|
@@ -210,24 +212,33 @@ Bir retransmission beklemek en az 600 ms. Yani düşük hızda küçük paketin 
 - **Pakete metin değil token numarası konur** (17 Aralık 2026). Her token 2 B: ModernBERT sözlüğü yaklaşık 50 bin satır, 2 B ile 65.536 farklı numara yazılabilir. Örnek bir pakette metin 50 B, numaralar 20 B tuttu. Rakipler de aynı kodlamayı kullanır. Bedeli: paket doğrudan okunmaz, demoda çevrilerek gösterilir.
 - **Digest uzak bir pakette taşınır.**
 
-### Paket formatı (başlangıç önerisi, A2'de koda dökülürken kesinleşir)
+### Paket formatı (19 Aralık 2026, kod: `src/cart/core/`)
+
+İki birim var:
+- **Blok:** en fazla 8 metin token'ı ve kendi digest'i. LM'in kurtardığı parça budur; arayüzdeki "paket numarası" blok numarasıdır.
+- **Paket:** ağda giden, bir çerçeveye sığan parça. İçinde 3 blok ya da exact token'lar bulunur.
+
+**Neden 3 blok?** 8 token'lık aramanın yüksek kurtarma oranı korunur, çerçeve sayısı yaklaşık üçte bire iner. Üçüncü deneyde art arda 3 tane 8 token'lık paket kaybolunca hepsi %91 kurtarıldı, 24 token'lık tek pakette bu oran %72. İki paket birden kaybolduğunda kurtarma henüz ölçülmedi.
 
 | Alan | Boyut | Ne işe yarar? |
 |---|---|---|
 | Mesaj numarası | 2 B | Paketin hangi mesaja ait olduğu |
 | Paket türü | 1 B | Metin, exact, yedek (FEC), NACK veya ACK |
 | Paket numarası | 1 B | Boşluğu bulmak ve token'ları yerine koymak |
-| Toplam paket sayısı | 1 B | Kaç paket beklendiği |
 | Exact paket sayısı | 1 B | İlk kaç paketin exact olduğu |
-| Toplam token sayısı | 2 B | Kaybolan paketin kaç token taşıdığı |
-| **Header toplamı** | **8 B** | |
-| Digest | 4 B | Uzaktaki başka bir metin paketinin hash'i |
-| Token numaraları | token başına 2 B | 85 B çerçeveye en fazla 36 token sığar |
+| Toplam token sayısı | 2 B | Mesajın uzunluğu |
+| Exact token sayısı | 2 B | Toplamdan çıkarılınca metin token'ı, blok ve paket sayısı bulunur |
+| **Header toplamı** | **9 B** | |
+| Mesaj hash'i | 8 B | Yalnızca iki pakette |
+| Digest'ler | blok başına 4 B | Mesajın yarısı kadar uzaktaki bir paketin blokları |
+| Token numaraları | token başına 2 B | 3 blokta 48 B; dolu paket 69 B, hash'le 77 B |
 
+- **Exact paketler iki kez gönderilir**, biri en başta biri en sonda. Kaybolurlarsa LM hiç denenemediği için. 450 mesajda, %10 bağımsız kayıpta exact token'ları eksik kalan mesaj %8,3'ten %0,8'e indi (simülasyon).
 - **Exact paketler en küçük numaraları alır.** Her header'da exact paket sayısı yazdığı için alıcı, kaybolan paketin exact olup olmadığını ayrı bir işaret olmadan bilir.
-- **Exact paketler, token'ların metindeki yerini de taşır** (başlangıç konumu ve uzunluk). Exact paket kaybolursa metin token'larının yeri de hesaplanamaz; alıcı bu durumda LM'i denemeden bütün eksikleri ister. RTT zaten bekleneceği için ek gecikme olmaz.
-- **Mesaj hash'i (8 B)** birbirinden uzak iki pakette gider.
-- **Digest**, paket numarası ve token numaraları üzerinden hesaplanır (BLAKE2b, 4 B). Mesaj numarası dahil edilmez, çünkü `recover`'a gitmiyor ve aramada digest'i B yeniden hesaplıyor. Mesaj hash'i de BLAKE2b, 8 B. İki fonksiyon da `src/cart/interface.py` içinde.
+- **Exact paketler, token'ların metindeki yerini de taşır** (başlangıç konumu 2 B, uzunluk 1 B). İki kopya da kaybolursa metin token'larının yeri de hesaplanamaz; alıcı bu durumda LM'i denemeden bütün eksikleri ister. RTT zaten bekleneceği için ek gecikme olmaz.
+- **Sınır:** paket ve blok numaraları 1 B olduğu için bir mesajda en fazla 2.040 metin token'ı olabilir.
+- **Ölçülen maliyet:** 450 mesajda ortalama 8,9 çerçeve ve 568 B. Bunun 1,6 çerçevesi exact paketler ve kopyaları. Dolu çerçeveli TCP tarzı rakip yaklaşık 5,1 çerçeve (hesap).
+- **Digest**, blok numarası ve token numaraları üzerinden hesaplanır (BLAKE2b, 4 B). Mesaj numarası dahil edilmez, çünkü `recover`'a gitmiyor ve aramada digest'i B yeniden hesaplıyor. Mesaj hash'i de BLAKE2b, 8 B. İki fonksiyon da `src/cart/interface.py` içinde.
 
 İkinci deneyde ölçülen, kurtarılan paket oranı (3.000 deneme):
 
@@ -291,12 +302,15 @@ Taramada, tahmini digest ile doğrulayıp tutmazsa NACK'e dönen bir sistem bulu
 - **Mevcut internet yapısını kullanan projelerden** hoca kod bekliyor. CART UDP üzerinde çalıştığı için bu gruba sayılabilir; o durumda kod bonus değil, zorunlu olur. İki durumda da kod yazıldığı için plan değişmez.
 - **Teslim:** sunum, ilgili belgeler ve kod MS Teams'e yüklenir.
 
+**Dil (karar, 19 Aralık 2026):** Sunum Türkçe. Rapor, kod ve deney mesajları İngilizce. Deney mesajları hazır konuşma setlerinden ve JSON'lu agent mesajlarından gelir (B2).
+
 ## 15. Ölçülmeyenler
 
 Çoklu kayıp, burst, gönderme sırası, token dağıtımı ve tarama süresi ikinci deneyde; paket boyu ve token dağıtımıyla geçmişin etkisi üçüncü deneyde ölçüldü. Geriye kalanlar:
 1. Demo bilgisayarında (Mac) model süresi.
 2. JSON ve exact alanı bol mesajlar.
-3. Digest'i de kaybolan paketlerin etkisi.
+3. İki veya daha fazla paket (6+ blok) kaybolunca kurtarma oranı.
+4. Digest'i de kaybolan blokların etkisi. Sıklığı simülasyonla bulundu: %10 kayıpta mesajların yaklaşık %5'i.
 
 ## 16. Açık sorular
 

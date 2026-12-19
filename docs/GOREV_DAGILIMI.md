@@ -28,7 +28,7 @@ Sorumluluk: mesajın paketlere bölünmesinden karşı tarafta tamamlanmasına k
 - Exact alanlar ayrı paketlere konur, metnin token'ları paketlere dağıtılır. Tokenizer, B'nin modeliyle aynı olmalı.
 - Paketler geniş adımlı sırayla gönderilir (kural: [KARARLAR.md](KARARLAR.md) 9. bölüm); burst yan yana duran token'ları götürmemeli.
 - Pakete token numarası konur. Header alanları ve exact paketlerin düzeni: [KARARLAR.md](KARARLAR.md) 9. bölüm.
-- Her metin paketinin digest'i başka bir pakette taşınır. Aradaki mesafe parametre olur; burst ikisini birden götürmemeli.
+- Her bloğun digest'i başka bir pakette taşınır. Aradaki mesafe parametre olur; burst ikisini birden götürmemeli.
 - Mesajın tamamı için ayrıca uzun bir hash gönderilir.
 - **Bitti sayılır:** kayıpsız durumda her mesaj bölünüp birebir geri birleşir.
 
