@@ -13,7 +13,7 @@ distant packet. Both sides compute this layout from the header alone.
 from __future__ import annotations
 
 import math
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass
 
 from ..interface import DIGEST_BYTES, MESSAGE_HASH_BYTES, message_hash, packet_digest
@@ -126,6 +126,12 @@ def _pack_runs(runs: list[tuple[int, list[int]]], room: int) -> list[list[tuple[
     return packets
 
 
+def hash_packets(exact_packets: int, packet_count: int) -> set[int]:
+    """The two packets, far apart, that carry the message hash; text packets if there are any."""
+    first = exact_packets if packet_count > exact_packets else 0
+    return {first, first + (packet_count - first) // 2}
+
+
 def packetize(
     message_no: int, tokens: Sequence[tuple[int, bool]], config: PacketConfig = PacketConfig()
 ) -> list[bytes]:
@@ -145,9 +151,7 @@ def packetize(
     if len(ids) > 0xFFFF or max(count, layout.blocks) > MAX_NUMBER:
         raise ValueError(f"message too long: {len(ids)} tokens")
 
-    # The message hash goes in two packets far apart; text packets if there are any.
-    first = len(exact) if layout.packets else 0
-    with_hash = {first, first + (count - first) // 2}
+    with_hash = hash_packets(len(exact), count)
     digest_of_message = message_hash(ids)
 
     def build(type_: PacketType, number: int, body: bytes) -> bytes:
@@ -179,12 +183,17 @@ class Reassembly:
         self.exact_packets = h.exact_packets
         self.layout = Layout(h.total_tokens - h.exact_tokens, config)
         self.packet_count = h.exact_packets + len(self.layout.packets)
+        self.clear()
+        self.add(first)
+
+    def clear(self) -> None:
+        """Forget everything received; only the shape of the message stays."""
         self.message_hash: bytes | None = None
         self.digests: dict[int, bytes] = {}
         self._received: set[int] = set()
         self._exact: dict[int, int] = {}  # position in message -> token
         self._blocks: dict[int, list[int]] = {}
-        self.add(first)
+        self._recovered: set[int] = set()  # blocks that came from fill()
 
     def add(self, packet: DataPacket) -> bool:
         """Store a packet; False if it was already here. Raises ValueError if it does not fit."""
@@ -219,6 +228,12 @@ class Reassembly:
         ids = decode_tokens(body[cut:])
         for block, size in zip(members, sizes):
             self._blocks[block], ids = ids[:size], ids[size:]
+            self._recovered.discard(block)
+
+    @property
+    def received(self) -> int:
+        """Number of different packets received."""
+        return len(self._received)
 
     @property
     def positions_known(self) -> bool:
@@ -234,6 +249,25 @@ class Reassembly:
             if any(b not in self._blocks for b in members):
                 out.append(self.exact_packets + i)
         return out
+
+    def recoverable(self, lost: Collection[int]) -> bool:
+        """Could recovery alone replace the `lost` packets?
+
+        Not if one of them is exact, if the digest of a lost block is lost too, or if no
+        packet with the message hash is left to check the result.
+        """
+        if any(i < self.exact_packets for i in lost):
+            return False
+        if self.message_hash is None and hash_packets(self.exact_packets, self.packet_count) <= set(lost):
+            return False
+        wanted = {
+            b for i in lost for b in self.layout.packets[i - self.exact_packets]
+            if b not in self._blocks and b not in self.digests
+        }
+        for i in range(len(self.layout.packets)):
+            if self.exact_packets + i not in lost:
+                wanted.difference_update(self.layout.digests_in(i))
+        return not wanted
 
     def recover_input(self) -> tuple[list[int | None], dict[int, list[int]], dict[int, bytes]]:
         """`tokens`, `missing` and `digests` arguments of Recoverer.recover.
@@ -261,7 +295,16 @@ class Reassembly:
         if packet_digest(block, ids) != self.digests.get(block):
             return False
         self._blocks[block] = list(ids)
+        self._recovered.add(block)
         return True
+
+    def drop_recovered(self) -> int:
+        """Take recovered blocks out again, because the message hash is wrong. Returns how many."""
+        for block in self._recovered:
+            del self._blocks[block]
+        count = len(self._recovered)
+        self._recovered.clear()
+        return count
 
     def tokens(self) -> list[int] | None:
         """The whole message, or None while something is missing."""

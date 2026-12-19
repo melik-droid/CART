@@ -4,7 +4,8 @@ Data packets start with a 9-byte header. All numbers are big-endian.
 
     message no 2 | type 1 | packet no 1 | exact packets 1 | total tokens 2 | exact tokens 2
 
-The top bit of the type says that the 8-byte message hash follows the header. Then:
+The top bit of the type says that the 8-byte message hash follows the header. The next bit
+asks the receiver to answer: the sender sets it when it has heard nothing back. Then:
 
     TEXT   digests of another packet's blocks (4 each), then this packet's token ids (2 each)
     EXACT  runs of exact tokens: start position 2 | length 1 | token ids (2 each)
@@ -31,6 +32,7 @@ RUN_BYTES = _RUN.size
 TOKEN_BYTES = 2
 MAX_RUN = 255
 _HASH_FLAG = 0x80
+_ANSWER_FLAG = 0x40
 
 
 class PacketType(IntEnum):
@@ -57,6 +59,7 @@ class DataPacket:
     header: Header
     message_hash: bytes | None
     body: bytes
+    wants_answer: bool = False
 
 
 @dataclass(frozen=True)
@@ -106,6 +109,11 @@ def encode_data(h: Header, body: bytes, message_hash: bytes | None = None) -> by
     return head + (message_hash or b"") + body
 
 
+def request_answer(data: bytes) -> bytes:
+    """The same data packet, asking the receiver to answer it."""
+    return data[:2] + bytes([data[2] | _ANSWER_FLAG]) + data[3:]
+
+
 def encode_control(p: ControlPacket) -> bytes:
     return _CONTROL.pack(p.message_no, p.type) + bytes(p.packet_nos)
 
@@ -115,11 +123,12 @@ def decode(data: bytes) -> DataPacket | ControlPacket:
     if len(data) < _CONTROL.size:
         raise ValueError("packet too short")
     message_no, kind = _CONTROL.unpack_from(data)
-    type_ = PacketType(kind & ~_HASH_FLAG)
+    type_ = PacketType(kind & ~(_HASH_FLAG | _ANSWER_FLAG))
     if type_ in (PacketType.NACK, PacketType.ACK):
         return ControlPacket(message_no, type_, tuple(data[_CONTROL.size :]))
     at = HEADER_BYTES + (MESSAGE_HASH_BYTES if kind & _HASH_FLAG else 0)
     if len(data) < at:
         raise ValueError("packet too short")
     _, _, *rest = _HEADER.unpack_from(data)
-    return DataPacket(Header(message_no, type_, *rest), data[HEADER_BYTES:at] or None, data[at:])
+    header = Header(message_no, type_, *rest)
+    return DataPacket(header, data[HEADER_BYTES:at] or None, data[at:], bool(kind & _ANSWER_FLAG))

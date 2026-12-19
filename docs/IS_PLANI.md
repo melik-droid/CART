@@ -28,7 +28,7 @@ Durumlar: ⬜ başlamadı · 🔄 sürüyor · ✅ bitti · ⛔ bekliyor
 | 1 | Kod iskeleti: klasörler, testler, bağımlılıklar | | ✅ |
 | 2 | A1. Simülatör | Kod iskeleti | ✅ |
 | 3 | A2. Packetizer ve paket formatı | Kod iskeleti | ✅ |
-| 4 | A3. Gönderici ve alıcı mantığı (sahte `recover` ile) | A1, A2 | ⬜ |
+| 4 | A3. Gönderici ve alıcı mantığı (sahte `recover` ile) | A1, A2 | ✅ |
 | 5 | A5. Ölçüm kaydı | A3 | ⬜ |
 | 6 | A4. Rakipler: TCP tarzı, FEC, tek büyük paket | A3 | ⬜ |
 | 7 | A6. Sionna kayıp listeleri (30 puanın parçası) | A1 | ⬜ |
@@ -77,6 +77,7 @@ En yeni kayıt en üstte.
 
 | Tarih | Kim | Ne oldu? |
 |---|---|---|
+| 19 Aralık 2026 | Alperen | A3 bitti: gönderici, alıcı ve ikisini birleştiren `Endpoint` (`src/cart/core/`), simülatör sürücüsü (`src/cart/sim/session.py`). B8 aynı `Endpoint`'i kullanır; sürücünün yapacakları `core/events.py` içinde yazılı. Karar: `elapsed_ms`, `recover` çağrısının başından o sonuca kadar geçen süredir (`GOREV_DAGILIMI.md`, Arayüz). |
 | 19 Aralık 2026 | Alperen | A2 bitti (`src/cart/core/`). Kararlar: pakette 3 blok, exact paketler iki kez, ana hız 26 kbps, sunum Türkçe, kalan her şey İngilizce. `recover` arayüzü değişmedi; "paket numarası" artık blok numarası. |
 | 19 Aralık 2026 | Alperen | A1 simülatörü bitti (`src/cart/sim/`). Küçük paketlerin düşük veri hızında çok süre tuttuğu görüldü, iki açık soru eklendi. |
 | 19 Aralık 2026 | Melik | B3 bitti: `ModernBertTokenizer` (`tokenize_message`, `decode`) ve exact kuralları `src/cart/recovery/` içinde. 100 mesajlık elle etiketlenmiş sette exact karakterlerin %0,4'ü kaçırıldı (yalnızca rakamsız ID). Arayüz bölümü `tokenize_message` ve `decode` ile güncellendi. |
