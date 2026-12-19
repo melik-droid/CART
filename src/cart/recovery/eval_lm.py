@@ -127,6 +127,7 @@ def main(items_path: str, cache_path: str) -> None:
             f"all recovered={statistics.mean(all_ok):.3f} LM median {statistics.median(ms):.1f} ms",
             flush=True,
         )
+    print("cached results per machine:", lm.cache_machines(), flush=True)
     print(f"DONE {time.time() - t0:.0f}s", flush=True)
 
 

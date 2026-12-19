@@ -6,6 +6,7 @@ class FakeScorer:
     name = "fake"
     specials = Specials(cls=1, sep=2, mask=3)
     max_len = 64
+    machine = "fake-gpu"
 
     def __init__(self):
         self.calls = 0
@@ -60,3 +61,15 @@ def test_history_budget_applied():
     lm = MaskedLM(scorer=s, tokenizer=FakeTokenizer(), history_tokens=2)
     lm.predict([None], [0], ["a b c d"])
     assert len(s.last_input) == 1 + 2 + 1 + 1  # cls + 2 history + mask + sep
+
+
+def test_cache_records_machine_per_entry(tmp_path):
+    f = tmp_path / "lm.sqlite"
+    tok = FakeTokenizer()
+    MaskedLM(scorer=FakeScorer(), tokenizer=tok, cache_path=f).predict([None, 21], [0], [])
+    other = FakeScorer()
+    other.machine = "other-gpu"
+    lm = MaskedLM(scorer=other, tokenizer=tok, cache_path=f)
+    lm.predict([None, 21], [0], [])  # hit: still counted for the first machine
+    lm.predict([None, 22], [0], [])  # miss: measured on the second machine
+    assert lm.cache_machines() == {"fake-gpu": 1, "other-gpu": 1}

@@ -69,6 +69,7 @@ class Scorer(Protocol):
     name: str  # model name, part of the cache key
     specials: Specials
     max_len: int
+    machine: str  # where the time is measured (GPU name, "mps" or "cpu"); stored with each result
 
     def score(self, input_ids: list[int], mask_indices: list[int], top_k: int) -> list[dict[int, float]]:
         """For each mask index, the top_k token ids with their log probabilities."""
@@ -86,7 +87,9 @@ class LMCache:
 
     def __init__(self, path: str | Path | None = None) -> None:
         self._db = sqlite3.connect(":memory:" if path is None else str(path))
-        self._db.execute("CREATE TABLE IF NOT EXISTS prediction (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+        self._db.execute(
+            "CREATE TABLE IF NOT EXISTS prediction (key TEXT PRIMARY KEY, value TEXT NOT NULL, machine TEXT NOT NULL)"
+        )
 
     def get(self, key: str) -> Prediction | None:
         row = self._db.execute("SELECT value FROM prediction WHERE key = ?", (key,)).fetchone()
@@ -95,11 +98,15 @@ class LMCache:
         value = json.loads(row[0])
         return Prediction([{t: lp for t, lp in c} for c in value["candidates"]], value["elapsed_ms"])
 
-    def put(self, key: str, value: Prediction) -> None:
+    def put(self, key: str, value: Prediction, machine: str) -> None:
         # Pairs, not dicts: JSON would turn the token ids into strings.
         data = {"candidates": [list(c.items()) for c in value.candidates], "elapsed_ms": value.elapsed_ms}
-        self._db.execute("INSERT OR REPLACE INTO prediction VALUES (?, ?)", (key, json.dumps(data)))
+        self._db.execute("INSERT OR REPLACE INTO prediction VALUES (?, ?, ?)", (key, json.dumps(data), machine))
         self._db.commit()
+
+    def machines(self) -> dict[str, int]:
+        """Stored results per machine: times from different machines should not be mixed in one report."""
+        return dict(self._db.execute("SELECT machine, COUNT(*) FROM prediction GROUP BY machine").fetchall())
 
 
 class MaskedLM:
@@ -145,8 +152,12 @@ class MaskedLM:
         start = time.perf_counter()
         candidates = self.scorer.score(ids, at, self.top_k)
         result = Prediction(candidates, (time.perf_counter() - start) * 1e3)
-        self._cache.put(key, result)
+        self._cache.put(key, result, self.scorer.machine)
         return result
+
+    def cache_machines(self) -> dict[str, int]:
+        """Cached results per machine that measured them."""
+        return self._cache.machines()
 
 
 class ModernBertScorer:
@@ -164,6 +175,7 @@ class ModernBertScorer:
             device = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
         self._torch = torch
         self.device = device
+        self.machine = torch.cuda.get_device_name(0) if device == "cuda" else device
         self.name = MODEL_NAME
         tok = AutoTokenizer.from_pretrained(MODEL_NAME)
         dtype = torch.float16 if device == "cuda" else torch.float32
