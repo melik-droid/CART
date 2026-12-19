@@ -15,6 +15,13 @@
 |---|---|
 | `deney_3.json` | Paket boyu ve geçmiş denemeleri (metin yok). Mesajlar `deney_2/items.json` dosyasından |
 
+## `exact_etiketli.jsonl`
+
+B3'ün (exact tespiti) ölçüm seti, 100 mesaj. Her satır: `src`, `text`, `exact` (metinde exact olması gereken farklı alt metinler; her bağımsız geçişi sayılır). Etiketler kurala bakılmadan, metin okunarak kondu.
+
+- İlk 50 satır `deney_2/items.json` içinden seçildi (`random.Random(476)`, agent 17, serbest 17, destek 16); lisansları aşağıdaki tablodaki gibidir.
+- Son 50 satır (`src = handwritten`) bu proje için elle yazıldı.
+
 ## Kaynaklar ve lisanslar
 
 `items.json` aşağıdaki veri setlerinden seçilmiş 150'şer mesajdan oluşur. Değişiklikler: yalnızca 100-200 kelimelik İngilizce mesajlar seçildi, boşluklar teke indirildi, kelimelere bölünüp exact alanlar işaretlendi. Her parça kendi lisansıyla paylaşılır.

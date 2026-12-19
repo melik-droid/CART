@@ -87,10 +87,20 @@ Sorumluluk: eksik metnin tahmini, doğrulanması, deney verisi ve sonuçların y
 - **Bitti sayılır:** iki bölüm ayrılmış, mesaj uzunluğu ve exact alan oranı raporlanmış.
 
 ### B3. Exact alan tespiti
-- JSON alanları, sayılar, tarihler, ID'ler, tutarlar, URL'ler.
 - Şüpheli durumda alan exact sayılır: fazladan koruma yalnızca verim kaybettirir.
 - A'nın packetizer'ı bu fonksiyonu gönderici tarafında çağırır.
 - **Bitti sayılır:** elle etiketlenmiş örneklerde kaçırılan exact alanlar ölçülmüş.
+
+**Tasarım (18 Aralık 2026, Melik):**
+- **Yöntem: kurallar.** NER modeli ve göndericide LM elendi: ikisi de göndericiye model ve süre ekler; sınırda kalan durumları zaten digest yakalar.
+- **Exact olanlar:** rakam içeren her parça (sayı, tarih, saat, tutar, sürüm, telefon), URL, e-posta, dosya yolu, harf ve rakam karışık ID'ler (`A7F3-221`, UUID, hash), tamamı büyük harfli kelimeler (`API`, `USD`; ikinci deneydeki kural, kelimelerin yaklaşık %0,4'ü, kodda ayar olarak kalır).
+- **Exact olmayanlar:** özel isimler (`Alice`, `Berlin`); geçmişten tahmin edilir, yanlışsa digest reddeder.
+- **JSON:** yalnızca yukarıdaki desenlere uyan değerler exact. Anahtarlar, noktalama, `true`/`false`/`null` ve düz kelimeli değerler (`"shipped"`) LM'e kalır.
+- **Token'a çevirme:** mesaj tek parça halinde ModernBERT tokenizer'ıyla bölünür. Exact bir parçayla tek karakteri bile çakışan token'ın tamamı exact sayılır. Böylece alıcının gördüğü token'lar göndericininkiyle birebir aynı kalır.
+- **Arayüz:** `find_exact` yerine `tokenize_message` ve `decode` (4. bölüm). Tokenizer tek yerde, B'de kalır; exact sınırı token ortasına düşmez. Ağa giden format değişmez. Alperen 18 Aralık 2026'da onayladı.
+- **Test:** her kural için birim testi; ayrıca yaklaşık 100 mesajlık elle etiketlenmiş set (ikinci deneyin mesajlarından ve JSON'lu agent mesajlarından). Etiketleri Melik kontrol eder. Kaçırılan exact token oranı (hedef sıfır) ve gereksiz yere exact sayılan token oranı raporlanır.
+- **Sonradan eklenen kurallar (19 Aralık 2026, ilk ölçümden sonra, Melik onayıyla):** rakamlar arasındaki virgül bölünmez (`$1,249.90`), tire veya alt çizgiyle bağlı büyük harf blokları exact (`TSHIRT-BLK-M`), şemasız alan adları exact (`shop.acme.io`), Bitext yer tutucuları (`{{Order_Number}}`) exact. Rakamsız küçük harfli ID'ler (`abcdef`) bilerek exact sayılmaz; yanlış tahmini digest reddeder.
+- **Ölçüm (19 Aralık 2026):** 100 mesajlık set (`data/exact_etiketli.jsonl`), karakter düzeyinde. Kaçırılan: 1.492 etiketli karakterin 6'sı (%0,4), hepsi `abcdef`. Gereksiz exact: bütün karakterlerin %1,3'ü; bunun çoğu kelime yerine geçen Bitext yer tutucuları (`{{Account_Type}}`), gerçek mesajlarda olmaz. Kod: `src/cart/recovery/` (`exact.py`, `tokenizer.py`, `eval_exact.py`).
 
 ### B4. LM modülü
 - Boşluklu metin ve geçmiş girer; her boşluk için adaylar ve olasılıklar çıkar.
@@ -137,11 +147,14 @@ LM ile kurtarma, veri seti, deney sonuçları ve tartışma.
 - **Sunum (25 dakika):** bir konsept ve gelecek fikri anlatır, kod anlatımı değildir. Önerilen sıra: agent'ların internetinde problem, bir örnekle fikir, nasıl çalıştığı, demo ve sonuçlar, nerede işe yaramadığı, gelecekte nereye gidebileceği.
 - Birbirinin kodunu gözden geçirme. İkiniz de projenin tamamını anlatabilmelisiniz.
 
-### Arayüz (onaylandı, 17 Aralık 2026)
+### Arayüz (onaylandı 17 Aralık 2026, tokenizer kısmı 18 Aralık 2026'da değişti)
+
+Kodda: `src/cart/interface.py`. Değişiklik iki tarafın onayıyla yapılır.
 
 ```python
 # B yazar, A çağırır
-find_exact(message) -> list[Span]
+tokenize_message(message) -> list[tuple[int, bool]]   # (token numarası, exact mi), metin önce NFC
+decode(token_ids) -> str                              # decode(tokenize_message(m) numaraları) == NFC(m)
 recover(tokens, missing, history, digests) -> dict[int, Result]
 
 # tokens:  mesajın bütün token'ları sırayla, eksik olanlar None
