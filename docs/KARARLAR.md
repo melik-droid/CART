@@ -189,6 +189,17 @@ Toplam byte: CART yaklaşık 520, dolu çerçeveli TCP tarzı 360, dolu çerçev
 
 **Çerçeve boyutu:** 85 B, NB-IoT'nin ilk sürümündeki (Cat NB1) downlink sınırıyla aynıdır: 680 bit. Aynı sürümde uplink 1000 bit (125 B), Cat NB2'de iki yön de 2536 bit (317 B). 317 B'de aynı mesaj yalnızca yaklaşık 4 parçaya bölünür ve "mesaj zaten parçalanır" gerekçesi zayıflar; bu yüzden deneylerde 125 B ve 317 B de denenmeli.
 
+**Veri hızı (19 Aralık 2026, açık konu):** Küçük paket de bir çerçevenin tamamı kadar süre tutar. Simülatörle, kayıpsız durumda 20 küçük paketin (8 token) ve 5 dolu çerçevenin varış süresi:
+
+| Veri hızı (varsayım) | 20 küçük paket | 5 dolu çerçeve | Fark |
+|---|---|---|---|
+| 2 kbps | 7.100 ms | 2.000 ms | 5.100 ms |
+| 10 kbps | 1.660 ms | 640 ms | 1.020 ms |
+| 26 kbps (Cat NB1 downlink tepe hızı, ikincil kaynak) | 823 ms | 431 ms | 392 ms |
+| 62 kbps (Cat NB1 uplink tepe hızı, ikincil kaynak) | 519 ms | 355 ms | 165 ms |
+
+Bir retransmission beklemek en az 600 ms. Yani düşük hızda küçük paketin ek süresi, CART'ın kazandırdığı RTT'den büyük olabilir. Önceki "beklemeden tamamlanan mesaj" hesapları bu süreyi içermiyor. Gerçek GEO NB-IoT ölçümünde (Skylo) gecikme 32 B'a kadar yaklaşık 9 s, 64 B'ta 11-12 s, 128 B'ta 15 s üzeri ([arXiv 2609.06280](https://arxiv.org/abs/2609.06280)); ağa erişim süresi de dahil olduğu için bizim 600 ms'lik modelimiz iyimserdir.
+
 **Doğrulanacak:** Bu değerler ikincil kaynaklardan alındı, 3GPP standardından (TS 36.213) kontrol edilmeli. 3GPP'nin uydu IoT için HARQ feedback'in kapatılmasını tartıştığı görüldü; nihai durum da kontrol edilmeli.
 
 ## 9. Karar 7: paketleme

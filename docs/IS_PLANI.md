@@ -26,7 +26,7 @@ Durumlar: ⬜ başlamadı · 🔄 sürüyor · ✅ bitti · ⛔ bekliyor
 | Sıra | İş | Ne gerekir? | Durum |
 |---|---|---|---|
 | 1 | Kod iskeleti: klasörler, testler, bağımlılıklar | | ✅ |
-| 2 | A1. Simülatör | Kod iskeleti | ⬜ |
+| 2 | A1. Simülatör | Kod iskeleti | ✅ |
 | 3 | A2. Packetizer ve paket formatı | Kod iskeleti | ⬜ |
 | 4 | A3. Gönderici ve alıcı mantığı (sahte `recover` ile) | A1, A2 | ⬜ |
 | 5 | A5. Ölçüm kaydı | A3 | ⬜ |
@@ -71,6 +71,8 @@ Cevaplanınca buradan silinir; sonuç bir kararsa `KARARLAR.md` dosyasına yazı
 
 - Sunum ve rapor hangi dilde olacak?
 - Mesajların dili (öneri: İngilizce) ve asıl deneylerin veri kaynağı.
+- Ana senaryonun veri hızı kaç olacak? Düşük hızda küçük paketin ek süresi CART'ın kazancını silebilir (`KARARLAR.md` 8. bölüm).
+- Bir çerçeveye, her birinin digest'i ayrı 3 küçük paket konsun mu? Hesapla çerçeve sayısı 20'den 7'ye iner; kurtarma oranı ölçülmedi.
 - Uydu çerçeve boyutunun (85 B) 3GPP standardından doğrulanması.
 
 ## Günlük
@@ -79,6 +81,7 @@ En yeni kayıt en üstte.
 
 | Tarih | Kim | Ne oldu? |
 |---|---|---|
+| 19 Aralık 2026 | Alperen | A1 simülatörü bitti (`src/cart/sim/`). Küçük paketlerin düşük veri hızında çok süre tuttuğu görüldü, iki açık soru eklendi. |
 | 19 Aralık 2026 | Melik | B3 bitti: `ModernBertTokenizer` (`tokenize_message`, `decode`) ve exact kuralları `src/cart/recovery/` içinde. 100 mesajlık elle etiketlenmiş sette exact karakterlerin %0,4'ü kaçırıldı (yalnızca rakamsız ID). Arayüz bölümü `tokenize_message` ve `decode` ile güncellendi. |
 | 18 Aralık 2026 | Alperen | Kod iskeleti kuruldu: `src/cart/`, testler, arayüz (`interface.py`) ve sahte tokenizer ile `recover` (`fakes.py`). |
 | 18 Aralık 2026 | Melik | Üçüncü deney (paket boyu ve geçmiş) ölçüldü: [DENEY_3.md](deneyler/DENEY_3.md). 8 token'lık paket seçildi. |
