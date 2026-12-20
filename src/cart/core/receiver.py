@@ -206,7 +206,7 @@ class Receiver:
         message.tried_with = message.parts.received
         message.stats.recover_calls += 1
         message.stats.blocks_tried += len(missing)
-        return Recover(no, tokens, missing, digests)
+        return Recover(no, tokens, missing, digests, equations=message.parts.equations())
 
     def _request(self, no: int, message: _Incoming, lost: list[int], now: float) -> list[Action]:
         t = self.timing

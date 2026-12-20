@@ -1,0 +1,6 @@
+
+## iid-0.2
+cart       mean=  906 p50=  650 p95= 2026 waited= 27.6% frames= 11.7 bytes=  648 undelivered=0
+xor-small  mean= 1058 p50=  614 p95= 2602 waited= 46.4% frames= 12.7 bytes=  555 undelivered=0
+rs-full    mean=  829 p50=  457 p95= 2549 waited= 34.0% frames=  8.9 bytes=  557 undelivered=0
+rs-equal   mean=  496 p50=  457 p95=  588 waited=  4.0% frames= 10.5 bytes=  747 undelivered=0

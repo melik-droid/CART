@@ -31,8 +31,8 @@ Durumlar: ⬜ başlamadı · 🔄 sürüyor · ✅ bitti · ⛔ bekliyor
 | 4 | A3. Gönderici ve alıcı mantığı (sahte `recover` ile) | A1, A2 | ✅ |
 | 5 | A5. Ölçüm kaydı | A3 | ✅ |
 | 6 | A4. Rakipler: TCP tarzı, FEC, tek büyük paket | A3 | ✅ |
-| 7 | A6. Sionna kayıp listeleri (30 puanın parçası) | A1 | ⬜ |
-| 8 | A7. CART + FEC | A4 | ⬜ |
+| 7 | A7. CART + FEC | A4 | ✅ |
+| 8 | A6. Sionna kayıp listeleri. **Zorunlu, kesilemez:** 30 puanlık bonusun parçası | A1 | ⬜ |
 
 ## Melik (B)
 
@@ -54,14 +54,17 @@ Alperen'in bitirdiği işlerden çıkan ve bu işleri etkileyen bilgiler. İş b
 |---|---|
 | B7 | Başlayabilir. Veri her mesaja bir satırlık CSV; sütunların anlamı `src/cart/sim/experiment.py` içindeki `Record` sınıfında. Örnek dosya: `python -m cart.sim.experiment ornek.csv`. `recovery` sütunu `fake` ile başlayan satırlar sonuç sayılmaz. |
 | B7 | Yöntem adları (`method` sütunu): `cart`, `tcp-small`, `tcp-full`, `one-packet`, `xor-small`, `xor-full`, `rs-small`, `rs-full`, `rs-equal`. Anlamları `src/cart/baselines/methods.py` içinde. |
-| B4, B5 | Sahte LM ile ilk karşılaştırmada CART, dolu çerçeveli FEC'ten yavaş çıktı; model kusursuz olsa da `rs-equal` önde (`KARARLAR.md` 7. bölüm). LM, FEC'in üstüne de konabilir (A7); `recover` arayüzü değişmez. |
+| B8 | Demo için hazır örnek: yarısı eksik bir mesaj ve tamamlanmış hali, [SUNUM.md](SUNUM.md) 3. bölüm. |
+| B7 | A7 ile gelen yöntemler: `cart-fec`, `cart-fec-2`, `cart-fec-equal`. Aynı yedek sayılı rakipleri sırasıyla `rs-full`, `rs-2`, `rs-equal`; grafiklerde bu çiftler yan yana gösterilmeli. Gerçek modelli örnek veri: `docs/deneyler/deney_4/satirlar.csv.gz`. |
+| B4, B5 | CART + FEC, `MaskedLM.predict` ve `LMRecoverer`'ı değiştirmeden kullanıyor: `ParityRecoverer` (`src/cart/baselines/solver.py`) `LMRecoverer`'dan türer ve `solve` ekler. `interface.py` değişmedi. `predict` veya `LMRecoverer.__init__` değişirse `tests/test_hybrid.py` koşulmalı. |
+| B8 | CART + FEC için sürücüde tek ek iş var: `Recover` olayında `equations` doluysa `recover(...)` yerine `recoverer.solve(action.equations, action.history)` çağrılır. Örnek: `src/cart/sim/session.py`. Yalnızca digest'li CART kullanılacaksa hiçbir şey değişmez. |
 | B8 | Başlayabilir. Protokolün tamamı `src/cart/core/endpoint.py` içindeki `Endpoint` sınıfında. UDP sürücüsünün yapacakları `core/events.py` içinde yazılı, örnek sürücü `src/cart/sim/session.py`. |
 
 ## Buluşma noktaları (birlikte)
 
 | Sıra | İş | Ne gerekir? | Durum |
 |---|---|---|---|
-| 1 | **Sunumun hikâyesi:** problem, fikir, gelecek vizyonu ve slayt sırası | | ⬜ |
+| 1 | **Sunumun hikâyesi:** problem, fikir, gelecek vizyonu ve slayt sırası. Notlar hazır: [SUNUM.md](SUNUM.md) | | ⬜ |
 | 2 | **Entegrasyon:** sahte `recover` yerine gerçeği takılır, CART uçtan uca çalışır | A3, B5 | ⬜ |
 | 3 | **Ana deneyler:** CART, rakipler ve CART + FEC; sonuç grafikleri | Entegrasyon, A4-A7, B2, B7 | ⬜ |
 | 4 | **Rapor:** Overleaf'te, IEEE LaTeX formatında | Ana deneyler | ⬜ |
@@ -80,8 +83,8 @@ Alperen'in bitirdiği işlerden çıkan ve bu işleri etkileyen bilgiler. İş b
 
 Cevaplanınca buradan silinir; sonuç bir kararsa `KARARLAR.md` dosyasına yazılır.
 
-- **CART, FEC'in üstüne mi kurulsun?** Şu anki haliyle FEC'ten yavaş (`KARARLAR.md` 7. bölüm). Öneri: A7 öne alınsın; ilk kayıpları FEC, kalanını LM kurtarsın.
-- Uydu çerçeve boyutunun (85 B) 3GPP standardından doğrulanması.
+- **Projenin ana yöntemi CART + FEC mi olsun?** Digest'li CART her kanalda FEC'ten yavaş; CART + FEC uzun mesajda ve %10 üstü kayıpta FEC'ten hızlı ([DENEY_4.md](deneyler/DENEY_4.md)). Öneri (Alperen'in ajanı): evet; digest'li CART ilk sürüm olarak raporda ve karşılaştırmalarda kalsın. Alperen ve Melik birlikte karar verecek.
+- Uydu çerçeve boyutu (85 B): 680 bit, srsRAN kodunun TS 36.213 Tablo 16.5.1.2-2'den (v13.2.0) aktardığı NB-IoT uplink blok boyutları arasında var. Standardın kendi metninden henüz bakılmadı.
 
 ## Günlük
 
@@ -89,6 +92,7 @@ En yeni kayıt en üstte.
 
 | Tarih | Kim | Ne oldu? |
 |---|---|---|
+| 20 Aralık 2026 | Alperen | A7 bitti: CART + FEC, gerçek modelle ölçüldü ([DENEY_4.md](deneyler/DENEY_4.md)). Uzun mesajda %10 ve üstü kayıpta aynı yedekli FEC'ten hızlı (%10'da 505 ve 535 ms); kısa ve ilk mesajlarda kazanç yok. A7, A6'nın önüne alındı; A6 (Sionna) zorunlu ve sırada. |
 | 19 Aralık 2026 | Alperen | A4 bitti: 8 rakip `src/cart/baselines/` içinde. Sahte LM ile ilk karşılaştırma: CART %5 ve üstü kayıpta TCP tarzından hızlı, FEC'ten yavaş. |
 | 19 Aralık 2026 | Melik | B2 bitti: `data/b2/conversations.jsonl`, 80 konuşma × 12 mesaj (CAMEL'den 60, elle yazılmış 20 JSON'lu uydu IoT), `tune` ve `final` bölümleri. Yükleyici: `cart.recovery.dataset.load_messages`. CAMEL mesajlarının %18'i tek pakete sığıyor. |
 | 19 Aralık 2026 | Melik | B5 bitti: gerçek `recover` (`LMRecoverer`, `src/cart/recovery/recoverer.py`), simülatöre `lm_recovery(lm)` ile bağlanır. Colab T4: 1 paket kaybında blokların %96,7'si, 2 pakette %94,5'i kurtarıldı; 2 pakette blokların %20'sinin digest'i de kayboluyor. 4 byte'ta yanlış kabul yok, kısaltılmış digest'le formül doğrulandı. |
