@@ -7,6 +7,7 @@ and calls on_timer at next_timeout().
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import Any
 
 
 @dataclass(frozen=True)
@@ -63,13 +64,18 @@ class Send:
 
 @dataclass(frozen=True)
 class Recover:
-    """Call Recoverer.recover, then pass its result to on_recovered once it is ready."""
+    """Call Recoverer.recover, then pass its result to on_recovered once it is ready.
+
+    With CART + FEC (cart.baselines.hybrid) there are no digests but `equations`: then call
+    ParityRecoverer.solve(equations, history) instead. The results are passed on the same way.
+    """
 
     message_no: int
     tokens: list[int | None]
     missing: dict[int, list[int]]
     digests: dict[int, bytes]
     history: list[str] = field(default_factory=list)
+    equations: Any = None
 
 
 @dataclass(frozen=True)

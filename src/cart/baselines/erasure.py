@@ -51,6 +51,33 @@ def _factor(code: str, parity_no: int, data_no: int) -> int:
     return 1 if code == "xor" else _inverse(parity_no ^ data_no)
 
 
+def times(factor: int, token: int) -> int:
+    """factor * token, a 2-byte token taken byte by byte like the packets are."""
+    table = _TIMES[factor]
+    return table[token >> 8] << 8 | table[token & 0xFF]
+
+
+def rs_factor(parity_no: int, data_no: int) -> int:
+    """What data packet `data_no` is multiplied by in parity packet `parity_no`."""
+    return _factor("rs", parity_no, data_no)
+
+
+def inverse_matrix(rows: Sequence[Sequence[int]]) -> list[list[int]]:
+    """Inverse over GF(256). Any square part of the Reed-Solomon matrix has one."""
+    n = len(rows)
+    work = [list(row) + [int(i == j) for j in range(n)] for i, row in enumerate(rows)]
+    for c in range(n):
+        pivot = next(r for r in range(c, n) if work[r][c])
+        work[c], work[pivot] = work[pivot], work[c]
+        scale = _inverse(work[c][c])
+        work[c] = [_mul(scale, x) for x in work[c]]
+        for r in range(n):
+            f = work[r][c]
+            if r != c and f:
+                work[r] = [a ^ _mul(f, b) for a, b in zip(work[r], work[c])]
+    return [row[n:] for row in work]
+
+
 def encode(code: str, data: Sequence[bytes], parity: int) -> list[bytes]:
     """Parity packets, each as long as the longest data packet. Shorter ones count as 0-padded."""
     size = max(map(len, data))

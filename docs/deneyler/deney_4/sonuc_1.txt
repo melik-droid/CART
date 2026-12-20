@@ -1,0 +1,215 @@
+
+## long messages (experiment 2), iid-0.02
+cart            n=450 mean= 545 p95= 692 waited=0.020 frames= 9.98 bytes= 575 undelivered=0 tried=60 solved=52 hash_failures=0
+tcp-full        n=450 mean= 492 p95=1058 waited=0.098 frames= 6.18 bytes= 393 undelivered=0 tried=0 solved=0 hash_failures=0
+rs-full         n=450 mean= 434 p95= 483 waited=0.004 frames= 7.01 bytes= 472 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec        n=450 mean= 437 p95= 509 waited=0.004 frames= 7.11 bytes= 477 undelivered=0 tried=0 solved=0 hash_failures=0
+rs-2            n=450 mean= 431 p95= 483 waited=0.000 frames= 7.98 bytes= 555 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec-2      n=450 mean= 435 p95= 483 waited=0.000 frames= 8.08 bytes= 552 undelivered=0 tried=0 solved=0 hash_failures=0
+rs-equal        n=450 mean= 431 p95= 483 waited=0.000 frames= 9.92 bytes= 720 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec-equal  n=450 mean= 435 p95= 483 waited=0.000 frames= 9.90 bytes= 698 undelivered=0 tried=0 solved=0 hash_failures=0
+  cart-fec - rs-full:   +3.1 [+2.4, +3.9] ms
+  cart-fec-2 - rs-2:   +3.1 [+2.4, +3.9] ms
+  cart-fec-equal - rs-equal:   +3.1 [+2.4, +3.9] ms
+
+## long messages (experiment 2), iid-0.05
+cart            n=450 mean= 592 p95= 856 waited=0.044 frames=10.13 bytes= 582 undelivered=0 tried=147 solved=131 hash_failures=0
+tcp-full        n=450 mean= 605 p95=1137 waited=0.233 frames= 6.63 bytes= 412 undelivered=0 tried=0 solved=0 hash_failures=0
+rs-full         n=450 mean= 454 p95= 509 waited=0.027 frames= 7.12 bytes= 477 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec        n=450 mean= 452 p95= 509 waited=0.013 frames= 7.18 bytes= 480 undelivered=0 tried=6 solved=6 hash_failures=0
+rs-2            n=450 mean= 437 p95= 509 waited=0.002 frames= 8.04 bytes= 558 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec-2      n=450 mean= 439 p95= 509 waited=0.000 frames= 8.12 bytes= 554 undelivered=0 tried=1 solved=1 hash_failures=0
+rs-equal        n=450 mean= 436 p95= 509 waited=0.000 frames= 9.98 bytes= 723 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec-equal  n=450 mean= 439 p95= 509 waited=0.000 frames= 9.95 bytes= 700 undelivered=0 tried=0 solved=0 hash_failures=0
+  cart-fec - rs-full:   -2.4 [-7.4, +1.5] ms
+  cart-fec-2 - rs-2:   +2.3 [-0.2, +3.8] ms
+  cart-fec-equal - rs-equal:   +3.2 [+2.4, +4.0] ms
+
+## long messages (experiment 2), iid-0.1
+cart            n=450 mean= 661 p95=1372 waited=0.098 frames=10.52 bytes= 599 undelivered=0 tried=236 solved=210 hash_failures=0
+tcp-full        n=450 mean= 790 p95=1817 waited=0.427 frames= 7.40 bytes= 444 undelivered=0 tried=0 solved=0 hash_failures=0
+rs-full         n=450 mean= 535 p95=1163 waited=0.111 frames= 7.50 bytes= 493 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec        n=450 mean= 505 p95= 880 waited=0.049 frames= 7.46 bytes= 492 undelivered=0 tried=31 solved=29 hash_failures=0
+rs-2            n=450 mean= 465 p95= 535 waited=0.029 frames= 8.24 bytes= 567 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec-2      n=450 mean= 458 p95= 535 waited=0.007 frames= 8.28 bytes= 561 undelivered=0 tried=11 solved=11 hash_failures=0
+rs-equal        n=450 mean= 448 p95= 509 waited=0.007 frames=10.11 bytes= 729 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec-equal  n=450 mean= 451 p95= 509 waited=0.004 frames=10.10 bytes= 706 undelivered=0 tried=3 solved=3 hash_failures=0
+  cart-fec - rs-full:  -30.5 [-45.5, -17.1] ms
+  cart-fec-2 - rs-2:   -7.4 [-16.7, +0.3] ms
+  cart-fec-equal - rs-equal:   +3.1 [+0.8, +5.0] ms
+
+## long messages (experiment 2), iid-0.2
+cart            n=450 mean= 906 p95=2026 waited=0.276 frames=11.72 bytes= 648 undelivered=0 tried=295 solved=232 hash_failures=0
+tcp-full        n=450 mean=1172 p95=2549 waited=0.671 frames= 9.22 bytes= 522 undelivered=0 tried=0 solved=0 hash_failures=0
+rs-full         n=450 mean= 829 p95=2549 waited=0.340 frames= 8.94 bytes= 557 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec        n=450 mean= 680 p95=1869 waited=0.167 frames= 8.27 bytes= 528 undelivered=0 tried=90 solved=82 hash_failures=0
+rs-2            n=450 mean= 621 p95=1817 waited=0.169 frames= 9.14 bytes= 609 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec-2      n=450 mean= 535 p95= 905 waited=0.040 frames= 8.79 bytes= 583 undelivered=0 tried=62 solved=59 hash_failures=0
+rs-equal        n=450 mean= 496 p95= 588 waited=0.040 frames=10.48 bytes= 747 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec-equal  n=450 mean= 482 p95= 624 waited=0.013 frames=10.47 bytes= 723 undelivered=0 tried=18 solved=17 hash_failures=0
+  cart-fec - rs-full: -149.8 [-192.8, -109.7] ms
+  cart-fec-2 - rs-2:  -86.5 [-112.9, -60.7] ms
+  cart-fec-equal - rs-equal:  -13.7 [-27.2, -2.6] ms
+
+## long messages (experiment 2), burst3-0.1
+cart            n=450 mean= 691 p95=1660 waited=0.113 frames=10.98 bytes= 622 undelivered=0 tried=110 solved=92 hash_failures=0
+tcp-full        n=450 mean= 713 p95=1895 waited=0.256 frames= 7.40 bytes= 450 undelivered=0 tried=0 solved=0 hash_failures=0
+rs-full         n=450 mean= 640 p95=1843 waited=0.193 frames= 8.11 bytes= 522 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec        n=450 mean= 615 p95=1869 waited=0.133 frames= 8.00 bytes= 521 undelivered=0 tried=30 solved=28 hash_failures=0
+rs-2            n=450 mean= 591 p95=1843 waited=0.144 frames= 8.83 bytes= 594 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec-2      n=450 mean= 575 p95=1268 waited=0.102 frames= 8.78 bytes= 587 undelivered=0 tried=29 solved=20 hash_failures=0
+rs-equal        n=450 mean= 537 p95=1189 waited=0.084 frames=10.49 bytes= 747 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec-equal  n=450 mean= 528 p95=1163 waited=0.062 frames=10.40 bytes= 722 undelivered=0 tried=17 solved=11 hash_failures=0
+  cart-fec - rs-full:  -24.6 [-43.0, -6.5] ms
+  cart-fec-2 - rs-2:  -16.9 [-38.9, +2.1] ms
+  cart-fec-equal - rs-equal:   -9.0 [-23.3, +3.8] ms
+
+## B2 camel, iid-0.02
+cart            n=240 mean= 402 p95= 535 waited=0.013 frames= 4.60 bytes= 212 undelivered=0 tried=13 solved=12 hash_failures=0
+tcp-full        n=240 mean= 379 p95= 431 waited=0.033 frames= 3.09 bytes= 143 undelivered=0 tried=0 solved=0 hash_failures=0
+rs-full         n=240 mean= 354 p95= 431 waited=0.000 frames= 4.03 bytes= 215 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec        n=240 mean= 357 p95= 431 waited=0.000 frames= 4.15 bytes= 218 undelivered=0 tried=0 solved=0 hash_failures=0
+rs-2            n=240 mean= 354 p95= 431 waited=0.000 frames= 5.03 bytes= 288 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec-2      n=240 mean= 357 p95= 431 waited=0.000 frames= 5.14 bytes= 284 undelivered=0 tried=0 solved=0 hash_failures=0
+rs-equal        n=240 mean= 354 p95= 431 waited=0.000 frames= 4.76 bytes= 275 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec-equal  n=240 mean= 357 p95= 431 waited=0.000 frames= 4.80 bytes= 266 undelivered=0 tried=0 solved=0 hash_failures=0
+  cart-fec - rs-full:   +3.1 [+2.1, +4.1] ms
+  cart-fec-2 - rs-2:   +3.1 [+2.1, +4.1] ms
+  cart-fec-equal - rs-equal:   +3.1 [+2.1, +4.1] ms
+
+## B2 camel, iid-0.05
+cart            n=240 mean= 424 p95= 642 waited=0.029 frames= 4.66 bytes= 215 undelivered=0 tried=30 solved=28 hash_failures=0
+tcp-full        n=240 mean= 418 p95=1032 waited=0.092 frames= 3.27 bytes= 150 undelivered=0 tried=0 solved=0 hash_failures=0
+rs-full         n=240 mean= 360 p95= 431 waited=0.008 frames= 4.10 bytes= 218 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec        n=240 mean= 360 p95= 431 waited=0.000 frames= 4.21 bytes= 220 undelivered=0 tried=2 solved=2 hash_failures=0
+rs-2            n=240 mean= 355 p95= 431 waited=0.000 frames= 5.08 bytes= 290 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec-2      n=240 mean= 359 p95= 431 waited=0.000 frames= 5.20 bytes= 286 undelivered=0 tried=0 solved=0 hash_failures=0
+rs-equal        n=240 mean= 355 p95= 431 waited=0.000 frames= 4.81 bytes= 277 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec-equal  n=240 mean= 359 p95= 431 waited=0.000 frames= 4.86 bytes= 268 undelivered=0 tried=0 solved=0 hash_failures=0
+  cart-fec - rs-full:   -0.1 [-5.3, +3.6] ms
+  cart-fec-2 - rs-2:   +3.2 [+2.1, +4.4] ms
+  cart-fec-equal - rs-equal:   +3.2 [+2.1, +4.4] ms
+
+## B2 camel, iid-0.1
+cart            n=240 mean= 470 p95=1189 waited=0.071 frames= 4.92 bytes= 225 undelivered=0 tried=46 solved=37 hash_failures=0
+tcp-full        n=240 mean= 488 p95=1085 waited=0.179 frames= 3.51 bytes= 161 undelivered=0 tried=0 solved=0 hash_failures=0
+rs-full         n=240 mean= 374 p95= 431 waited=0.021 frames= 4.16 bytes= 220 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec        n=240 mean= 376 p95= 431 waited=0.004 frames= 4.26 bytes= 222 undelivered=0 tried=4 solved=4 hash_failures=0
+rs-2            n=240 mean= 358 p95= 431 waited=0.000 frames= 5.13 bytes= 293 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec-2      n=240 mean= 361 p95= 431 waited=0.000 frames= 5.25 bytes= 288 undelivered=0 tried=0 solved=0 hash_failures=0
+rs-equal        n=240 mean= 358 p95= 431 waited=0.000 frames= 4.86 bytes= 279 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec-equal  n=240 mean= 361 p95= 431 waited=0.000 frames= 4.92 bytes= 270 undelivered=0 tried=0 solved=0 hash_failures=0
+  cart-fec - rs-full:   +1.7 [-15.7, +22.8] ms
+  cart-fec-2 - rs-2:   +3.3 [+2.2, +4.5] ms
+  cart-fec-equal - rs-equal:   +3.3 [+2.2, +4.5] ms
+
+## B2 camel, iid-0.2
+cart            n=240 mean= 595 p95=1451 waited=0.163 frames= 5.52 bytes= 249 undelivered=0 tried=92 solved=71 hash_failures=0
+tcp-full        n=240 mean= 801 p95=2497 waited=0.354 frames= 4.44 bytes= 199 undelivered=0 tried=0 solved=0 hash_failures=0
+rs-full         n=240 mean= 475 p95=1111 waited=0.096 frames= 4.75 bytes= 244 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec        n=240 mean= 467 p95=1058 waited=0.058 frames= 4.75 bytes= 240 undelivered=0 tried=10 solved=10 hash_failures=0
+rs-2            n=240 mean= 375 p95= 457 waited=0.013 frames= 5.46 bytes= 307 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec-2      n=240 mean= 372 p95= 457 waited=0.000 frames= 5.52 bytes= 299 undelivered=0 tried=4 solved=4 hash_failures=0
+rs-equal        n=240 mean= 400 p95= 483 waited=0.025 frames= 5.25 bytes= 295 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec-equal  n=240 mean= 406 p95= 533 waited=0.025 frames= 5.29 bytes= 284 undelivered=0 tried=3 solved=3 hash_failures=0
+  cart-fec - rs-full:   -7.3 [-33.6, +18.6] ms
+  cart-fec-2 - rs-2:   -3.4 [-14.9, +4.2] ms
+  cart-fec-equal - rs-equal:   +6.3 [-0.9, +14.6] ms
+
+## B2 camel, burst3-0.1
+cart            n=240 mean= 497 p95=1268 waited=0.092 frames= 4.98 bytes= 229 undelivered=0 tried=24 solved=17 hash_failures=0
+tcp-full        n=240 mean= 475 p95=1085 waited=0.125 frames= 3.54 bytes= 161 undelivered=0 tried=0 solved=0 hash_failures=0
+rs-full         n=240 mean= 450 p95=1111 waited=0.087 frames= 4.44 bytes= 231 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec        n=240 mean= 463 p95=1294 waited=0.087 frames= 4.48 bytes= 233 undelivered=0 tried=1 solved=1 hash_failures=0
+rs-2            n=240 mean= 424 p95=1137 waited=0.067 frames= 5.35 bytes= 301 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec-2      n=240 mean= 444 p95=1137 waited=0.062 frames= 5.44 bytes= 297 undelivered=0 tried=2 solved=2 hash_failures=0
+rs-equal        n=240 mean= 424 p95=1111 waited=0.075 frames= 5.12 bytes= 289 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec-equal  n=240 mean= 445 p95=1294 waited=0.079 frames= 5.11 bytes= 279 undelivered=0 tried=0 solved=0 hash_failures=0
+  cart-fec - rs-full:  +13.7 [-15.7, +46.8] ms
+  cart-fec-2 - rs-2:  +19.6 [-5.9, +49.3] ms
+  cart-fec-equal - rs-equal:  +20.9 [+6.1, +44.1] ms
+
+## B2 iot, iid-0.02
+cart            n=84 mean= 492 p95=1346 waited=0.060 frames= 7.60 bytes= 401 undelivered=0 tried=8 solved=3 hash_failures=0
+tcp-full        n=84 mean= 397 p95= 405 waited=0.024 frames= 3.87 bytes= 209 undelivered=0 tried=0 solved=0 hash_failures=0
+rs-full         n=84 mean= 373 p95= 405 waited=0.000 frames= 4.80 bytes= 293 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec        n=84 mean= 374 p95= 405 waited=0.000 frames= 4.89 bytes= 295 undelivered=0 tried=0 solved=0 hash_failures=0
+rs-2            n=84 mean= 373 p95= 405 waited=0.000 frames= 5.80 bytes= 378 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec-2      n=84 mean= 374 p95= 405 waited=0.000 frames= 5.87 bytes= 370 undelivered=0 tried=0 solved=0 hash_failures=0
+rs-equal        n=84 mean= 373 p95= 405 waited=0.000 frames= 7.46 bytes= 520 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec-equal  n=84 mean= 374 p95= 405 waited=0.000 frames= 7.46 bytes= 495 undelivered=0 tried=0 solved=0 hash_failures=0
+  cart-fec - rs-full:   +1.9 [+0.6, +3.4] ms
+  cart-fec-2 - rs-2:   +1.9 [+0.6, +3.4] ms
+  cart-fec-equal - rs-equal:   +1.9 [+0.6, +3.4] ms
+
+## B2 iot, iid-0.05
+cart            n=84 mean= 620 p95=1425 waited=0.190 frames= 7.95 bytes= 415 undelivered=0 tried=20 solved=5 hash_failures=0
+tcp-full        n=84 mean= 477 p95=1058 waited=0.131 frames= 4.18 bytes= 221 undelivered=0 tried=0 solved=0 hash_failures=0
+rs-full         n=84 mean= 383 p95= 405 waited=0.012 frames= 4.94 bytes= 299 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec        n=84 mean= 385 p95= 405 waited=0.012 frames= 5.04 bytes= 301 undelivered=0 tried=0 solved=0 hash_failures=0
+rs-2            n=84 mean= 376 p95= 405 waited=0.000 frames= 5.92 bytes= 383 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec-2      n=84 mean= 378 p95= 405 waited=0.000 frames= 6.00 bytes= 376 undelivered=0 tried=0 solved=0 hash_failures=0
+rs-equal        n=84 mean= 376 p95= 405 waited=0.000 frames= 7.61 bytes= 526 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec-equal  n=84 mean= 378 p95= 405 waited=0.000 frames= 7.58 bytes= 500 undelivered=0 tried=0 solved=0 hash_failures=0
+  cart-fec - rs-full:   +1.9 [+0.6, +3.4] ms
+  cart-fec-2 - rs-2:   +1.9 [+0.6, +3.4] ms
+  cart-fec-equal - rs-equal:   +1.9 [+0.6, +3.4] ms
+
+## B2 iot, iid-0.1
+cart            n=84 mean= 742 p95=2000 waited=0.274 frames= 8.51 bytes= 438 undelivered=0 tried=25 solved=6 hash_failures=0
+tcp-full        n=84 mean= 535 p95=1085 waited=0.214 frames= 4.58 bytes= 239 undelivered=0 tried=0 solved=0 hash_failures=0
+rs-full         n=84 mean= 394 p95= 431 waited=0.024 frames= 5.17 bytes= 310 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec        n=84 mean= 396 p95= 431 waited=0.024 frames= 5.30 bytes= 312 undelivered=0 tried=0 solved=0 hash_failures=0
+rs-2            n=84 mean= 378 p95= 431 waited=0.000 frames= 6.13 bytes= 393 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec-2      n=84 mean= 380 p95= 431 waited=0.000 frames= 6.26 bytes= 388 undelivered=0 tried=0 solved=0 hash_failures=0
+rs-equal        n=84 mean= 378 p95= 431 waited=0.000 frames= 7.83 bytes= 537 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec-equal  n=84 mean= 380 p95= 431 waited=0.000 frames= 7.92 bytes= 516 undelivered=0 tried=0 solved=0 hash_failures=0
+  cart-fec - rs-full:   +1.9 [+0.6, +3.4] ms
+  cart-fec-2 - rs-2:   +1.9 [+0.6, +3.4] ms
+  cart-fec-equal - rs-equal:   +1.9 [+0.6, +3.4] ms
+
+## B2 iot, iid-0.2
+cart            n=84 mean=1043 p95=2209 waited=0.464 frames= 9.80 bytes= 485 undelivered=0 tried=34 solved=4 hash_failures=0
+tcp-full        n=84 mean= 843 p95=1817 waited=0.440 frames= 6.01 bytes= 298 undelivered=0 tried=0 solved=0 hash_failures=0
+rs-full         n=84 mean= 522 p95=1085 waited=0.167 frames= 5.87 bytes= 343 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec        n=84 mean= 508 p95=1085 waited=0.095 frames= 5.96 bytes= 343 undelivered=0 tried=8 solved=6 hash_failures=0
+rs-2            n=84 mean= 455 p95= 457 waited=0.048 frames= 6.74 bytes= 422 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec-2      n=84 mean= 447 p95= 457 waited=0.036 frames= 6.93 bytes= 419 undelivered=0 tried=2 solved=1 hash_failures=0
+rs-equal        n=84 mean= 390 p95= 457 waited=0.000 frames= 8.26 bytes= 558 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec-equal  n=84 mean= 392 p95= 457 waited=0.000 frames= 8.33 bytes= 535 undelivered=0 tried=0 solved=0 hash_failures=0
+  cart-fec - rs-full:  -13.4 [-53.2, +20.6] ms
+  cart-fec-2 - rs-2:   -7.5 [-52.3, +27.4] ms
+  cart-fec-equal - rs-equal:   +1.9 [+0.6, +3.4] ms
+
+## B2 iot, burst3-0.1
+cart            n=84 mean= 625 p95=1477 waited=0.167 frames= 8.40 bytes= 433 undelivered=0 tried=13 solved=2 hash_failures=0
+tcp-full        n=84 mean= 498 p95=1791 waited=0.107 frames= 4.51 bytes= 238 undelivered=0 tried=0 solved=0 hash_failures=0
+rs-full         n=84 mean= 424 p95=1058 waited=0.060 frames= 5.26 bytes= 314 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec        n=84 mean= 448 p95= 622 waited=0.048 frames= 5.26 bytes= 311 undelivered=0 tried=2 solved=1 hash_failures=0
+rs-2            n=84 mean= 401 p95= 405 waited=0.024 frames= 6.17 bytes= 394 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec-2      n=84 mean= 403 p95= 405 waited=0.024 frames= 6.24 bytes= 385 undelivered=0 tried=0 solved=0 hash_failures=0
+rs-equal        n=84 mean= 385 p95= 405 waited=0.012 frames= 7.76 bytes= 533 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec-equal  n=84 mean= 387 p95= 405 waited=0.012 frames= 7.79 bytes= 508 undelivered=0 tried=0 solved=0 hash_failures=0
+  cart-fec - rs-full:  +24.1 [-10.9, +78.2] ms
+  cart-fec-2 - rs-2:   +1.9 [+0.6, +3.4] ms
+  cart-fec-equal - rs-equal:   +1.9 [+0.6, +3.4] ms
+
+## first 3 messages of B2 conversations, 10 seeds, iid-0.1
+cart            n=810 mean= 550 p95=1372 waited=0.149 frames= 5.56 bytes= 261 undelivered=0 tried=176 solved=77 hash_failures=0
+rs-full         n=810 mean= 383 p95= 431 waited=0.028 frames= 4.29 bytes= 225 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec        n=810 mean= 392 p95= 431 waited=0.031 frames= 4.42 bytes= 230 undelivered=0 tried=3 solved=1 hash_failures=0
+  cart-fec - rs-full:   +9.4 [+4.9, +15.1] ms
+
+## first 3 messages of B2 conversations, 10 seeds, iid-0.2
+cart            n=810 mean= 787 p95=2058 waited=0.309 frames= 6.41 bytes= 293 undelivered=0 tried=278 solved=108 hash_failures=0
+rs-full         n=810 mean= 464 p95=1111 waited=0.106 frames= 4.80 bytes= 247 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec        n=810 mean= 479 p95=1294 waited=0.095 frames= 4.90 bytes= 249 undelivered=0 tried=23 solved=17 hash_failures=0
+  cart-fec - rs-full:  +15.1 [+0.6, +31.1] ms
+
+## first 3 messages of B2 conversations, 10 seeds, burst3-0.1
+cart            n=810 mean= 531 p95=1348 waited=0.127 frames= 5.61 bytes= 264 undelivered=0 tried=81 solved=22 hash_failures=0
+rs-full         n=810 mean= 429 p95=1111 waited=0.080 frames= 4.48 bytes= 233 undelivered=0 tried=0 solved=0 hash_failures=0
+cart-fec        n=810 mean= 448 p95=1137 waited=0.079 frames= 4.60 bytes= 238 undelivered=0 tried=4 solved=3 hash_failures=0
+  cart-fec - rs-full:  +18.3 [+9.0, +29.3] ms
+
+model runs per machine: {'mps': 1563}

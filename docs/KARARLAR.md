@@ -18,7 +18,7 @@ Son güncelleme: 19 Aralık 2026. Görev dağılımı: [GOREV_DAGILIMI.md](GOREV
 | 6 | Link senaryosu | Ana: uydu IoT. Karşı örnek: genel kablosuz | |
 | 7 | Paketleme | Kelime yerine token dağıtılır, pakete token numarası (2 B) konur; 8 token'lık bloklar geniş adımlı sırayla, pakete 3 blok olacak şekilde gönderilir; exact paketler iki kez gider | |
 | 8 | Kayıp kaynağı | Sionna kayıp listesini önceden üretir | |
-| 9 | CART + FEC | Ana planda; CART ile birlikte ölçülür | |
+| 9 | CART + FEC | Önce yedek paket, yetmezse LM; tahmini digest yerine yedek paket ve mesaj hash'i doğrular | |
 
 ### Kullanılan terimler
 - **`p`**: kaybolan bir paketin LM ile tamamen kurtarılma ihtimali.
@@ -125,10 +125,10 @@ ns-3 elendi: C++ ve LM entegrasyonu bu kapsam için ağır.
 **Neden sınır token ile?** Bu tabloda 10 mesaj yaklaşık 260 token'dı. İkinci deneyde mesajlar daha uzundu: 3 mesaj (yaklaşık 200 token) yetti, 10 mesaj ek fayda sağlamadı ve modeli yavaşlattı. İkisi de 200-250 token civarını gösteriyor.
 
 **Konuşmanın başı:** 250 token bir şart değil, üst sınırdır. Model elinde ne kadar geçmiş varsa onu kullanır. Bu yüzden CART ilk mesajlarda daha zayıf başlar; doğruluk etkilenmez, yalnızca daha çok retransmission olur. İki önlem:
-1. İlk mesajlarda CART + FEC (9. karar). Kaç mesaj süreceği deneyle belirlenir, başlangıç önerisi 3.
+1. İlk mesajlarda FEC. Dördüncü deneyde ilk 3 mesajda yalnızca FEC, hem CART'tan hem CART + FEC'ten hızlı çıktı (11. bölüm).
 2. Alıcı agent'ın görev tanımını ve bildiği isimleri modele geçmiş gibi vermek. Ek byte gerektirmez.
 
-İkisi de henüz denenmedi. "Konuşma ilerledikçe kurtarma oranı" raporda ayrı bir grafik olur.
+İkincisi henüz denenmedi. "Konuşma ilerledikçe kurtarma oranı" raporda ayrı bir grafik olur.
 
 **Sonuçları:**
 - Geçmişe yalnızca tamamlanmış ve doğrulanmış mesajlar girer.
@@ -191,7 +191,7 @@ Toplam byte: CART yaklaşık 520, dolu çerçeveli TCP tarzı 360, dolu çerçev
 - **Yukarıdaki hipotez bu ayarda tutmadı:** CART, %10 kayıpta da dolu çerçeveli FEC'ten yavaş. Neden: CART mesaj başına ortalama 8,9 veri çerçevesi gönderiyor, FEC yaklaşık 6.
 - **Model iyileşse de sonuç değişmiyor:** LM kusursuz ve 0 ms olsa bile, CART kadar çerçeve kullanan FEC denenen altı kanalın hepsinde daha hızlı (%10 kayıp; burst yok, 3 ve 6; 26 kbps ve 1 Mbps).
 - **CART'ın önde olduğu yer:** çerçeve süresi önemsizken (1 Mbps, RTT 600 ms), kusursuz LM ile digest bütçeli FEC'i geçiyor (345 ve 382 ms).
-- Sonraki adım: LM'i FEC'in yerine değil, üstüne koymak (11. bölüm).
+- Bu yüzden LM, FEC'in yerine değil üstüne kondu (11. bölüm). Gerçek modelle ölçüm: [DENEY_4.md](deneyler/DENEY_4.md).
 
 **CART'ın paket boyutu yeniden ölçüldü:** 16, 24 ve 36 token'lık paketlerde kurtarma belirgin şekilde düştü, 8 token seçildi (6. bölüm, [DENEY_3.md](deneyler/DENEY_3.md)).
 
@@ -208,7 +208,7 @@ Toplam byte: CART yaklaşık 520, dolu çerçeveli TCP tarzı 360, dolu çerçev
 **Sonuçları:**
 - Büyük çerçeveli linkte tek büyük paket çok avantajlıdır: %5 kayıpta mesajların %95'i ilk seferde gider. 85 B çerçevede aynı mesaj yaklaşık 15 parçaya bölünür ve bu oran %46'ya iner.
 - Çerçeve boyutu, RTT, kayıp ve burst simülatörde parametredir; ikinci senaryo az iş ekler.
-- %10 kayıp yüksek bir orandır, zorlama testi olarak görülmeli. Uyduda hangi oranın gerçekçi olduğu Sionna ile belirlenir.
+- %10 kayıp yüksek bir orandır, zorlama testi olarak görülmeli. Skylo ölçümü ([arXiv 2609.06280](https://arxiv.org/html/2609.06280)) kaybın mesaj boyuyla arttığını yazıyor ama metinde oran vermiyor. Uyduda hangi oranın gerçekçi olduğu Sionna ile belirlenir.
 
 **Çerçeve boyutu:** 85 B, NB-IoT'nin ilk sürümündeki (Cat NB1) downlink sınırıyla aynıdır: 680 bit. Aynı sürümde uplink 1000 bit (125 B), Cat NB2'de iki yön de 2536 bit (317 B). 317 B'de aynı mesaj yalnızca yaklaşık 4 parçaya bölünür ve "mesaj zaten parçalanır" gerekçesi zayıflar; bu yüzden deneylerde 125 B ve 317 B de denenmeli.
 
@@ -279,7 +279,7 @@ Kelime sütunlarında token sayısı alıcıya verilmedi. Yarım kaydırma ilk s
 
 **Neden ayrı adım?** Kanal, protokolün ne yaptığına göre değişmez; sonuç bozulmaz. Bütün yöntemler aynı kayıpları görür, deneyler hızlı koşar ve protokol kodu Sionna'yı beklemez.
 
-**Araçlar:** Sionna 2 ve uydu kanal modelleri için [OpenNTN](https://github.com/ant-uni-bremen/OpenNTN) eklentisi (3GPP TR 38.811, GEO yüksekliğini destekler). Mac'te denenmedi; sorun çıkarsa Colab kullanılır.
+**Araçlar:** Sionna 2 ve uydu kanal modelleri için [OpenNTN](https://github.com/ant-uni-bremen/OpenNTN) eklentisi (3GPP TR 38.811, GEO yüksekliğini destekler). 20 Aralık 2026 kontrolü: OpenNTN 2, Sionna 2 (PyTorch) ile çalışıyor, `pip install openntn` ile kuruluyor, 160 km ile 35.786 km arası uydu yüksekliğini destekliyor. Mac'te denenmedi; sorun çıkarsa Colab kullanılır.
 
 **Koşulları:**
 - Çerçeve boyutu ve modülasyon sabit kalır; değişirse yeni liste üretilir.
@@ -288,11 +288,21 @@ Kelime sütunlarında token sayısı alıcıya verilmedi. Yarım kaydırma ilk s
 
 ## 11. Karar 9: CART + FEC
 
-**Karar:** Ana plandadır (17 Aralık 2026'da ek hedef olmaktan çıkarıldı). Neden: dolu çerçeveli FEC %5 ve altında CART'tan geri kalmıyor; ikisinin birleşimi her kayıp oranında daha iyi sonuç verebilir.
+**Karar:** Ana plandadır (17 Aralık 2026'da ek hedef olmaktan çıkarıldı). İlk kayıpları yedek paketler, fazlasını LM karşılar. 20 Aralık 2026'da yapıldı ve gerçek modelle ölçüldü: [DENEY_4.md](deneyler/DENEY_4.md).
 
-**Nasıl?** Tek kaybı yedek paket anında kurtarır, fazlası kalırsa LM devreye girer. Öncelikli kullanım yeri, geçmişin henüz birikmediği ilk mesajlardır. Gönderici kaçıncı mesajda olduğunu bildiği için ek sinyal gerekmez.
+**Nasıl? (kod: `src/cart/baselines/hybrid.py`, `solver.py`)**
+- Paketler dolu çerçevedir. Mesajın token'ları ve sonunda 8 B'lık mesaj hash'i paketlere sırayla dağıtılır, Reed-Solomon yedekleri eklenir. **Digest, exact paket ve kopya yoktur.**
+- Yedekler yetmezse LM çalışır. Gelen yedekler, kaybolan token'lar arasında denklem verir: biri tahmin edilince ötekiler hesaplanır. Digest'in yaptığı "bu tahmin doğru mu?" kontrolünü böylece ek byte olmadan yedek paket yapar.
+- Aynı denklemdeki token'lar metinde birbirinden uzaktır.
+- Metin ancak mesaj hash'inin en az 48 biti kontrol edilebiliyorsa ve tutuyorsa kabul edilir.
+- **Model ne zaman denenmez?** Yedeklerin karşılayamadığı pay paketlerin %40'ını geçerse ya da hiç yedek gelmediyse. O zaman eksik kadar paket istenir.
 
-**Bedeli:** digest'e ek olarak yedek paket de gönderilir; karşılaştırmada toplam byte mutlaka verilmeli.
+**Digest'li CART'tan farkı, exact alanlar:** ayrı paketleri yoktur. Kaybolan bir exact token, denklemden hesaplanır veya aday olarak denenir; mesaj hash'i tutmadan hiçbiri teslim edilmez. Proposal'daki "exact alanlar tahmin edilmez" cümlesi bu sürümde "doğrulanmadan teslim edilmez" olur.
+
+**Sonuç (Deney 4, 26 kbps, RTT 600 ms):**
+- Uzun mesajlarda %10 ve üstü kayıpta, aynı yedek sayısıyla FEC'ten hızlı (%10'da 505 ve 535 ms, %20'de 680 ve 829 ms). Digest'li CART'tan her yerde hızlı.
+- Bir yedek paket daha göndermek LM'den daha çok kazandırıyor; LM aynı süreye daha az çerçeveyle yaklaşmayı sağlıyor.
+- Kısa mesajda, düşük kayıpta ve ilk mesajlarda kazanç yok. **Baştaki "öncelikle ilk mesajlarda kullanılır" beklentisi tutmadı:** orada LM'in geçmişi olmadığı için yalnızca FEC daha iyi.
 
 ## 12. Kayıp durumları nasıl ele alınıyor?
 
@@ -340,11 +350,10 @@ Taramada, tahmini digest ile doğrulayıp tutmazsa NACK'e dönen bir sistem bulu
 ## 15. Ölçülmeyenler
 
 Çoklu kayıp, burst, gönderme sırası, token dağıtımı ve tarama süresi ikinci deneyde; paket boyu ve token dağıtımıyla geçmişin etkisi üçüncü deneyde ölçüldü. Geriye kalanlar:
-1. Demo bilgisayarında (Mac) model süresi.
-2. JSON ve exact alanı bol mesajlar.
-3. Digest'i de kaybolan blokların etkisi. Sıklığı simülasyonla bulundu: %10 kayıpta mesajların yaklaşık %5'i. İki paket birden kaybolunca kaybolan blokların %20'sinin digest'i de kayboluyor (B5 ölçümü).
+1. JSON ve exact alanı bol mesajlar: yalnızca 84 IoT mesajıyla bakıldı (Deney 4).
+2. Digest'i de kaybolan blokların etkisi. Sıklığı simülasyonla bulundu: %10 kayıpta mesajların yaklaşık %5'i. İki paket birden kaybolunca kaybolan blokların %20'sinin digest'i de kayboluyor (B5 ölçümü).
 
-İki paket (6 blok) kaybının kurtarma oranı B5'te ölçüldü: [GOREV_DAGILIMI.md](GOREV_DAGILIMI.md) B5 bölümü.
+İki paket (6 blok) kaybının kurtarma oranı B5'te ölçüldü: [GOREV_DAGILIMI.md](GOREV_DAGILIMI.md) B5 bölümü. Mac'te (M1 Pro) modelin bir çalıştırması yaklaşık 130 ms sürüyor (Deney 4).
 
 ## 16. Açık sorular
 

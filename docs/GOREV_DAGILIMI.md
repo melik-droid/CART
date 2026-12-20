@@ -62,8 +62,8 @@ Sorumluluk: mesajın paketlere bölünmesinden karşı tarafta tamamlanmasına k
 - **Bitti sayılır:** simülatör listeleri okuyor, listedeki kayıp oranı Sionna'nın verdiği oranla aynı.
 
 ### A7. CART + FEC
-- Tek kaybı yedek paket, kalanları LM kurtarır. Önce konuşmanın ilk mesajlarında kullanılır.
-- **Bitti sayılır:** ilk mesajlarda CART ve FEC ile ayrı ayrı karşılaştırılmış, toplam byte raporlanmış.
+- İlk kayıpları yedek paket, kalanları LM kurtarır. Tasarım: [KARARLAR.md](KARARLAR.md) 11. bölüm.
+- **Bitti sayılır:** ilk mesajlarda CART ve FEC ile ayrı ayrı karşılaştırılmış, toplam byte raporlanmış. Sonuç: [DENEY_4.md](deneyler/DENEY_4.md).
 
 ### A'nın rapor bölümleri
 Protokol tasarımı, paket formatı, Sionna ile link modeli, baseline'lar.
@@ -217,7 +217,7 @@ LM ile kurtarma, veri seti, deney sonuçları ve tartışma.
 - Entegrasyon.
 - Deney ayarlarının listesi.
 - Raporun giriş ve sonuç bölümleri.
-- **Sunum (25 dakika):** bir konsept ve gelecek fikri anlatır, kod anlatımı değildir. Önerilen sıra: agent'ların internetinde problem, bir örnekle fikir, nasıl çalıştığı, demo ve sonuçlar, nerede işe yaramadığı, gelecekte nereye gidebileceği.
+- **Sunum (25 dakika):** bir konsept ve gelecek fikri anlatır, kod anlatımı değildir. Önerilen sıra, anlatılacak noktalar, örnek ve olası sorular: [SUNUM.md](SUNUM.md).
 - Birbirinin kodunu gözden geçirme. İkiniz de projenin tamamını anlatabilmelisiniz.
 
 ### Arayüz (onaylandı 17 Aralık 2026, tokenizer kısmı 18 Aralık 2026'da değişti)

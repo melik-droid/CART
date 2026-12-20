@@ -76,16 +76,21 @@ class PlainFormat:
 class PlainReassembly:
     """Same role as cart.core.packetizer.Reassembly, without anything to recover."""
 
-    def __init__(self, first: DataPacket, config: PlainFormat) -> None:
+    def __init__(
+        self, first: DataPacket, config: PlainFormat, data_sizes: list[int] | None = None
+    ) -> None:
+        """data_sizes: body bytes of every data packet, if not simply filled one after another."""
         h = first.header
         if h.type != PacketType.PLAIN or not h.total_tokens:
             raise ValueError("not a plain packet")
         self._shape = (h.message_no, h.type, h.total_tokens, h.parity_packets)
         self._code = config.code
         self.total_tokens = h.total_tokens
-        size = config.packet_tokens or h.total_tokens
-        starts = range(0, h.total_tokens, size)
-        self._sizes = [min(size, h.total_tokens - s) * TOKEN_BYTES for s in starts]
+        if data_sizes is None:
+            size = config.packet_tokens or h.total_tokens
+            starts = range(0, h.total_tokens, size)
+            data_sizes = [min(size, h.total_tokens - s) * TOKEN_BYTES for s in starts]
+        self._sizes = list(data_sizes)
         self.packet_count = len(self._sizes) + h.parity_packets
         if self.packet_count > MAX_NUMBER:
             raise ValueError("impossible packet count")
@@ -133,6 +138,9 @@ class PlainReassembly:
 
     def recoverable(self, lost: list[int]) -> bool:
         return False
+
+    def equations(self) -> object:
+        return None
 
     def drop_recovered(self) -> int:
         return 0
