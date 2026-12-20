@@ -28,47 +28,46 @@ from cart.sim.session import SimHost, connect
 
 HERE = Path(__file__).parent
 ROOT = HERE.parents[1]
-INK, MUTED, GRID = "#191919", "#666666", "#e4e3df"
-BLUE, ORANGE, AQUA, VIOLET = "#257de0", "#f47230", "#00b894", "#6a4ce2"
+DARK, LIGHT = "0.35", "0.85"  # greys; otherwise black and white, like the text
 END_MS = 1700
 RECOVERY_MS = 40.0
-plt.rcParams.update({"font.family": "sans-serif", "font.size": 8, "text.color": INK, "pdf.fonttype": 42,
-                     "axes.labelcolor": MUTED, "xtick.color": MUTED, "ytick.color": MUTED})
+plt.rcParams.update({"font.family": "serif", "font.serif": ["Times New Roman", "STIXGeneral"], "font.size": 9,
+                     "mathtext.fontset": "stix", "pdf.fonttype": 42, "axes.linewidth": 0.6, "hatch.linewidth": 0.5,
+                     "xtick.direction": "in", "ytick.direction": "in"})
 
 
 def loss_vs_snr() -> None:
     geo = (-10.5, -2.2)  # 3GPP TR 36.763 17.0.0, 6.2.2.1: downlink C/N of the GEO cases
-    series = [("rural", "3", "Open field, 3 km/h", BLUE, "o"), ("rural", "50", "Open field, 50 km/h", ORANGE, "s"),
-              ("urban-nlos", "3", "City without line of sight, 3 km/h", AQUA, "^")]
+    series = [("rural", "3", "Open field, 3 km/h", "-", "o", "black"),
+              ("rural", "50", "Open field, 50 km/h", "--", "s", "white"),
+              ("urban-nlos", "3", "City, 3 km/h", "-.", "^", "0.6")]
     rows = list(csv.DictReader(open(ROOT / "docs/deneyler/deney_7/sonuc_1.csv")))
     fig, axes = plt.subplots(1, 2, figsize=(7.1, 2.5), sharey=True)
     for ax, profile, title in ((axes[0], "fast", "(a) Fast link: 26 kbps, no repetition"),
                                (axes[1], "robust", "(b) Robust link: 10 kbps, 4 repetitions")):
-        ax.axvspan(*geo, color="#efeeea", lw=0)
-        ax.text(-10.3, 0.0108, "3GPP\nGEO\nrange", va="bottom", color=MUTED, fontsize=7)
-        for place, kmh, label, color, marker in series:
+        ax.axvspan(*geo, color="0.92", lw=0)
+        ax.text(geo[0] + 0.3, 0.0115, "3GPP\nGEO", va="bottom", fontsize=8)
+        for place, kmh, label, line, marker, fill in series:
             p = [(float(r["snr_db"]), float(r["loss"])) for r in rows
                  if (r["place"], r["kmh"], r["profile"]) == (place, kmh, profile)]
             if p:
-                ax.plot(*zip(*p), color=color, marker=marker, lw=1.5, ms=5, mec="white", mew=0.8, label=label, zorder=3)
+                ax.plot(*zip(*p), color="black", ls=line, marker=marker, lw=0.9, ms=4.5, mfc=fill, mec="black",
+                        mew=0.7, label=label, zorder=3)
         p = [(float(r["snr_db"]), float(r["loss"])) for r in rows
              if r["place"] == "steady" and r["profile"] == profile and float(r["loss"]) > 0.002]
-        ax.plot(*zip(*p), color=MUTED, lw=1.1, ls=(0, (4, 3)), label="No fading", zorder=2)
-        ax.set_title(title, loc="left", fontsize=8.5)
+        ax.plot(*zip(*p), color=DARK, lw=0.9, ls=":", label="No fading", zorder=2)
+        ax.set_title(title, fontsize=9)
         ax.set_yscale("log")
         ax.set_ylim(0.01, 1)
         ax.set_yticks([0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1], ["1%", "2%", "5%", "10%", "20%", "50%", "100%"])
         ax.minorticks_off()
         ax.set_xlim(-12, 19)
-        ax.grid(axis="y", color=GRID, lw=0.6)
-        ax.set_axisbelow(True)
-        ax.spines[["top", "right", "left"]].set_visible(False)
-        ax.spines["bottom"].set_color(GRID)
-        ax.tick_params(length=0)
+        ax.tick_params(top=True, right=True, width=0.6, length=3)
         ax.set_xlabel("Mean SNR of one transmission (dB)")
     axes[0].set_ylabel("Lost frames")
-    fig.tight_layout(w_pad=2)
-    fig.legend(*axes[0].get_legend_handles_labels(), frameon=False, loc="lower center", bbox_to_anchor=(0.5, 0.98), ncols=4)
+    # The driving user is only in (a), so its legend names every line; (b) has room for it.
+    axes[1].legend(*axes[0].get_legend_handles_labels(), loc="upper right", fontsize=8, frameon=False, handlelength=3)
+    fig.tight_layout(w_pad=1.5)
     fig.savefig(HERE / "loss_vs_snr.pdf", bbox_inches="tight")
 
 
@@ -127,27 +126,30 @@ def timeline() -> None:
                                   "(c) CART+FEC with one parity packet")):
         events, delivered = trial(method, message, lost)
         print(method.name, round(delivered), [(k, w, round(t), r and round(r)) for k, w, _, t, r in events])
-        ax.hlines([0, 1], -20, END_MS, color=GRID, lw=1, zorder=1)
+        ax.hlines([0, 1], -20, END_MS, color="black", lw=0.6, zorder=1)
         for kind, who, start, left, arrives in events:
             y0, y1 = (1, 0) if who == "A" else (0, 1)
-            color = {"data": BLUE, "parity": AQUA, "NACK": ORANGE, "ACK": MUTED}[kind]
+            line = "-" if who == "A" else (0, (4, 2))
             if who == "A":
-                ax.add_patch(plt.Rectangle((start + 3, 1), left - start - 6, 0.2, color=color, lw=0, zorder=3))
+                ax.add_patch(plt.Rectangle((start, 1), left - start, 0.2, fc=LIGHT if kind == "parity" else "white",
+                                           ec="black", lw=0.6, hatch="////" if kind == "parity" else None, zorder=3))
             if arrives is None:
-                ax.plot([left, left + 150], [y0, 0.5], color=color, lw=1, zorder=2)
-                ax.plot(left + 150, 0.5, marker="x", color=INK, ms=5, mew=1.3, zorder=4)
+                ax.plot([left, left + 150], [y0, 0.5], color="black", lw=0.7, zorder=2)
+                ax.plot(left + 150, 0.5, marker="x", color="black", ms=5, mew=1.1, zorder=4)
             elif arrives < END_MS:
                 ax.annotate("", (arrives, y1), (left, y0), zorder=2,
-                            arrowprops={"arrowstyle": "-|>", "color": color, "lw": 1, "shrinkA": 0, "shrinkB": 0,
-                                        "mutation_scale": 7})
-            if kind == "NACK" or kind == "ACK" and arrives < END_MS:
-                ax.text(left + 165, 0.42, kind, color=INK, fontsize=7, ha="left")
+                            arrowprops={"arrowstyle": "-|>", "color": "black", "lw": 0.7, "ls": line, "shrinkA": 0,
+                                        "shrinkB": 0, "mutation_scale": 6})
+            if who == "B" and arrives < END_MS:
+                ax.text(left + 130, 0.25, kind, fontsize=7.5)
+            if kind == "parity":
+                ax.text(left + 8, 1.07, "parity", fontsize=8)
         if method is CART_FEC:
-            ax.add_patch(plt.Rectangle((delivered - RECOVERY_MS, -0.2), RECOVERY_MS, 0.2, color=VIOLET, lw=0, zorder=3))
-            ax.text(delivered - RECOVERY_MS - 8, -0.14, "model", ha="right", va="center", fontsize=7)
-        ax.plot(delivered, 0, marker="D", color=INK, ms=5, zorder=5)
-        ax.text(delivered + 14, -0.14, f"complete, {delivered:.0f} ms", va="center", fontsize=7.5, fontweight="bold")
-        ax.set_title(title, loc="left", fontsize=8.5, pad=2)
+            ax.add_patch(plt.Rectangle((delivered - RECOVERY_MS, -0.2), RECOVERY_MS, 0.2, fc=DARK, ec="black", lw=0.6, zorder=3))
+            ax.text(delivered - RECOVERY_MS - 8, -0.14, "model", ha="right", va="center", fontsize=8)
+        ax.plot(delivered, 0, marker="o", color="black", ms=4.5, zorder=5)
+        ax.text(delivered + 14, -0.16, f"complete, {delivered:.0f} ms", va="center", fontsize=8.5)
+        ax.set_title(title, loc="left", fontsize=9, pad=2)
         ax.set_yticks([0, 1], ["Receiver", "Sender"])
         ax.set_ylim(-0.32, 1.25)
         ax.set_xlim(-20, END_MS)
