@@ -51,8 +51,8 @@ def test_step_mode_sends_one_message_per_next():
     time.sleep(0.5)
     assert sent == []  # nothing goes before the presenter asks
     for i in range(4):
-        for c in (ca, cb):
-            out.sendto(json.dumps({"cmd": "next"}).encode(), c.getsockname())
+        # as the browser view does: "next" goes only to the side whose turn it is
+        out.sendto(json.dumps({"cmd": "next"}).encode(), (ca if i % 2 == 0 else cb).getsockname())
         deadline = time.time() + 3
         while len(sent) < i + 1 and time.time() < deadline:
             time.sleep(0.02)

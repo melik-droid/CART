@@ -66,9 +66,8 @@ def test_control_is_forwarded():
                                          headers={"Content-Type": "application/json"}, method="POST")
             urllib.request.urlopen(req, timeout=3).read()
 
-        post({"cmd": "next"})
+        post({"cmd": "next"})  # nothing delivered yet: A starts
         assert json.loads(socks["A"].recv(1024))["cmd"] == "next"
-        assert json.loads(socks["B"].recv(1024))["cmd"] == "next"
         post({"cmd": "loss", "mode": "random"})
         assert json.loads(socks["proxy"].recv(1024)) == {"cmd": "loss", "mode": "random"}
         socks["A"].settimeout(0.2)
@@ -86,5 +85,39 @@ def test_page_served():
     try:
         page = urllib.request.urlopen(f"http://127.0.0.1:{http}/", timeout=3).read().decode()
         assert "Sonraki mesaj" in page and "EventSource" in page and "innerHTML" not in page
+    finally:
+        ws.stop()
+
+
+def test_next_goes_only_to_the_side_whose_turn_it_is():
+    socks = {}
+    for name in ("A", "B", "proxy"):
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.bind(("127.0.0.1", 0))
+        s.settimeout(0.3)
+        socks[name] = s
+    ws, http, events = server({k: v.getsockname() for k, v in socks.items()})
+    try:
+        def post(body):
+            req = urllib.request.Request(f"http://127.0.0.1:{http}/control", data=json.dumps(body).encode(),
+                                         headers={"Content-Type": "application/json"}, method="POST")
+            urllib.request.urlopen(req, timeout=3).read()
+
+        def got(name):
+            try:
+                socks[name].recv(1024)
+                return True
+            except socket.timeout:
+                return False
+
+        post({"cmd": "next"})
+        assert got("A") and not got("B")
+        out = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        out.sendto(json.dumps({"src": "B", "type": "deliver", "msg": 0}).encode(), ("127.0.0.1", events))
+        deadline = time.time() + 2
+        while not ws.hub.since(0) and time.time() < deadline:
+            time.sleep(0.02)
+        post({"cmd": "next"})  # B has A's message: B answers
+        assert got("B") and not got("A")
     finally:
         ws.stop()

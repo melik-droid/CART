@@ -4,8 +4,8 @@
 
 Agents and the proxy send JSON events to --events (UDP). The page at http://127.0.0.1:8080/
 receives them as server-sent events, from the first one, so a page opened late shows the
-whole conversation. Its buttons post commands, which go on as UDP datagrams: "next" to both
-agents, "loss" to the proxy. Standard library only.
+whole conversation. Its buttons post commands, which go on as UDP datagrams: "next" to the
+agent whose turn it is, "loss" to the proxy. Standard library only.
 """
 from __future__ import annotations
 
@@ -47,6 +47,9 @@ class WebServer:
     def __init__(self, http_port: int, event_port: int, controls: dict[str, tuple[str, int]]) -> None:
         self.hub = Hub()
         self.controls = controls
+        # Whose turn it is: A starts; whoever last received a message answers it. "next" goes
+        # only there, so a busy agent can never read a "next" meant for the other side late.
+        self.turn = "A"
         self._stop = threading.Event()
         self._udp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self._udp.bind((ADDR, event_port))
@@ -69,7 +72,7 @@ class WebServer:
         self._udp.close()
 
     def command(self, cmd: dict) -> None:
-        targets = ["A", "B"] if cmd.get("cmd") == "next" else ["proxy"] if cmd.get("cmd") == "loss" else []
+        targets = [self.turn] if cmd.get("cmd") == "next" else ["proxy"] if cmd.get("cmd") == "loss" else []
         for name in targets:
             if name in self.controls:
                 self._out.sendto(json.dumps(cmd).encode(), self.controls[name])
@@ -81,9 +84,12 @@ class WebServer:
             except (socket.timeout, OSError):
                 continue
             try:
-                self.hub.add(json.loads(data))
+                event = json.loads(data)
             except ValueError:
                 continue
+            if isinstance(event, dict) and event.get("type") == "deliver" and event.get("src") in ("A", "B"):
+                self.turn = event["src"]
+            self.hub.add(event)
 
     def _handler(self):
         server = self

@@ -229,8 +229,9 @@ def _nexts(control) -> int:
 
 def play(host: UdpHost, name: str, messages: list[str], send, timeout_ms: float, quiet_ms: float = 300.0,
          control=None, step: bool = False) -> None:
-    """With step, a message goes only when a "next" command arrives while it is this side's turn;
-    a "next" that comes when it is not, is meant for the other side and is dropped."""
+    """With step, a message goes only when a "next" command arrives while it is ready to send.
+    The browser view sends "next" only to the side whose turn it is; one that arrives while
+    this side is not ready is dropped."""
     if control is not None:
         control.setblocking(False)
     mine = [i for i in range(len(messages)) if (i % 2 == 0) == (name == "A")]
