@@ -43,7 +43,8 @@ Durumlar: ⬜ başlamadı · 🔄 sürüyor · ✅ bitti · ⛔ bekliyor
 | 3 | B4. LM modülü | | ✅ |
 | 4 | B5. Aday arama ve digest kontrolü | B4 | ✅ |
 | 5 | B2. Mesaj veri seti | B3 | ✅ |
-| 6 | B8. UDP sürücüsü ve demo | A3 | 🔄 |
+| 6 | B8. UDP sürücüsü ve demo (terminal) | A3 | ✅ |
+| 6b | B8b. Demonun tarayıcı ekranı | B8 | ⬜ |
 | 7 | B7. Analiz ve grafik kodu | A5 | ✅ |
 
 ### Melik'in işleri için notlar
@@ -53,7 +54,6 @@ Alperen'in bitirdiği işlerden çıkan ve bu işleri etkileyen bilgiler. İş b
 | İş | Not |
 |---|---|
 | B4, B5 | Sahte LM ile ilk karşılaştırmada CART, dolu çerçeveli FEC'ten yavaş çıktı; model kusursuz olsa da `rs-equal` önde (`KARARLAR.md` 7. bölüm). LM, FEC'in üstüne de konabilir (A7); `recover` arayüzü değişmez. |
-| B8 | Başlayabilir. Protokolün tamamı `src/cart/core/endpoint.py` içindeki `Endpoint` sınıfında. UDP sürücüsünün yapacakları `core/events.py` içinde yazılı, örnek sürücü `src/cart/sim/session.py`. |
 
 ## Buluşma noktaları (birlikte)
 
@@ -88,6 +88,7 @@ En yeni kayıt en üstte.
 | Tarih | Kim | Ne oldu? |
 |---|---|---|
 | 19 Aralık 2026 | Alperen | A4 bitti: 8 rakip `src/cart/baselines/` içinde. Sahte LM ile ilk karşılaştırma: CART %5 ve üstü kayıpta TCP tarzından hızlı, FEC'ten yavaş. |
+| 20 Aralık 2026 | Melik | B8 (terminal) bitti: `src/cart/udp/`, iki agent ve kayıp ekleyen proxy ayrı süreçlerde UDP üzerinden konuşuyor; B2'deki bir konuşma `--script` ile oynatılıyor, LM'in kurtardığı token'lar yeşil. Tarayıcı ekranı (B8b) sonraya kaldı. Mac'te model süresi torch kurulu olmadığı için ölçülmedi. |
 | 20 Aralık 2026 | Melik | B7 bitti: `src/cart/analysis/`, 7 grafik (süre-kayıp, süre-burst, süre-RTT, maliyet, CDF, kazanç haritası, geçmiş-kurtarma) tek komutla PDF ve PNG olarak üretiliyor. Şimdilik yalnızca sahte LM'li deneme verisiyle denendi. |
 | 19 Aralık 2026 | Melik | B2 bitti: `data/b2/conversations.jsonl`, 80 konuşma × 12 mesaj (CAMEL'den 60, elle yazılmış 20 JSON'lu uydu IoT), `tune` ve `final` bölümleri. Yükleyici: `cart.recovery.dataset.load_messages`. CAMEL mesajlarının %18'i tek pakete sığıyor. |
 | 19 Aralık 2026 | Melik | B5 bitti: gerçek `recover` (`LMRecoverer`, `src/cart/recovery/recoverer.py`), simülatöre `lm_recovery(lm)` ile bağlanır. Colab T4: 1 paket kaybında blokların %96,7'si, 2 pakette %94,5'i kurtarıldı; 2 pakette blokların %20'sinin digest'i de kayboluyor. 4 byte'ta yanlış kabul yok, kısaltılmış digest'le formül doğrulandı. |

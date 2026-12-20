@@ -43,3 +43,11 @@ python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"   # LM de gerekiyorsa
 ```
 
 `uv` kullanan için: `uv run --extra dev pytest`.
+
+Demo (üç terminalde, UDP üzerinden; ayrıntı `docs/GOREV_DAGILIMI.md` B8):
+
+```bash
+.venv/bin/python -m cart.udp.proxy --loss 0.1 --rtt 600
+.venv/bin/python -m cart.udp.agent B --lm none --script iot-00
+.venv/bin/python -m cart.udp.agent A --lm none --script iot-00   # gerçek LM için: --lm real --cache lm.sqlite
+```
