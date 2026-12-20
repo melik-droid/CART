@@ -209,6 +209,11 @@ Sorumluluk: eksik metnin tahmini, doğrulanması, deney verisi ve sonuçların y
 - **Deneme verisi:** `python -m cart.analysis.demo_data` sahte LM ile CART ve 8 rakibi B2'nin `tune` mesajları üzerinde birkaç kanal ve RTT'de koşar; yalnızca grafiklerin denenmesi içindir, sonuç değildir.
 - **Sonuç (20 Aralık 2026):** iki komutla 7 grafik (14 dosya) üretildi: `uv run --extra dev python -m cart.analysis.demo_data demo.csv --limit 120`, sonra `uv run --extra dev --with matplotlib python -m cart.analysis.figures demo.csv cikti/ --allow-fake`. `--allow-fake` olmadan açık hata veriyor. Sahte LM'le %10 kayıpta sıralama Alperen'in tablosuyla aynı: `rs-equal` 350, `rs-full` 355, `cart` 425, `tcp-full` 452 ms (mesajlar farklı olduğu için sayılar değil, sıra karşılaştırıldı). Bu sayılar sonuç değildir. Gerçek grafikler ana deneylerin CSV'siyle aynı komutla üretilecek.
 
+**Ek: CART + FEC eşleştirmesi (20 Aralık 2026, Melik; ana yöntem kararından sonra):**
+- Ana yöntem `cart-fec`: kalın siyah çizgi, kazanç haritası ve geçmiş grafiği onun üzerinden (`--main`, yoksa `cart`).
+- Grafik 8 (`8_pairs_time_vs_loss`): üç panel, her CART + FEC yöntemi aynı yedek sayılı rakibiyle: `cart-fec`/`rs-full`, `cart-fec-2`/`rs-2`, `cart-fec-equal`/`rs-equal`. Grafik 9 (`9_pairs_gain_map`): her panelde hücre başına yöntem eksi kendi rakibi.
+- Gerçek modelli veri Colab T4'te üretilir: B2 `tune` mesajları (`final`'e dokunulmaz), 9 yöntem (`cart`, üç CART + FEC, `rs-full`, `rs-2`, `rs-equal`, `tcp-full`), kanallar kayıpsız, %2, %5, %10, %20, %10 burst 3 ve 6; %10'da RTT 300 ve 900 de. Ön sonuçtur.
+
 ### B8. UDP sürücüsü ve demo
 - A'nın çekirdeğini gerçek socket üzerinde çalıştırır. Araya kayıp ve gecikme ekleyen bir proxy girer.
 - İki agent ve kaybolan, kurtarılan, tekrar gönderilen kısımları gösteren ekran.
