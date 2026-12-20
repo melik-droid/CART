@@ -1,0 +1,153 @@
+% Alperen.
+\section{Protocol Design}
+\label{sec:protocol}
+
+CART is a message-oriented transport protocol for text between two AI agents. An agent hands over a
+message, and the other side delivers either exactly that message or nothing. CART runs on top of an
+unreliable datagram service such as UDP\@. Retransmission-based transports such as
+TCP~\cite{rfc9293} and QUIC~\cite{rfc9002} repair every loss with at least one more round trip. CART
+adds a step in between: the receiver first tries to work out the missing text by itself, and asks for
+a retransmission only if it cannot, or if it cannot \emph{verify} the result.
+
+\subsection{From Text to Packets}
+
+Sender and receiver use the tokenizer of the same masked language model. Packets carry token numbers,
+two bytes each, instead of characters. This has two effects. The receiver always knows how many tokens
+are missing and where they belong, so the model has to find \emph{what} stood in a gap but not
+\emph{how long} the gap is. And a guess can be checked byte by byte against data from the sender.
+
+Tokens that are neighbours in the text are placed in different packets. A lost packet then leaves many
+short gaps with known words around them, rather than one long gap. This is ordinary interleaving, used
+here for a different reason: it does not spread bit errors for a decoder, it leaves context for a
+language model.
+
+\subsection{Two Versions}
+
+We built two versions of CART that differ in how a guess is verified.
+
+\paragraph{\cartdigest} This is the first version and follows our original proposal. The text is
+divided into blocks of up to eight tokens, and the sender adds a four-byte digest for every block. The
+receiver tries likely token combinations until one matches the digest. Exact fields such as
+identifiers, dates and amounts are never guessed. They travel in separate packets that are sent twice.
+
+\paragraph{\cartfec} This is the main version. Packets are protected by forward error correction
+(FEC) in the form of a Reed--Solomon erasure code~\cite{reedsolomon,rizzo}. If no more packets are
+lost than there are parity packets, the code restores the message and the model is not used at all. If
+more are lost, the model makes up for the difference, and the parity packets that did arrive serve a
+second purpose: they separate right guesses from wrong ones. Digests are no longer needed.
+
+\subsection{Guessing Under Parity Constraints}
+\label{sec:constraints}
+
+Let a message occupy $D$ data packets and $R$ parity packets, and let $x_{d,j}$ be the token in slot
+$j$ of data packet $d$. Parity packet $q$ carries in the same slot
+\begin{equation}
+  y_{q,j} = \sum_{d=1}^{D} c_{q,d}\, x_{d,j},
+  \label{eq:parity}
+\end{equation}
+where the sum and the products are taken in $\mathrm{GF}(2^8)$, separately for the two bytes of a
+token, and the coefficients $c_{q,d}$ form a Cauchy matrix. Every square submatrix of a Cauchy matrix
+is invertible, so any $R$ lost packets can be restored.
+
+Now suppose that the set $L$ of data packets is lost and the set $Q$ of parity packets arrives, with
+$|L| > |Q|$. Moving all known tokens to one side leaves, for each slot $j$,
+\begin{equation}
+  \sum_{d \in L} c_{q,d}\, x_{d,j} = s_{q,j}, \qquad q \in Q,
+  \label{eq:constraint}
+\end{equation}
+where $s_{q,j}$ is known to the receiver. These are $|Q|$ equations for $|L|$ unknown tokens.
+Guessing $|L|-|Q|$ of them determines the others. With two lost packets and one parity packet, for
+example, a guess for one token fixes the second. If the guess is wrong, the second token is
+practically a random number, and the model finds it very unlikely at its position. A
+candidate therefore scores well only if \emph{both} tokens fit their context. To make the two checks
+independent, the layout in Section~\ref{sec:packets} keeps the tokens of one slot far apart in the
+text.
+
+The receiver ranks the solutions of each slot by the probability that the model gives to all their
+tokens together, and then tries combinations over all slots, most likely first. How the model produces
+these probabilities is described in Section~\ref{sec:recovery}.
+
+\subsection{Verification}
+\label{sec:verification}
+
+The sender appends an eight-byte BLAKE2b~\cite{rfc7693} hash of the token sequence to every message.
+\cartfec{} protects this hash with the same code as the text. A combination is accepted only if the
+hash of the resulting message agrees with the hash tokens and the parity that were received. Since
+parts of the hash can be lost too, the model is started only if at least 48 of its 64 bits remain
+available for checking. One recovery examines at most $4 \times 3000$ combinations. If the hash
+behaves like a random function, the probability of accepting a wrong message is therefore at most
+$12\,000 \cdot 2^{-48} \approx 4 \times 10^{-11}$ per recovery. The probability is not zero, but it is
+small, and it does not depend on how good the model is.
+
+In our proposal, exact fields were never to be predicted. \cartdigest{} keeps this rule. In \cartfec{}
+a lost identifier may be computed from~\eqref{eq:constraint} or tried as a candidate, but it is
+delivered only if the whole message passes the hash check. The rule becomes: \emph{nothing is
+delivered unless it is verified}. The hash protects against wrong guesses, not against an attacker;
+CART does not replace encryption or authentication.
+
+\subsection{When to Guess and When to Ask}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{timeline.pdf}
+  \caption{One message of four data packets on the 10\,kbps link with a 600\,ms round-trip time; the
+  second and the fourth packet are lost. The times come from our protocol code in the simulator. The
+  figure illustrates the mechanism and is not a result: recovery is assumed to succeed and to take
+  40\,ms.}
+  \label{fig:timeline}
+\end{figure*}
+
+Fig.~\ref{fig:timeline} compares the possible reactions to a loss. With retransmission alone, and
+also with FEC when one packet too many is lost, the receiver waits for at least another round trip.
+\cartfec{} only waits for the model.
+
+The model is started only once every packet of the message has either arrived or is overdue. The
+receiver asks for a retransmission as soon as it notices a loss, without running the model, in these
+cases:
+\begin{itemize}
+  \item no parity packet arrived, so there is nothing to check single guesses against;
+  \item after parity, the model would have to make up for more than 40\% of the data packets;
+  \item too little of the message hash is left (Section~\ref{sec:verification});
+  \item a retransmission for this message is already on its way, or the model has already failed on
+  the same packets.
+\end{itemize}
+The 40\% limit was set on tuning messages that are not part of the final experiments. If recovery
+fails, the receiver sends a negative acknowledgement (NACK) and has lost the time spent on the model.
+Trying first pays off on average if
+\begin{equation}
+  T_{\mathrm{model}} < p \cdot T_{\mathrm{retransmit}},
+  \label{eq:breakeven}
+\end{equation}
+where $p$ is the probability that recovery succeeds and $T_{\mathrm{retransmit}}$ is at least one
+round-trip time. This is why CART targets links with long delays. On a link with a round-trip time of
+a few tens of milliseconds, a retransmission is faster than the model.
+
+\subsection{Reliability}
+\label{sec:reliability}
+
+The header of every data packet describes the whole message, so one packet is enough to know how many others
+exist and when they are due. A packet counts as lost 10\,ms after its expected arrival. The loss of
+the last packet is detected in the same way, without a long timeout.
+
+The NACK lists packet numbers, similar in purpose to selective acknowledgements in
+TCP~\cite{rfc2018}. With FEC it asks only for as many packets as parity cannot replace. A complete and
+verified message is confirmed with an acknowledgement (ACK). If the sender hears nothing within the
+expected time, it repeats a single packet with a flag that requests an answer, and doubles its waiting
+time after each attempt. This covers the loss of a whole message, of a NACK and of an ACK\@. If the
+hash of a complete message does not match, the receiver first requests the packets that the model had
+filled in and then, if necessary, all packets. After a third mismatch, ten requests for the
+same packet or six unanswered probes, the message is reported as failed to the application. It is never delivered in
+part.
+
+Messages are delivered as soon as they are complete, even if an earlier one is still missing, so one
+loss does not block later messages. Only verified messages enter the conversation history that the
+model uses as context; a mistake can therefore not spread from one message to the next.
+
+CART does not implement congestion control. We study one sender on a link with a fixed rate, and a
+deployment on shared networks would have to add it.
+
+\subsection{Implementation}
+
+The protocol logic is written in Python as a single core that neither opens sockets nor reads a
+clock. A driver tells it the time and carries out its actions. The same core runs in the simulator of
+Section~\ref{sec:link}, which produces all results, and over real UDP sockets in our demonstration.

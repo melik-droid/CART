@@ -1,0 +1,59 @@
+% Subsection "Baselines": Alperen. Subsections "Messages" and "Method": Melik, task B10.
+\section{Evaluation Setup}
+\label{sec:evaluation}
+
+\subsection{Baselines}
+\label{sec:baselines}
+
+\begin{table}[t]
+  \caption{Methods in the main experiments}
+  \label{tab:methods}
+  \centering
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    Name & Tokens per packet & Parity packets & Model \\
+    \midrule
+    TCP-style & 39 & none & no \\
+    \cartdigest & $3 \times 8$, digests & none & yes \\
+    \midrule
+    FEC, digest budget & 39 & same bytes as digests & no \\
+    \cartfec, digest budget & 39 & same bytes as digests & yes \\
+    \midrule
+    FEC, two parity & 39 & 2 & no \\
+    \cartfec, two parity & 39 & 2 & yes \\
+    \midrule
+    FEC, equal frames & 39 & up to \cartdigest{} frames & no \\
+    \cartfec, equal frames & 39 & up to \cartdigest{} frames & yes \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:methods} lists the methods. Each version of \cartfec{} is paired with a baseline that
+sends the same number of parity packets, so the difference within a pair is what the language model
+contributes. We took several precautions not to favour CART:
+\begin{itemize}
+  \item \emph{Same protocol.} All baselines run on the sender, receiver and timers of
+  Section~\ref{sec:reliability}; only recovery is switched off. ``TCP-style'' therefore means recovery
+  by retransmission alone. It is not the TCP of an operating system and has neither a handshake nor
+  congestion control, both of which would make it slower here.
+  \item \emph{Full frames.} Baselines fill the 85-byte frame, as a real protocol would. They carry
+  token numbers as well and profit from the compact encoding in the same way.
+  \item \emph{No unnecessary overhead.} Baselines carry neither digests nor a message hash, because
+  without guessing there is no wrong text to detect.
+  \item \emph{Strong code.} FEC uses Reed--Solomon, which repairs any losses up to the number of parity
+  packets, and not the weaker XOR parity.
+  \item \emph{Same channel.} For a given message and random seed, all methods see the same losses.
+\end{itemize}
+``Equal frames'' is the most demanding comparison. Transmission on this link is paid in frames, and
+here the baseline may spend every additional frame of \cartdigest{} on parity.
+
+\subsection{Messages}
+\label{sec:messages}
+
+\todo{B10}{the two message sets, sources and licences, why they are separate from the tuning messages}
+
+\subsection{Method}
+\label{sec:method}
+
+\todo{B10}{metrics (completion time, share of messages that had to wait, frames, delivered messages);
+paired differences and confidence intervals; seeds; hardware on which the model was timed}

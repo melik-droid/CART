@@ -1,0 +1,123 @@
+% Alperen.
+\section{Satellite Link Model}
+\label{sec:link}
+
+Our target is an Internet-of-Things terminal that talks to a geostationary (GEO) satellite. This link
+combines what makes a retransmission expensive: a round trip of about 600\,ms, small frames that split
+a message into many packets, and a weak, fading signal. Instead of choosing loss rates by hand, we
+obtain them from a physical-layer simulation with Sionna~\cite{sionna}.
+
+\subsection{Two Simulators}
+
+Sionna runs once and in advance. For each scenario it writes down which frames are lost, in the order
+of time. Our protocol simulator then replays these lists. The separation is exact because the channel
+does not depend on what the protocol sends. It also means that all methods face the same losses, and
+that a retransmitted packet meets the channel as it is \emph{at that moment}, which matters when
+losses come in bursts.
+
+The protocol simulator is event-driven and works in virtual time. A packet leaves in the next free
+time slot and occupies the whole slot, however short it is. It arrives half a round trip after its
+last bit has left, unless its slot is marked as lost. Both directions have the same rate and take
+their losses from different places of the same list.
+
+\subsection{Physical Layer}
+
+Each frame consists of 680 random bits (85 bytes) that are encoded, transmitted and decoded with the
+processing chain of the NB-IoT downlink~\cite{ts36211,ts36212}: a 24-bit checksum, a rate-1/3
+convolutional code of constraint length 7 with rate matching, QPSK modulation and 12 subcarriers. A
+frame is lost if its checksum fails after Viterbi decoding.
+\todo{A10}{check the 680-bit block size and the number of subframes in the text of
+TS~36.213~\cite{ts36213}; so far taken from the srsRAN source code}
+
+\begin{table}[t]
+  \caption{The two link settings}
+  \label{tab:profiles}
+  \centering
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+     & Fast & Robust \\
+    \midrule
+    Data rate & 26\,kbps & 10\,kbps \\
+    Subframes of 1\,ms per transmission & 4 & 10 \\
+    Transmissions of each frame & 1 & 4 \\
+    Time from frame to frame & 26.15\,ms & 68\,ms \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+We use the two settings of Table~\ref{tab:profiles}. The robust setting sends each frame four times
+and the receiver combines the copies. It spends ten times the energy on a frame, which should make it
+work at a signal level 10\,dB lower; we measured about 10.4\,dB at a frame loss of 10\%.
+
+\subsection{Channel}
+
+The channel follows the non-terrestrial model of 3GPP TR~38.811~\cite{tr38811}, as implemented in
+OpenNTN~\cite{openntn}: a satellite at 35\,786\,km, an elevation angle of 40$^\circ$ and a carrier
+frequency of 2\,GHz. We consider a user walking (3\,km/h) and driving (50\,km/h) in an open field with
+a line of sight to the satellite, and a user walking in a city without one. Every list contains
+40\,000 frames: 80 users at independent positions, with 500 consecutive frames each. Path loss and
+shadowing are switched off because the mean signal-to-noise ratio (SNR) is the quantity that we vary.
+
+\subsection{Resulting Losses}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{loss_vs_snr.pdf}
+  \caption{Simulated frame loss against the mean SNR of a single transmission. Grey: downlink values
+  that 3GPP reports for NB-IoT over GEO satellites~\cite{tr36763}. The driving user was simulated for
+  the fast link only.}
+  \label{fig:loss}
+\end{figure*}
+
+Fig.~\ref{fig:loss} shows the loss rates. 3GPP reports downlink values between $-10.5$ and
+$-2.2$\,dB for NB-IoT over GEO satellites~\cite{tr36763}. The fast link does not work in this range:
+even without fading it loses 99.8\% of its frames at 1\,dB. The robust link works in the upper part of
+the range, where a walking user in an open field loses 16\% of the frames at $-2$\,dB, 28\% at
+$-4$\,dB and 43\% at $-6$\,dB. We therefore use the robust link for our main results and the fast link
+as an example of good reception. More repetitions would lower the loss and the data rate further, so
+the loss rate is a property of the chosen setting and not of the channel alone.
+
+\begin{table}[t]
+  \caption{Losses on the robust link, user walking}
+  \label{tab:lists}
+  \centering
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+     & SNR & Lost & \multicolumn{2}{c}{Mean run of lost frames} \\
+    \cmidrule(l){4-5}
+    Place & (dB) & frames & simulated & if independent \\
+    \midrule
+    Open field & $-8$ & 61.8\% & 9.48 & 2.61 \\
+               & $-6$ & 43.1\% & 6.44 & 1.76 \\
+               & $-4$ & 27.5\% & 4.68 & 1.38 \\
+               & $-2$ & 16.1\% & 3.44 & 1.19 \\
+               & $0$  & 9.2\%  & 2.73 & 1.10 \\
+               & $+2$ & 5.4\%  & 2.24 & 1.06 \\
+    \midrule
+    City       & $-4$ & 32.1\% & 2.49 & 1.47 \\
+               & $-2$ & 21.3\% & 1.99 & 1.27 \\
+               & $0$  & 13.7\% & 1.67 & 1.16 \\
+               & $+2$ & 8.2\%  & 1.44 & 1.09 \\
+               & $+4$ & 4.9\%  & 1.32 & 1.05 \\
+               & $+6$ & 2.9\%  & 1.20 & 1.03 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:lists} shows that losses are not independent. For a walking user the signal stays bad
+over several frames, and frames are lost in runs that are up to 3.7 times as long as independent
+losses would give. Users also differ widely: in the open field at $-4$\,dB, the best tenth of the users
+loses about 1\% of the frames or less and the worst tenth 54\% or more. A protocol evaluated only with
+independent losses would see too many messages with one or two lost packets, and too few that are
+either untouched or heavily damaged.
+
+In addition to these lists we use independent losses and the two-state model of Gilbert and
+Elliott~\cite{gilbert,elliott}, which let us change the loss rate and the burst length separately.
+
+\subsection{Limitations}
+
+The receiver knows the channel perfectly, control signalling never fails, and there is no
+interference, so real losses would be higher at the same SNR\@. The return direction was not simulated
+on its own. The round-trip time covers propagation only. Measurements of commercial NB-IoT service
+over GEO satellites show end-to-end delays of several seconds, because the terminal first has to gain
+access to the network~\cite{skylo}. We model a terminal that is already connected.
