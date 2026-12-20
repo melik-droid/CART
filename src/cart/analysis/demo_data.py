@@ -46,9 +46,11 @@ def main(argv: Sequence[str] | None = None) -> None:
 
     p = argparse.ArgumentParser(prog="python -m cart.analysis.demo_data")
     p.add_argument("out_csv")
-    p.add_argument("--limit", type=int, default=None, help="use only the first N tune messages")
+    p.add_argument("--limit", type=int, default=None, help="use about N tune messages, half from each source")
     a = p.parse_args(argv)
-    messages = load_messages(DATA, "tune")[: a.limit]
+    # Both sources, so the history figure shows camel and iot.
+    half = None if a.limit is None else a.limit // 2
+    messages = load_messages(DATA, "tune", "camel")[:half] + load_messages(DATA, "tune", "iot")[:half]
     n = write_csv(a.out_csv, demo_records(messages))
     print(f"wrote {n} rows (fake LM) to {a.out_csv}")
 

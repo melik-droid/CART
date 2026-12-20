@@ -207,6 +207,7 @@ Sorumluluk: eksik metnin tahmini, doğrulanması, deney verisi ve sonuçların y
 - **Sahte LM:** `recovery` sütunu `fake` ile başlayan satırlar alınmaz; `--allow-fake` ile alınır ve grafik başlığına "SAHTE LM" yazılır.
 - **Yöntemler:** `method` sütunundaki her ad bir çizgi olur, `--methods` ile seçilir; A7 eklenirse kod değişmez.
 - **Deneme verisi:** `python -m cart.analysis.demo_data` sahte LM ile CART ve 8 rakibi B2'nin `tune` mesajları üzerinde birkaç kanal ve RTT'de koşar; yalnızca grafiklerin denenmesi içindir, sonuç değildir.
+- **Sonuç (20 Aralık 2026):** iki komutla 7 grafik (14 dosya) üretildi: `uv run --extra dev python -m cart.analysis.demo_data demo.csv --limit 120`, sonra `uv run --extra dev --with matplotlib python -m cart.analysis.figures demo.csv cikti/ --allow-fake`. `--allow-fake` olmadan açık hata veriyor. Sahte LM'le %10 kayıpta sıralama Alperen'in tablosuyla aynı: `rs-equal` 350, `rs-full` 355, `cart` 425, `tcp-full` 452 ms (mesajlar farklı olduğu için sayılar değil, sıra karşılaştırıldı). Bu sayılar sonuç değildir. Gerçek grafikler ana deneylerin CSV'siyle aynı komutla üretilecek.
 
 ### B8. UDP sürücüsü ve demo
 - A'nın çekirdeğini gerçek socket üzerinde çalıştırır. Araya kayıp ve gecikme ekleyen bir proxy girer.
