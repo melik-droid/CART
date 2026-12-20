@@ -172,3 +172,8 @@ def recovery_by_history(records: Iterable[Record], method: str = "cart") -> dict
             pts.append(Point(h, got / tried, (high - low) / 2, tried, 1.0, low, high))
         out[source] = pts
     return out
+
+
+def pair_gain(records: Iterable[Record], method: str, rival: str, **fixed) -> dict[tuple[float, float], float]:
+    """(loss_rate, burst) -> mean time of `method` minus that of `rival` (same parity budget)."""
+    return gain_map([r for r in records if r.method in (method, rival)], method, [rival], **fixed)

@@ -17,6 +17,9 @@ from ..sim.experiment import Record
 from . import stats
 
 CART = "cart"
+MAIN = "cart-fec"  # the project's main method since 20 Dec 2026
+# Each CART + FEC method next to the rival with the same parity budget.
+PAIRS = (("cart-fec", "rs-full"), ("cart-fec-2", "rs-2"), ("cart-fec-equal", "rs-equal"))
 WAIT_MS = 600.0  # one retransmission round trip on the satellite link
 CDF_CONDITIONS = ((0.1, 0.0), (0.1, 3.0))
 _PALETTE = ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd", "#8c564b", "#e377c2", "#7f7f7f", "#bcbd22", "#17becf"]
@@ -38,10 +41,20 @@ def _main_link(records: Sequence[Record]) -> dict:
     }
 
 
+def pick_main(records: Sequence[Record], wanted: str = MAIN) -> str | None:
+    """The method drawn in bold and used by the gain map and the history figure."""
+    present = {r.method for r in records}
+    return next((m for m in (wanted, CART) if m in present), None)
+
+
+_MAIN = [MAIN]  # set by make_all; read by _style
+
+
 def _style(methods: Sequence[str]) -> dict[str, dict]:
-    others = sorted(m for m in methods if m != CART)
+    main = _MAIN[0]
+    others = sorted(m for m in methods if m != main)
     out = {m: {"color": _PALETTE[i % len(_PALETTE)], "linewidth": 1.4} for i, m in enumerate(others)}
-    out[CART] = {"color": "black", "linewidth": 2.6}
+    out[main] = {"color": "black", "linewidth": 2.6}
     return out
 
 
@@ -57,7 +70,7 @@ def _save(fig, out: Path, name: str) -> None:
 
 def _lines(ax, series: dict[str, list[stats.Point]], scale: float = 1.0) -> None:
     style = _style(list(series))
-    for method in sorted(series, key=lambda m: (m != CART, m)):
+    for method in sorted(series, key=lambda m: (m != _MAIN[0], m)):
         pts = [p for p in series[method] if p.mean == p.mean]  # skip nan
         if pts:
             ax.errorbar([p.x * scale for p in pts], [p.mean for p in pts],
@@ -144,7 +157,7 @@ def fig_cdf(records, out, fake, loss):
     for ax, (lr, bu) in zip(axes[0], conds):
         data = stats.cdf(records, loss_rate=lr, burst=bu, **link)
         style = _style(list(data))
-        for method in sorted(data, key=lambda m: (m != CART, m)):
+        for method in sorted(data, key=lambda m: (m != _MAIN[0], m)):
             times, not_waited, delivered = data[method]
             n = len(times) / delivered if delivered else 0
             ys = [(i + 1) / n for i in range(len(times))] if n else []
@@ -160,10 +173,12 @@ def fig_cdf(records, out, fake, loss):
 
 def fig_gain_map(records, out, fake, loss):
     link = _main_link(records)
-    cells = stats.gain_map(records, CART, **link)
-    partial = stats.incomplete_cells(records, CART, **link)
+    main = _MAIN[0]
+    rivals = [m for m in {r.method for r in records} if m != main and not m.startswith(CART)]
+    cells = stats.gain_map(records, main, rivals, **link)
+    partial = stats.incomplete_cells(records, main, rivals, **link)
     if not cells:
-        return "no (loss, burst) cell with both cart and a rival"
+        return f"no (loss, burst) cell with both {main} and a rival"
     plt = _plt()
     losses = sorted({c[0] for c in cells})
     bursts = sorted({c[1] for c in cells})
@@ -180,15 +195,16 @@ def fig_gain_map(records, out, fake, loss):
     ax.set_yticks(range(len(bursts)), [f"{bu:g}" for bu in bursts])
     ax.set_xlabel("Kayıp oranı")
     ax.set_ylabel("Ortalama burst (0: bağımsız)")
-    fig.colorbar(im, ax=ax, label="CART - en iyi rakip (ms); negatif: CART hızlı; *: teslim edilmeyen mesaj var")
-    _title(ax, "Kazanç haritası", fake)
+    fig.colorbar(im, ax=ax, label=f"{main} - en iyi rakip (ms); negatif: {main} hızlı; *: teslim edilmeyen mesaj var")
+    _title(ax, f"Kazanç haritası ({main})", fake)
     _save(fig, out, "6_gain_map")
 
 
 def fig_recovery_vs_history(records, out, fake, loss):
-    series = stats.recovery_by_history(records, CART)
+    main = _MAIN[0]
+    series = stats.recovery_by_history(records, main)
     if not series:
-        return "no cart rows with blocks_tried > 0"
+        return f"no {main} rows with blocks_tried > 0"
     plt = _plt()
     fig, ax = plt.subplots(figsize=(6, 4))
     for i, source in enumerate(sorted(series)):
@@ -201,8 +217,58 @@ def fig_recovery_vs_history(records, out, fake, loss):
     ax.set_ylim(0, 1.05)
     ax.grid(alpha=0.3)
     ax.legend()
-    _title(ax, "Kurtarma - geçmiş", fake)
+    _title(ax, f"Kurtarma - geçmiş ({main})", fake)
     _save(fig, out, "7_recovery_vs_history")
+
+
+def _pairs_present(records) -> list[tuple[str, str]]:
+    present = {r.method for r in records}
+    return [(m, r) for m, r in PAIRS if m in present or r in present]
+
+
+def fig_pairs_time_vs_loss(records, out, fake, loss):
+    link = _main_link(records)
+    sel = stats.select(records, burst=0.0, **link)
+    pairs = [(m, r) for m, r in _pairs_present(sel) if m in {x.method for x in sel}]
+    if not pairs:
+        return "no CART + FEC method in the data"
+    if why := _need((r.loss_rate for r in sel), 2, "loss_rate at burst 0"):
+        return why
+    plt = _plt()
+    fig, axes = plt.subplots(1, len(pairs), figsize=(5.5 * len(pairs), 4), squeeze=False, sharey=True)
+    for ax, (m, r) in zip(axes[0], pairs):
+        _lines(ax, {k: v for k, v in stats.time_by(sel, "loss_rate").items() if k in (m, r)}, scale=100)
+        ax.set_xlabel("Kayıp oranı (%)")
+        _title(ax, f"{m} ve {r}", fake)
+    axes[0][0].set_ylabel("Ortalama tamamlanma süresi (ms)")
+    _save(fig, out, "8_pairs_time_vs_loss")
+
+
+def fig_pairs_gain_map(records, out, fake, loss):
+    link = _main_link(records)
+    maps = [(m, r, stats.pair_gain(records, m, r, **link)) for m, r in PAIRS]
+    maps = [x for x in maps if x[2]]
+    if not maps:
+        return "no cell with a CART + FEC method and its rival"
+    plt = _plt()
+    top = max(abs(v) for _, _, cells in maps for v in cells.values()) or 1.0
+    fig, axes = plt.subplots(1, len(maps), figsize=(4.5 * len(maps) + 1, 3.5), squeeze=False)
+    for ax, (m, r, cells) in zip(axes[0], maps):
+        losses = sorted({c[0] for c in cells})
+        bursts = sorted({c[1] for c in cells})
+        grid = [[cells.get((lr, bu), float("nan")) for lr in losses] for bu in bursts]
+        im = ax.imshow(grid, cmap="RdYlGn_r", vmin=-top, vmax=top, aspect="auto")
+        for i, bu in enumerate(bursts):
+            for j, lr in enumerate(losses):
+                if (lr, bu) in cells:
+                    ax.text(j, i, f"{cells[(lr, bu)]:+.0f}", ha="center", va="center", fontsize=8)
+        ax.set_xticks(range(len(losses)), [f"%{lr * 100:g}" for lr in losses])
+        ax.set_yticks(range(len(bursts)), [f"{bu:g}" for bu in bursts])
+        ax.set_xlabel("Kayıp oranı")
+        _title(ax, f"{m} - {r}", fake)
+    axes[0][0].set_ylabel("Ortalama burst (0: bağımsız)")
+    fig.colorbar(im, ax=list(axes[0]), label="ms; negatif: CART + FEC hızlı")
+    _save(fig, out, "9_pairs_gain_map")
 
 
 FIGURES: list[tuple[str, Callable]] = [
@@ -213,11 +279,14 @@ FIGURES: list[tuple[str, Callable]] = [
     ("5_cdf", fig_cdf),
     ("6_gain_map", fig_gain_map),
     ("7_recovery_vs_history", fig_recovery_vs_history),
+    ("8_pairs_time_vs_loss", fig_pairs_time_vs_loss),
+    ("9_pairs_gain_map", fig_pairs_gain_map),
 ]
 
 
 def make_all(
-    records: Sequence[Record], out_dir, methods: Sequence[str] | None = None, fake: bool = False, loss: float = 0.1
+    records: Sequence[Record], out_dir, methods: Sequence[str] | None = None, fake: bool = False,
+    loss: float = 0.1, main: str = MAIN,
 ) -> dict[str, str | None]:
     """Draw every figure; returns name -> None if written, or the reason it was skipped."""
     out = Path(out_dir)
@@ -227,7 +296,15 @@ def make_all(
         records = [r for r in records if r.method in methods]
     # Trace channels (A6) would pass for independent loss in every loss-axis figure.
     records = stats.synthetic(records)
-    return {name: draw(records, out, fake, loss) for name, draw in FIGURES}
+    chosen = pick_main(records, main)
+    _MAIN[0] = chosen or main
+    results = {}
+    for name, draw in FIGURES:
+        if chosen is None and name in ("6_gain_map", "7_recovery_vs_history"):
+            results[name] = f"neither {main} nor {CART} in the data"
+        else:
+            results[name] = draw(records, out, fake, loss)
+    return results
 
 
 def main(argv: Sequence[str] | None = None) -> None:
@@ -237,13 +314,14 @@ def main(argv: Sequence[str] | None = None) -> None:
     p.add_argument("--methods", help="comma separated, e.g. cart,tcp-full,rs-full,rs-equal")
     p.add_argument("--allow-fake", action="store_true", help="use rows from a fake LM (development only)")
     p.add_argument("--loss", type=float, default=0.1, help="loss rate held fixed in the burst and RTT figures")
+    p.add_argument("--main", default=MAIN, help="method drawn in bold and used by the gain map (falls back to cart)")
     a = p.parse_args(argv)
     try:
         records = stats.load(a.csv, a.allow_fake)
     except ValueError as e:
         raise SystemExit(str(e)) from e
     methods = a.methods.split(",") if a.methods else None
-    for name, why in make_all(records, a.out_dir, methods, stats.is_fake(records), a.loss).items():
+    for name, why in make_all(records, a.out_dir, methods, stats.is_fake(records), a.loss, a.main).items():
         print(f"{name}: {'written' if why is None else 'skipped, ' + why}")
 
 

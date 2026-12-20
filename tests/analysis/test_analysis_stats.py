@@ -99,3 +99,10 @@ def test_wilson_interval_contains_the_proportion():
         for got in (0, tried // 2, tried):
             low, high = wilson(got, tried)
             assert low <= got / tried <= high, (got, tried, low, high)
+
+
+def test_pair_gain():
+    from cart.analysis.stats import pair_gain
+
+    rs = [rec("cart-fec", 0.1, 0, 500), rec("rs-full", 0.1, 0, 540), rec("rs-full", 0.05, 0, 400)]
+    assert pair_gain(rs, "cart-fec", "rs-full") == {(0.1, 0.0): -40.0}
