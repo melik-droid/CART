@@ -208,11 +208,11 @@ Toplam byte: CART yaklaşık 520, dolu çerçeveli TCP tarzı 360, dolu çerçev
 **Sonuçları:**
 - Büyük çerçeveli linkte tek büyük paket çok avantajlıdır: %5 kayıpta mesajların %95'i ilk seferde gider. 85 B çerçevede aynı mesaj yaklaşık 15 parçaya bölünür ve bu oran %46'ya iner.
 - Çerçeve boyutu, RTT, kayıp ve burst simülatörde parametredir; ikinci senaryo az iş ekler.
-- %10 kayıp yüksek bir orandır, zorlama testi olarak görülmeli. Skylo ölçümü ([arXiv 2609.06280](https://arxiv.org/html/2609.06280)) kaybın mesaj boyuyla arttığını yazıyor ama metinde oran vermiyor. Sionna ile 3GPP'nin GEO sinyal aralığının üst kısmında, 4 tekrarlı hatta %16-43 kayıp çıktı; oran tekrar sayısına bağlı ([DENEY_5.md](deneyler/DENEY_5.md)).
+- %10 kayıp yüksek bir orandır, zorlama testi olarak görülmeli. Skylo ölçümü ([arXiv 2609.06280](https://arxiv.org/html/2609.06280)) kaybın mesaj boyuyla arttığını yazıyor ama metinde oran vermiyor. Sionna ile 3GPP'nin GEO sinyal aralığının üst kısmında, 4 tekrarlı hatta %16-43 kayıp çıktı; oran tekrar sayısına bağlı ([DENEY_7.md](deneyler/DENEY_7.md)).
 
 **Çerçeve boyutu:** 85 B, NB-IoT'nin ilk sürümündeki (Cat NB1) downlink sınırıyla aynıdır: 680 bit. Aynı sürümde uplink 1000 bit (125 B), Cat NB2'de iki yön de 2536 bit (317 B). 317 B'de aynı mesaj yalnızca yaklaşık 4 parçaya bölünür ve "mesaj zaten parçalanır" gerekçesi zayıflar; bu yüzden deneylerde 125 B ve 317 B de denenmeli.
 
-**Veri hızı (karar, 19 Aralık 2026):** Ana değer **26 kbps**, çünkü 85 B ile aynı yönün (downlink) değeridir. 2, 10 ve 62 kbps de denenir. Teorik tepe hızıdır, gerçek uydu daha yavaş olabilir. **20 Aralık 2026 bulgusu:** bu hız, 3GPP'nin GEO sinyal seviyelerinde çalışmıyor ([DENEY_5.md](deneyler/DENEY_5.md)). Ana değerin değişip değişmeyeceği [IS_PLANI.md](IS_PLANI.md) açık sorularında.
+**Veri hızı (karar, 19 Aralık 2026):** Ana değer **26 kbps**, çünkü 85 B ile aynı yönün (downlink) değeridir. 2, 10 ve 62 kbps de denenir. Teorik tepe hızıdır, gerçek uydu daha yavaş olabilir. **20 Aralık 2026 bulgusu:** bu hız, 3GPP'nin GEO sinyal seviyelerinde çalışmıyor ([DENEY_7.md](deneyler/DENEY_7.md)). Ana değerin değişip değişmeyeceği [IS_PLANI.md](IS_PLANI.md) açık sorularında.
 
 **Neden önemli?** Küçük paket de bir çerçevenin tamamı kadar süre tutar. Simülatörle, kayıpsız durumda 20 küçük paketin (8 token) ve 5 dolu çerçevenin varış süresi:
 
@@ -286,7 +286,7 @@ Kelime sütunlarında token sayısı alıcıya verilmedi. Yarım kaydırma ilk s
 - Listeler yeterince uzun olmalı ve farklı sinyal seviyeleri için ayrı üretilmeli.
 - Burst deneyleri için elle ayarlanan kayıp modeli korunur.
 
-**Yapıldı (20 Aralık 2026):** iki hat ve üç ortam için 29 liste, [DENEY_5.md](deneyler/DENEY_5.md). Kayıplar, yürüyen kullanıcıda burst'lü çıktı. Liste yalnızca üretildiği hatla kullanılır, çünkü iki satır arasındaki süre o hattın çerçeve süresidir; `load_trace` kanalı ve hattı birlikte verir.
+**Yapıldı (20 Aralık 2026):** iki hat ve üç ortam için 29 liste, [DENEY_7.md](deneyler/DENEY_7.md). Kayıplar, yürüyen kullanıcıda burst'lü çıktı. Liste yalnızca üretildiği hatla kullanılır, çünkü iki satır arasındaki süre o hattın çerçeve süresidir; `load_trace` kanalı ve hattı birlikte verir.
 
 ## 11. Karar 9: CART + FEC
 

@@ -1,4 +1,4 @@
-"""Deney 5: what the Sionna loss lists look like. Plot and burst table.
+"""Deney 7: what the Sionna loss lists look like. Plot and burst table.
 
     python 2_listeler.py            (needs numpy and matplotlib)
 """

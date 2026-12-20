@@ -29,7 +29,7 @@ Ana deneylerin konuşmaları (B2). Tasarım ve istatistik: `docs/GOREV_DAGILIMI.
 
 ## `sionna/`
 
-Uydu kanalı kayıp listeleri (A6), Sionna 2 ve OpenNTN ile üretildi. Nasıl: [DENEY_5.md](../docs/deneyler/DENEY_5.md).
+Uydu kanalı kayıp listeleri (A6), Sionna 2 ve OpenNTN ile üretildi. Nasıl: [DENEY_7.md](../docs/deneyler/DENEY_7.md).
 
 - Dosya adı `hat_ortam_hız_sinyal.txt`. Baştaki `#` satırları ayarlar, sonrası zaman sırasıyla çerçeveler: `1` kayboldu, `0` geldi.
 - Kullanım: `channel, link = load_trace("data/sionna/robust_rural_3kmh_-2dB.txt")` (`cart.sim.satellite`), ikisi birlikte `run(...)`'a verilir. Sionna kurulu olması gerekmez.

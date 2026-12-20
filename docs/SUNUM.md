@@ -18,7 +18,7 @@ Asıl iş bir konsept ve gelecek fikri anlatmak; kod anlatımı değil.
 2. **Fikir, bir örnekle** (3. bölüm).
 3. **Nasıl çalışıyor?** Önce yedek paket, yetmezse model, o da olmazsa yeniden isteme. Hash tutmadan hiçbir metin teslim edilmez.
 4. **İlk deneme neden yetmedi, ne değiştirdik?** (4. bölüm)
-5. **Sonuçlar ve demo.**
+5. **Sonuçlar ve demo:** Sionna'nın uydu kayıplarıyla (4. bölümün sonu).
 6. **Nerede işe yaramıyor?** (5. bölüm)
 7. **Gelecekte nereye gidebilir?** (6. bölüm)
 
@@ -59,9 +59,17 @@ Yeniden istemeden tamamlanan uzun mesajlar (tam bu kadar paket düşürüldü):
 
 Bu hikâye sunumu güçlendirir: bir hipotez kurduk, deney onu çürüttü, tasarımı değiştirdik ve işe yaradı. Kaynak: [DENEY_4.md](deneyler/DENEY_4.md) 4. ve 7. bölüm.
 
-**Sionna kayıplarıyla tablo daha ölçülü** ([DENEY_5.md](deneyler/DENEY_5.md) 5. bölüm): CART + FEC, 5 uydu listesinin 1'inde FEC'ten belirgin hızlı (şehir, %14 kayıp: 850 ve 914 ms), dördünde fark belirsiz. Yeniden isteyen mesaj ise beşinde de az (şehirde %21 yerine %11). Sunumda ikisi birlikte söylenmeli.
+**Sionna kayıplarıyla tablo daha ölçülü** ([DENEY_7.md](deneyler/DENEY_7.md) 5. bölüm): CART + FEC, 5 uydu listesinin 1'inde FEC'ten belirgin hızlı (şehir, %14 kayıp: 850 ve 914 ms), dördünde fark belirsiz. Yeniden isteyen mesaj ise beşinde de az (şehirde %21 yerine %11). Sunumda ikisi birlikte söylenmeli.
 
-Gösterilecek grafik: [sinyal seviyesine göre kayıp](deneyler/deney_5/kayip_sinyal.png). Anlatılacak nokta: uydu sinyali zayıf, aynı paketi 4 kez göndermek bile kaybı bitirmiyor.
+### Sionna ne işe yaradı?
+
+**Söylenecek cümle:** "Kayıp oranını varsaymadık, Sionna ile uydu kanalını simüle ettik. Sonuç ilk varsayımımızı çürüttü."
+
+- **Ne yapıyor?** Paketi radyo sinyaline çeviriyor, 35.786 km yukarıdaki uydunun kanalından geçiriyor, gürültü ekliyor ve alıcıda çözmeye çalışıyor. Çözülemeyen paket kayıptır. Simülatörümüz bu kayıpları okuyor.
+- **Öğrendiğimiz 1:** kayıplar tek tek değil, art arda geliyor. Yürürken sinyal kötüleşince birkaç paket birden gidiyor.
+- **Öğrendiğimiz 2:** 26 kbps varsayımı fazla iyimserdi. 3GPP'nin GEO sinyal seviyelerinde neredeyse her paket kayboluyor; her paketi 4 kez gönderen 10 kbps'lik hat gerekiyor.
+- **Gösterilecek grafik:** [sinyal seviyesine göre kayıp](deneyler/deney_7/kayip_sinyal.png). Anlatılacak nokta: uydu sinyali zayıf, aynı paketi 4 kez göndermek bile kaybı bitirmiyor.
+- **Sionna'nın göstermediği:** yöntemimizin her yerde daha hızlı olduğu. Yukarıdaki ölçülü tabloyu biz söyleyelim.
 
 ## 5. Nerede mantıklı, nerede değil?
 
@@ -99,7 +107,8 @@ Gösterilecek grafik: [sinyal seviyesine göre kayıp](deneyler/deney_5/kayip_si
 | Kayıp çok yüksekse ilk CART tek başına yetmez mi? | %30 art arda kayıpta 1 yedekli FEC'i geçiyor (1.273 ve 1.427 ms). Ama FEC'e de aynı sayıda paket verilince FEC 870 ms. CART + FEC de ilk CART'tan geride değil ([DENEY_4.md](deneyler/DENEY_4.md) 8. bölüm) |
 | Neden sadece daha çok yedek göndermiyorsunuz? | Yer varsa o daha iyi, bunu ölçtük. Bizimki aynı sayıda paketle daha çok kaybı karşılıyor |
 | TCP varken neden yeni protokol? | TCP kaybolanı yeniden ister, uyduda her istek en az 600 ms. "TCP tarzı" rakibimiz işletim sisteminin TCP'si değil, aynı çekirdekte yalnızca yeniden isteyen sürüm |
-| Gerçekte paketlerin yüzde kaçı kayboluyor? | Hatta göre değişir. Sionna simülasyonumuzda, 3GPP'nin GEO sinyal aralığının üst kısmında, her çerçeve 4 kez gönderildiği halde %16-43 ([DENEY_5.md](deneyler/DENEY_5.md)). Gerçek ölçüm olarak güvenilir bir oran bulamadık. Uydu ölçümü kaybın mesaj büyüdükçe arttığını söylüyor ama metinde oran vermiyor; bir [karasal NB-IoT çalışması](https://pmc.ncbi.nlm.nih.gov/articles/PMC7146203/) tekil gönderimlerde kayıp görmemiş. Tekrar artarsa kayıp azalır ama hat yavaşlar |
+| Gerçekte paketlerin yüzde kaçı kayboluyor? | Hatta göre değişir. Sionna simülasyonumuzda, 3GPP'nin GEO sinyal aralığının üst kısmında, her çerçeve 4 kez gönderildiği halde %16-43 ([DENEY_7.md](deneyler/DENEY_7.md)). Gerçek ölçüm olarak güvenilir bir oran bulamadık. Uydu ölçümü kaybın mesaj büyüdükçe arttığını söylüyor ama metinde oran vermiyor; bir [karasal NB-IoT çalışması](https://pmc.ncbi.nlm.nih.gov/articles/PMC7146203/) tekil gönderimlerde kayıp görmemiş. Tekrar artarsa kayıp azalır ama hat yavaşlar |
+| Sionna'yı nerede kullandınız? | Uydu kanalında hangi paketin kaybolduğunu üretmek için: 29 durum, her birinde 40.000 paket. Protokol bu kayıplarla simülatörde koşuyor ([DENEY_7.md](deneyler/DENEY_7.md)) |
 | Ağ alt katmanda zaten tekrar göndermiyor mu? | Gönderiyor; o zaman kayıp, gecikme olarak görünür. Uyduda her tekrar yine bir gidiş-dönüş sürer |
 | Model ne kadar yavaş, GPU şart mı? | Bir çalıştırma MacBook'ta (M1 Pro) yaklaşık 130 ms, Colab T4'te 28 ms. Yalnızca işlemciyle çok yavaş |
 | Bunu yapan var mı? | Ses, video ve metinde kaybı modelle tamamlayanlar var (`KARARLAR.md` 13. bölüm). Tahmini yedek paketle doğrulayan bir sistem aramadık, bu yüzden "ilk biziz" demeyelim |
