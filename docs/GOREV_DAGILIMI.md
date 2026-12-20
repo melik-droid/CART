@@ -65,6 +65,22 @@ Sorumluluk: mesajın paketlere bölünmesinden karşı tarafta tamamlanmasına k
 - İlk kayıpları yedek paket, kalanları LM kurtarır. Tasarım: [KARARLAR.md](KARARLAR.md) 11. bölüm.
 - **Bitti sayılır:** ilk mesajlarda CART ve FEC ile ayrı ayrı karşılaştırılmış, toplam byte raporlanmış. Sonuç: [DENEY_4.md](deneyler/DENEY_4.md).
 
+### A8. Sionna listelerinin kanal adı
+- `load_trace` kanalı `sionna-` önekiyle adlandırır. Önek olmazsa grafik kodu bu satırları bağımsız kayıp sayar (`cart.analysis.stats.synthetic`).
+- **Bitti sayılır:** bir test, listeden gelen satırların `synthetic` ile ayıklandığını gösteriyor.
+
+### A9. Rapor iskeleti ve A'nın bölümleri
+- IEEE konferans şablonu, bölüm başlıkları ve kaynakça; İngilizce. B bölümlerini bu iskelete yazar.
+- **Bitti sayılır:** Overleaf'te derleniyor, A'nın bölümleri yazılmış, her sayının yanında kaynağı (deney raporu) belli.
+
+### A10. Literatür ve standart kontrolü
+- Kaybı modelle tahmin edip yedek paketle doğrulayan çalışmalar; 680 bitin TS 36.213'ün kendi metninden kontrolü.
+- **Bitti sayılır:** bulunanlar `KARARLAR.md` 13. bölümde; "ilk biziz" denip denemeyeceği belli.
+
+### A11. Slaytların ilk taslağı
+- Türkçe, 25 dakika. İçerik ve sıra: [SUNUM.md](SUNUM.md).
+- **Bitti sayılır:** bütün slaytlar var; ana deney sayılarının geleceği yerler işaretli.
+
 ### A'nın rapor bölümleri
 Protokol tasarımı, paket formatı, Sionna ile link modeli, baseline'lar.
 
@@ -268,6 +284,18 @@ Bu iş, Sionna A'ya eklendiği için A'dan B'ye kaydırıldı (onaylandı).
 - **Sonuç (20 Aralık 2026):** dört süreç (web, proxy `--mode selected`, iki agent `--lm real --step`) Mac'te `iot-03` konuşmasıyla çalıştırıldı; sayfa tarayıcıda açıldı. B'ye giden mesajlarda 2 paket düştü, model ve yedek 153-179 ms'de yeniden istemeden tamamladı; A'ya giden kısa mesajlarda aynı kayıp yeniden istemeye yol açtı (900-950 ms). Sayfa boşluklu metni, tamamlanan metni ve modelin düzeltilen tahminlerini (ör. "reading" → "meter", en fazla 3 kelime ve kalan sayısı) gösterdi; sonradan açılan sayfa konuşmanın tamamını aldı. Gösterimdir, ölçüm değildir. Not: bu koşuda bir hata yüzünden seçilmiş kipte %10 rastgele kayıp da etkindi (incelemede bulundu ve düzeltildi); süreler o yüzden kısmen rastgele kayıptan da etkilendi.
 - **Komutlar:** `python -m cart.udp.web`; `python -m cart.udp.proxy --mode selected --viewer 9100 --control 9102`; `python -m cart.udp.agent B --lm real --cache lm.sqlite --script iot-03 --step --viewer 9100 --control 9103`; aynısı A için `--control 9101`; sonra `http://127.0.0.1:8080/`.
 
+### B9. Ana deney, 2. kısım (Sionna)
+- 1. kısmın betiği, mesajları, yöntemleri ve seed'leri (4. bölüm), kanal olarak `data/sionna/` listeleri. Öneri (Alperen'in ajanı): açık arazi ve şehirdeki 12 `robust` listesi, ayrıca iyi sinyal için `fast_rural_3kmh_+10dB` ve `fast_rural_50kmh_+10dB`. Liste seçimi sonuçlar görülmeden sabitlenir.
+- **Bitti sayılır:** DENEY_6 yazılmış; eşli fark, yeniden isteyen mesaj ve teslim oranı raporlanmış, sinyal seviyesine göre bir grafik var.
+
+### B10. B'nin rapor bölümlerinin yazılması
+- A9'un iskeletine yazılır; İngilizce.
+- **Bitti sayılır:** LM, veri seti, sonuçlar ve tartışma yazılmış; sayılar DENEY_5 ve DENEY_6'dan.
+
+### B11. Demo hazırlığı
+- Sunumda kullanılacak bilgisayarda gerçek modelle baştan sona deneme; bir aksilik için ekran kaydı.
+- **Bitti sayılır:** demo iki kez sorunsuz oynatılmış, kayıt hazır.
+
 ### B'nin rapor bölümleri
 LM ile kurtarma, veri seti, deney sonuçları ve tartışma.
 
@@ -287,7 +315,7 @@ LM ile kurtarma, veri seti, deney sonuçları ve tartışma.
 - **Kanallar:** RTT 600 ms'de kayıpsız, %2, %5, %10, %20 bağımsız, %10 burst 3 ve 6; %10'da ayrıca RTT 300 ve 900 ms. 3 tohum (0, 1, 2).
 - **Raporlama:** eşli fark (aynı mesaj, aynı tohum; CART + FEC eksi aynı yedek sayılı rakip) ve %95 aralık; B7'nin 9 grafiği. Rapor `docs/deneyler/DENEY_5.md`, kod, ham CSV ve grafikler `deney_5/`.
 - **Kural:** bu sonuçlara bakılarak hiçbir ayar değiştirilmez.
-- **2. kısım:** Sionna kayıp listeleri (A6) gelince aynı betikle DENEY_6.
+- **2. kısım:** Sionna kayıp listeleriyle DENEY_6 (3. bölüm, B9).
 
 ### Arayüz (onaylandı 17 Aralık 2026, tokenizer kısmı 18 Aralık 2026'da değişti)
 
@@ -321,7 +349,6 @@ recover(tokens, missing, history, digests) -> dict[int, Result]
 - **İlk mesajlarda geçmiş yok:** CART zayıf başlar. Çözüm adayları A7 ve B4'te.
 - **FEC, CART'ı geçerse:** hesaplara göre %1-2 kayıpta zaten daha hızlı. Bu da geçerli bir sonuçtur; rapor hangi koşulda hangisinin iyi olduğunu anlatır.
 - **GPU yoksa:** model yavaşlar ve avantaj küçülür. Demo bilgisayarında süre erkenden ölçülmeli.
-- **Sionna kurulumu sorun çıkarırsa:** Colab kullanılır. Protokol geliştirme elle ayarlanan kayıp modeliyle devam eder.
 - **Takvim sıkışırsa kesme sırası:** önce uyarlamalı akış, sonra confidence eşiği (B6), sonra UDP (demo simülatörle gösterilir). Sunum, Sionna ve IEEE LaTeX formatında rapor kesilmez.
 
 ## 7. Açık sorular

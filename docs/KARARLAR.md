@@ -2,7 +2,7 @@
 
 CSE 476/575, Fall 2026. Ekip: Yusuf Alperen Çelik, Melik Ahmet Caymazoğlu.
 
-Son güncelleme: 19 Aralık 2026. Görev dağılımı: [GOREV_DAGILIMI.md](GOREV_DAGILIMI.md). İlerleme takibi: [IS_PLANI.md](IS_PLANI.md).
+Son güncelleme: 20 Aralık 2026. Görev dağılımı: [GOREV_DAGILIMI.md](GOREV_DAGILIMI.md). İlerleme takibi: [IS_PLANI.md](IS_PLANI.md).
 
 **Sayılar hakkında:** Kurtarma oranları ve model süreleri iki ön deneyde ölçüldü ([DENEY_1.md](deneyler/DENEY_1.md), [DENEY_2.md](deneyler/DENEY_2.md)). Mesaj tamamlanma oranları ve gecikmeler bu ölçümlerden yapılan **hesaplardır**, simülasyonla doğrulanmadan rapora girmemeli.
 
@@ -212,7 +212,7 @@ Toplam byte: CART yaklaşık 520, dolu çerçeveli TCP tarzı 360, dolu çerçev
 
 **Çerçeve boyutu:** 85 B, NB-IoT'nin ilk sürümündeki (Cat NB1) downlink sınırıyla aynıdır: 680 bit. Aynı sürümde uplink 1000 bit (125 B), Cat NB2'de iki yön de 2536 bit (317 B). 317 B'de aynı mesaj yalnızca yaklaşık 4 parçaya bölünür ve "mesaj zaten parçalanır" gerekçesi zayıflar; bu yüzden deneylerde 125 B ve 317 B de denenmeli.
 
-**Veri hızı (karar, 19 Aralık 2026):** Ana değer **26 kbps**, çünkü 85 B ile aynı yönün (downlink) değeridir. 2, 10 ve 62 kbps de denenir. Teorik tepe hızıdır, gerçek uydu daha yavaş olabilir. **20 Aralık 2026 bulgusu:** bu hız, 3GPP'nin GEO sinyal seviyelerinde çalışmıyor ([DENEY_7.md](deneyler/DENEY_7.md)). Ana değerin değişip değişmeyeceği [IS_PLANI.md](IS_PLANI.md) açık sorularında.
+**Veri hızı (karar, 20 Aralık 2026, Alperen):** Sionna kayıplı ana sonuçlar **10 kbps** hattıyla (`robust`, her çerçeve 4 kez) alınır; 26 kbps (`fast`, tekrarsız) iyi sinyal örneğidir. Neden: 26 kbps teorik tepe hızıdır ve 3GPP'nin GEO sinyal seviyelerinde çalışmıyor, 10 kbps'lik hat bu aralığın üst kısmında çalışıyor ([DENEY_7.md](deneyler/DENEY_7.md) 3. bölüm). 19 Aralık'ta ana değer 26 kbps seçilmişti; Deney 4 ve 5 o hızla yapıldı ve geçerli kalıyor, çünkü kanalları zaten varsayım.
 
 **Neden önemli?** Küçük paket de bir çerçevenin tamamı kadar süre tutar. Simülatörle, kayıpsız durumda 20 küçük paketin (8 token) ve 5 dolu çerçevenin varış süresi:
 
