@@ -2,7 +2,7 @@
 
 Sunumda (25 dakika, Türkçe) ve raporda anlatılacak noktalar, kanıtları ve gelebilecek sorular. Tasarım gerekçeleri [KARARLAR.md](KARARLAR.md), ölçümlerin ayrıntısı [deneyler/](deneyler/) klasöründedir.
 
-> **Sayılar ön sonuçtur.** Kanal simülasyon, kayıp oranları varsayım. Slayta, Sionna kayıplarıyla yapılacak ana deneylerin sayıları girecek. O zaman bu dosyadaki sayılar da güncellenir.
+> **Sayılar ön sonuçtur.** Kanal simülasyon; 3. ve 4. bölümdeki kayıp oranları varsayım. Slayta, Sionna kayıplarıyla yapılacak ana deneylerin sayıları girecek. O zaman bu dosyadaki sayılar da güncellenir.
 
 ## 1. Tek cümlede fikir
 
@@ -59,6 +59,10 @@ Yeniden istemeden tamamlanan uzun mesajlar (tam bu kadar paket düşürüldü):
 
 Bu hikâye sunumu güçlendirir: bir hipotez kurduk, deney onu çürüttü, tasarımı değiştirdik ve işe yaradı. Kaynak: [DENEY_4.md](deneyler/DENEY_4.md) 4. ve 7. bölüm.
 
+**Sionna kayıplarıyla tablo daha ölçülü** ([DENEY_5.md](deneyler/DENEY_5.md) 5. bölüm): CART + FEC, 5 uydu listesinin 1'inde FEC'ten belirgin hızlı (şehir, %14 kayıp: 850 ve 914 ms), dördünde fark belirsiz. Yeniden isteyen mesaj ise beşinde de az (şehirde %21 yerine %11). Sunumda ikisi birlikte söylenmeli.
+
+Gösterilecek grafik: [sinyal seviyesine göre kayıp](deneyler/deney_5/kayip_sinyal.png). Anlatılacak nokta: uydu sinyali zayıf, aynı paketi 4 kez göndermek bile kaybı bitirmiyor.
+
 ## 5. Nerede mantıklı, nerede değil?
 
 **Dördü bir aradaysa mantıklı:**
@@ -75,6 +79,7 @@ Bu hikâye sunumu güçlendirir: bir hipotez kurduk, deney onu çürüttü, tasa
 **İşe yaramadığı yerler (biz söyleyelim, soru olarak gelmesin):**
 - Kısa mesaj, düşük kayıp ve konuşmanın ilk mesajları: yalnızca FEC daha iyi.
 - Fazladan bir yedek göndermek, modelden daha çok kazandırıyor (%10 kayıpta 1 yedek + model 505 ms, modelsiz 2 yedek 465 ms). CART + FEC, hat dolu ya da pil kısıtlı olduğu için fazla yedek gönderilemediğinde anlamlı.
+- Yavaş hareket edende kayıplar üst üste geliyor (açık arazide ortalama 3-5 çerçeve). Mesajın çoğu birden kaybolunca model de kurtaramıyor.
 - Hiç yedek ulaşmazsa ya da metnin %40'ından fazlası tahmin edilecekse model denenmez.
 
 ## 6. Gelecek vizyonu (fikir, hiçbiri denenmedi)
@@ -94,7 +99,7 @@ Bu hikâye sunumu güçlendirir: bir hipotez kurduk, deney onu çürüttü, tasa
 | Kayıp çok yüksekse ilk CART tek başına yetmez mi? | %30 art arda kayıpta 1 yedekli FEC'i geçiyor (1.273 ve 1.427 ms). Ama FEC'e de aynı sayıda paket verilince FEC 870 ms. CART + FEC de ilk CART'tan geride değil ([DENEY_4.md](deneyler/DENEY_4.md) 8. bölüm) |
 | Neden sadece daha çok yedek göndermiyorsunuz? | Yer varsa o daha iyi, bunu ölçtük. Bizimki aynı sayıda paketle daha çok kaybı karşılıyor |
 | TCP varken neden yeni protokol? | TCP kaybolanı yeniden ister, uyduda her istek en az 600 ms. "TCP tarzı" rakibimiz işletim sisteminin TCP'si değil, aynı çekirdekte yalnızca yeniden isteyen sürüm |
-| Gerçekte paketlerin yüzde kaçı kayboluyor? | Hatta göre değişir, güvenilir tek bir oran bulamadık. Uydu ölçümü kaybın mesaj büyüdükçe arttığını söylüyor ama metinde oran vermiyor; bir [karasal NB-IoT çalışması](https://pmc.ncbi.nlm.nih.gov/articles/PMC7146203/) tekil gönderimlerde kayıp görmemiş. Bizim %10 ve %20 zorlama testi; Sionna sinyal seviyesine göre oran verecek |
+| Gerçekte paketlerin yüzde kaçı kayboluyor? | Hatta göre değişir. Sionna simülasyonumuzda, 3GPP'nin GEO sinyal aralığının üst kısmında, her çerçeve 4 kez gönderildiği halde %16-43 ([DENEY_5.md](deneyler/DENEY_5.md)). Gerçek ölçüm olarak güvenilir bir oran bulamadık. Uydu ölçümü kaybın mesaj büyüdükçe arttığını söylüyor ama metinde oran vermiyor; bir [karasal NB-IoT çalışması](https://pmc.ncbi.nlm.nih.gov/articles/PMC7146203/) tekil gönderimlerde kayıp görmemiş. Tekrar artarsa kayıp azalır ama hat yavaşlar |
 | Ağ alt katmanda zaten tekrar göndermiyor mu? | Gönderiyor; o zaman kayıp, gecikme olarak görünür. Uyduda her tekrar yine bir gidiş-dönüş sürer |
 | Model ne kadar yavaş, GPU şart mı? | Bir çalıştırma MacBook'ta (M1 Pro) yaklaşık 130 ms, Colab T4'te 28 ms. Yalnızca işlemciyle çok yavaş |
 | Bunu yapan var mı? | Ses, video ve metinde kaybı modelle tamamlayanlar var (`KARARLAR.md` 13. bölüm). Tahmini yedek paketle doğrulayan bir sistem aramadık, bu yüzden "ilk biziz" demeyelim |
@@ -108,6 +113,6 @@ Bu hikâye sunumu güçlendirir: bir hipotez kurduk, deney onu çürüttü, tasa
 
 ## 9. Sunumdan önce tamamlanacaklar
 
-- Sionna ile gerçekçi kayıp oranları (A6) ve ana deneylerin son sayıları.
+- Ana deneylerin son sayıları (Sionna listeleri hazır).
 - Tahmini FEC ile birleştiren çalışmalar için kısa bir literatür taraması.
 - Demo (B8): 3. bölümdeki gibi eksik metnin ekranda tamamlanması.

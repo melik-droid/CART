@@ -1,0 +1,55 @@
+
+## robust_rural_3kmh_-4dB, loss 27.5%
+cart        mean= 1892 p50=  980 p95= 6896 waited= 32.2% frames= 16.7 undelivered=6
+tcp-full    mean= 2363 p50=  776 p95= 8596 waited= 44.7% frames= 12.2 undelivered=10
+rs-full     mean= 2112 p50=  708 p95= 6896 waited= 37.3% frames= 12.4 undelivered=8
+cart-fec    mean= 1804 p50=  708 p95= 8898 waited= 31.3% frames= 12.0 undelivered=12
+rs-2        mean= 1798 p50=  708 p95= 7372 waited= 32.4% frames= 12.7 undelivered=10
+cart-fec-2  mean= 1643 p50=  708 p95= 7177 waited= 25.3% frames= 12.1 undelivered=7
+  cart-fec - rs-full: -190 [-494, +43] ms
+  cart-fec-2 - rs-2: -80 [-244, +93] ms
+  cart-fec - cart: -119 [-253, +31] ms
+
+## robust_rural_3kmh_-2dB, loss 16.1%
+cart        mean= 1191 p50=  912 p95= 2884 waited= 14.0% frames= 11.8 undelivered=0
+tcp-full    mean= 1143 p50=  640 p95= 3156 waited= 27.8% frames=  8.2 undelivered=1
+rs-full     mean= 1024 p50=  640 p95= 2748 waited= 22.9% frames=  8.8 undelivered=1
+cart-fec    mean= 1034 p50=  640 p95= 2634 waited= 17.1% frames=  8.5 undelivered=0
+rs-2        mean=  939 p50=  640 p95= 2612 waited= 18.2% frames=  9.4 undelivered=1
+cart-fec-2  mean=  925 p50=  640 p95= 2544 waited= 11.8% frames=  9.2 undelivered=0
+  cart-fec - rs-full: -17 [-91, +60] ms
+  cart-fec-2 - rs-2: -24 [-87, +40] ms
+  cart-fec - cart: -157 [-218, -88] ms
+
+## robust_urban-nlos_3kmh_+0dB, loss 13.7%
+cart        mean= 1107 p50=  912 p95= 2548 waited= 14.2% frames= 11.0 undelivered=0
+tcp-full    mean= 1087 p50=  708 p95= 2340 waited= 43.3% frames=  7.9 undelivered=0
+rs-full     mean=  914 p50=  640 p95= 2340 waited= 20.9% frames=  8.1 undelivered=0
+cart-fec    mean=  850 p50=  708 p95= 1887 waited= 10.7% frames=  7.9 undelivered=0
+rs-2        mean=  825 p50=  640 p95= 1660 waited= 11.8% frames=  8.7 undelivered=0
+cart-fec-2  mean=  749 p50=  708 p95= 1304 waited=  2.9% frames=  8.5 undelivered=0
+  cart-fec - rs-full: -64 [-98, -31] ms
+  cart-fec-2 - rs-2: -76 [-113, -45] ms
+  cart-fec - cart: -257 [-303, -212] ms
+
+## fast_rural_3kmh_+10dB, loss 8.8%
+cart        mean=  668 p50=  509 p95= 1922 waited=  9.1% frames= 10.9 undelivered=0
+tcp-full    mean=  619 p50=  431 p95= 1869 waited= 14.2% frames=  7.1 undelivered=0
+rs-full     mean=  599 p50=  431 p95= 1869 waited= 11.8% frames=  7.9 undelivered=0
+cart-fec    mean=  617 p50=  431 p95= 1895 waited=  8.4% frames=  7.9 undelivered=0
+rs-2        mean=  566 p50=  431 p95= 1869 waited=  8.2% frames=  8.7 undelivered=0
+cart-fec-2  mean=  554 p50=  431 p95= 1215 waited=  6.9% frames=  8.7 undelivered=0
+  cart-fec - rs-full: +17 [-10, +56] ms
+  cart-fec-2 - rs-2: -12 [-34, +8] ms
+  cart-fec - cart: -51 [-88, -4] ms
+
+## fast_rural_50kmh_+10dB, loss 6.5%
+cart        mean=  606 p50=  520 p95= 1268 waited=  6.9% frames= 10.3 undelivered=0
+tcp-full    mean=  604 p50=  431 p95= 1137 waited= 20.2% frames=  6.7 undelivered=0
+rs-full     mean=  482 p50=  431 p95= 1085 waited=  6.4% frames=  7.3 undelivered=0
+cart-fec    mean=  483 p50=  431 p95=  731 waited=  4.0% frames=  7.3 undelivered=0
+rs-2        mean=  456 p50=  431 p95=  509 waited=  2.7% frames=  8.2 undelivered=0
+cart-fec-2  mean=  456 p50=  431 p95=  509 waited=  1.3% frames=  8.2 undelivered=0
+  cart-fec - rs-full: +1 [-9, +13] ms
+  cart-fec-2 - rs-2: -1 [-7, +5] ms
+  cart-fec - cart: -123 [-151, -97] ms

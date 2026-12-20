@@ -208,11 +208,11 @@ Toplam byte: CART yaklaşık 520, dolu çerçeveli TCP tarzı 360, dolu çerçev
 **Sonuçları:**
 - Büyük çerçeveli linkte tek büyük paket çok avantajlıdır: %5 kayıpta mesajların %95'i ilk seferde gider. 85 B çerçevede aynı mesaj yaklaşık 15 parçaya bölünür ve bu oran %46'ya iner.
 - Çerçeve boyutu, RTT, kayıp ve burst simülatörde parametredir; ikinci senaryo az iş ekler.
-- %10 kayıp yüksek bir orandır, zorlama testi olarak görülmeli. Skylo ölçümü ([arXiv 2609.06280](https://arxiv.org/html/2609.06280)) kaybın mesaj boyuyla arttığını yazıyor ama metinde oran vermiyor. Uyduda hangi oranın gerçekçi olduğu Sionna ile belirlenir.
+- %10 kayıp yüksek bir orandır, zorlama testi olarak görülmeli. Skylo ölçümü ([arXiv 2609.06280](https://arxiv.org/html/2609.06280)) kaybın mesaj boyuyla arttığını yazıyor ama metinde oran vermiyor. Sionna ile 3GPP'nin GEO sinyal aralığının üst kısmında, 4 tekrarlı hatta %16-43 kayıp çıktı; oran tekrar sayısına bağlı ([DENEY_5.md](deneyler/DENEY_5.md)).
 
 **Çerçeve boyutu:** 85 B, NB-IoT'nin ilk sürümündeki (Cat NB1) downlink sınırıyla aynıdır: 680 bit. Aynı sürümde uplink 1000 bit (125 B), Cat NB2'de iki yön de 2536 bit (317 B). 317 B'de aynı mesaj yalnızca yaklaşık 4 parçaya bölünür ve "mesaj zaten parçalanır" gerekçesi zayıflar; bu yüzden deneylerde 125 B ve 317 B de denenmeli.
 
-**Veri hızı (karar, 19 Aralık 2026):** Ana değer **26 kbps**, çünkü 85 B ile aynı yönün (downlink) değeridir. 2, 10 ve 62 kbps de denenir. Teorik tepe hızıdır, gerçek uydu daha yavaş olabilir.
+**Veri hızı (karar, 19 Aralık 2026):** Ana değer **26 kbps**, çünkü 85 B ile aynı yönün (downlink) değeridir. 2, 10 ve 62 kbps de denenir. Teorik tepe hızıdır, gerçek uydu daha yavaş olabilir. **20 Aralık 2026 bulgusu:** bu hız, 3GPP'nin GEO sinyal seviyelerinde çalışmıyor ([DENEY_5.md](deneyler/DENEY_5.md)). Ana değerin değişip değişmeyeceği [IS_PLANI.md](IS_PLANI.md) açık sorularında.
 
 **Neden önemli?** Küçük paket de bir çerçevenin tamamı kadar süre tutar. Simülatörle, kayıpsız durumda 20 küçük paketin (8 token) ve 5 dolu çerçevenin varış süresi:
 
@@ -279,12 +279,14 @@ Kelime sütunlarında token sayısı alıcıya verilmedi. Yarım kaydırma ilk s
 
 **Neden ayrı adım?** Kanal, protokolün ne yaptığına göre değişmez; sonuç bozulmaz. Bütün yöntemler aynı kayıpları görür, deneyler hızlı koşar ve protokol kodu Sionna'yı beklemez.
 
-**Araçlar:** Sionna 2 ve uydu kanal modelleri için [OpenNTN](https://github.com/ant-uni-bremen/OpenNTN) eklentisi (3GPP TR 38.811, GEO yüksekliğini destekler). 20 Aralık 2026 kontrolü: OpenNTN 2, Sionna 2 (PyTorch) ile çalışıyor, `pip install openntn` ile kuruluyor, 160 km ile 35.786 km arası uydu yüksekliğini destekliyor. Mac'te denenmedi; sorun çıkarsa Colab kullanılır.
+**Araçlar:** Sionna 2 ve uydu kanal modelleri için [OpenNTN](https://github.com/ant-uni-bremen/OpenNTN) eklentisi (3GPP TR 38.811, GEO yüksekliğini destekler). 20 Aralık 2026 kontrolü: OpenNTN 2, Sionna 2 (PyTorch) ile çalışıyor, `pip install openntn` ile kuruluyor, 160 km ile 35.786 km arası uydu yüksekliğini destekliyor. Mac'te (M1 Pro) çalıştı, Colab gerekmedi.
 
 **Koşulları:**
 - Çerçeve boyutu ve modülasyon sabit kalır; değişirse yeni liste üretilir.
 - Listeler yeterince uzun olmalı ve farklı sinyal seviyeleri için ayrı üretilmeli.
-- GEO kanalında kayıplar burst'lü çıkmayabilir. Burst deneyleri için elle ayarlanan kayıp modeli korunur.
+- Burst deneyleri için elle ayarlanan kayıp modeli korunur.
+
+**Yapıldı (20 Aralık 2026):** iki hat ve üç ortam için 29 liste, [DENEY_5.md](deneyler/DENEY_5.md). Kayıplar, yürüyen kullanıcıda burst'lü çıktı. Liste yalnızca üretildiği hatla kullanılır, çünkü iki satır arasındaki süre o hattın çerçeve süresidir; `load_trace` kanalı ve hattı birlikte verir.
 
 ## 11. Karar 9: CART + FEC
 
