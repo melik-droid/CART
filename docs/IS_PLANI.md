@@ -44,7 +44,7 @@ Durumlar: ⬜ başlamadı · 🔄 sürüyor · ✅ bitti · ⛔ bekliyor
 | 4 | B5. Aday arama ve digest kontrolü | B4 | ✅ |
 | 5 | B2. Mesaj veri seti | B3 | ✅ |
 | 6 | B8. UDP sürücüsü ve demo | A3 | ⬜ |
-| 7 | B7. Analiz ve grafik kodu | A5 | ⬜ |
+| 7 | B7. Analiz ve grafik kodu | A5 | 🔄 |
 
 ### Melik'in işleri için notlar
 

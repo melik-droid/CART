@@ -200,6 +200,14 @@ Sorumluluk: eksik metnin tahmini, doğrulanması, deney verisi ve sonuçların y
 - Geçmiş uzunluğuna göre kurtarma oranı.
 - **Bitti sayılır:** her grafik tek komutla yeniden üretilir.
 
+**Tasarım (20 Aralık 2026, Melik):**
+- **Kod:** `src/cart/analysis/`. Girdi: deney koşucusunun CSV'si (`cart.sim.experiment.read_csv`). Komut: `uv run --with matplotlib python -m cart.analysis.figures sonuclar.csv cikti/ [--methods ...] [--allow-fake]`. matplotlib `pyproject.toml`'a eklenmez; istatistik kodu matplotlib'siz çalışır.
+- **Süre (karar, 20 Aralık 2026):** ana grafiklerde ortalama ve %95 güven aralığı (1,96 × standart sapma / √n); ayrıca seçilen koşullarda süre dağılımı (CDF), 600 ms çizgisi ve beklemeden biten mesaj oranı (`waited`). Teslim edilmeyen mesajlar süreye katılmaz, teslim oranı ayrıca yazılır.
+- **Grafikler (PDF ve PNG):** (1) süre – kayıp oranı (burst'süz), (2) süre – burst uzunluğu (sabit kayıp, varsayılan %10), (3) süre – RTT, (4) mesaj başına çerçeve ve byte – kayıp oranı, (5) CDF (varsayılan %10 bağımsız ve %10 burst 3), (6) kazanç haritası: her (kayıp, burst) hücresinde CART'ın ortalama süresi eksi en iyi rakibinki, (7) geçmiş mesaj sayısına göre kurtarılan blok oranı, `camel` ve `iot` ayrı.
+- **Sahte LM:** `recovery` sütunu `fake` ile başlayan satırlar alınmaz; `--allow-fake` ile alınır ve grafik başlığına "SAHTE LM" yazılır.
+- **Yöntemler:** `method` sütunundaki her ad bir çizgi olur, `--methods` ile seçilir; A7 eklenirse kod değişmez.
+- **Deneme verisi:** `python -m cart.analysis.demo_data` sahte LM ile CART ve 8 rakibi B2'nin `tune` mesajları üzerinde birkaç kanal ve RTT'de koşar; yalnızca grafiklerin denenmesi içindir, sonuç değildir.
+
 ### B8. UDP sürücüsü ve demo
 - A'nın çekirdeğini gerçek socket üzerinde çalıştırır. Araya kayıp ve gecikme ekleyen bir proxy girer.
 - İki agent ve kaybolan, kurtarılan, tekrar gönderilen kısımları gösteren ekran.
