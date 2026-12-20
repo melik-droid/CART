@@ -218,7 +218,7 @@ Bir retransmission beklemek en az 600 ms. Yani düşük hızda küçük paketin 
 - **Blok:** en fazla 8 metin token'ı ve kendi digest'i. LM'in kurtardığı parça budur; arayüzdeki "paket numarası" blok numarasıdır.
 - **Paket:** ağda giden, bir çerçeveye sığan parça. İçinde 3 blok ya da exact token'lar bulunur.
 
-**Neden 3 blok?** 8 token'lık aramanın yüksek kurtarma oranı korunur, çerçeve sayısı yaklaşık üçte bire iner. Üçüncü deneyde art arda 3 tane 8 token'lık paket kaybolunca hepsi %91 kurtarıldı, 24 token'lık tek pakette bu oran %72. İki paket birden kaybolduğunda kurtarma henüz ölçülmedi.
+**Neden 3 blok?** 8 token'lık aramanın yüksek kurtarma oranı korunur, çerçeve sayısı yaklaşık üçte bire iner. Üçüncü deneyde art arda 3 tane 8 token'lık paket kaybolunca hepsi %91 kurtarıldı, 24 token'lık tek pakette bu oran %72. İki paket birden kaybolunca (6 blok) digest'i gelen blokların %94,5'i kurtarıldı, ama bütün blokları kurtarılan mesaj %60,2 (digest'i de kaybolan bloklar dahil; aynı ölçümde tek paket kaybında %92,9); ölçüm [GOREV_DAGILIMI.md](GOREV_DAGILIMI.md) B5 bölümünde.
 
 | Alan | Boyut | Ne işe yarar? |
 |---|---|---|
@@ -319,8 +319,9 @@ Taramada, tahmini digest ile doğrulayıp tutmazsa NACK'e dönen bir sistem bulu
 Çoklu kayıp, burst, gönderme sırası, token dağıtımı ve tarama süresi ikinci deneyde; paket boyu ve token dağıtımıyla geçmişin etkisi üçüncü deneyde ölçüldü. Geriye kalanlar:
 1. Demo bilgisayarında (Mac) model süresi.
 2. JSON ve exact alanı bol mesajlar.
-3. İki veya daha fazla paket (6+ blok) kaybolunca kurtarma oranı.
-4. Digest'i de kaybolan blokların etkisi. Sıklığı simülasyonla bulundu: %10 kayıpta mesajların yaklaşık %5'i.
+3. Digest'i de kaybolan blokların etkisi. Sıklığı simülasyonla bulundu: %10 kayıpta mesajların yaklaşık %5'i. İki paket birden kaybolunca kaybolan blokların %20'sinin digest'i de kayboluyor (B5 ölçümü).
+
+İki paket (6 blok) kaybının kurtarma oranı B5'te ölçüldü: [GOREV_DAGILIMI.md](GOREV_DAGILIMI.md) B5 bölümü.
 
 ## 16. Açık sorular
 
