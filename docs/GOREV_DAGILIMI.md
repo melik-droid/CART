@@ -200,12 +200,73 @@ Sorumluluk: eksik metnin tahmini, doğrulanması, deney verisi ve sonuçların y
 - Geçmiş uzunluğuna göre kurtarma oranı.
 - **Bitti sayılır:** her grafik tek komutla yeniden üretilir.
 
+**Tasarım (20 Aralık 2026, Melik):**
+- **Kod:** `src/cart/analysis/`. Girdi: deney koşucusunun CSV'si (`cart.sim.experiment.read_csv`). Komut: `uv run --with matplotlib python -m cart.analysis.figures sonuclar.csv cikti/ [--methods ...] [--allow-fake]`. matplotlib `pyproject.toml`'a eklenmez; istatistik kodu matplotlib'siz çalışır.
+- **Süre (karar, 20 Aralık 2026):** ana grafiklerde ortalama ve %95 güven aralığı (1,96 × standart sapma / √n); ayrıca seçilen koşullarda süre dağılımı (CDF), 600 ms çizgisi ve beklemeden biten mesaj oranı (`waited`). Teslim edilmeyen mesajlar süreye katılmaz, teslim oranı ayrıca yazılır.
+- **Grafikler (PDF ve PNG):** (1) süre – kayıp oranı (burst'süz), (2) süre – burst uzunluğu (sabit kayıp, varsayılan %10), (3) süre – RTT, (4) mesaj başına çerçeve ve byte – kayıp oranı, (5) CDF (varsayılan %10 bağımsız ve %10 burst 3), (6) kazanç haritası: her (kayıp, burst) hücresinde CART'ın ortalama süresi eksi en iyi rakibinki, (7) geçmiş mesaj sayısına göre kurtarılan blok oranı, `camel` ve `iot` ayrı.
+- **Sahte LM:** `recovery` sütunu `fake` ile başlayan satırlar alınmaz; `--allow-fake` ile alınır ve grafik başlığına "SAHTE LM" yazılır.
+- **Yöntemler:** `method` sütunundaki her ad bir çizgi olur, `--methods` ile seçilir; A7 eklenirse kod değişmez.
+- **Deneme verisi:** `python -m cart.analysis.demo_data` sahte LM ile CART ve 8 rakibi B2'nin `tune` mesajları üzerinde birkaç kanal ve RTT'de koşar; yalnızca grafiklerin denenmesi içindir, sonuç değildir.
+- **Sonuç (20 Aralık 2026):** iki komutla 7 grafik (14 dosya) üretildi: `uv run --extra dev python -m cart.analysis.demo_data demo.csv --limit 120`, sonra `uv run --extra dev --with matplotlib python -m cart.analysis.figures demo.csv cikti/ --allow-fake`. `--allow-fake` olmadan açık hata veriyor. Sahte LM'le %10 kayıpta sıralama Alperen'in tablosuyla aynı: `rs-equal` 350, `rs-full` 355, `cart` 425, `tcp-full` 452 ms (mesajlar farklı olduğu için sayılar değil, sıra karşılaştırıldı). Bu sayılar sonuç değildir. Gerçek grafikler ana deneylerin CSV'siyle aynı komutla üretilecek.
+
+**Ek: CART + FEC eşleştirmesi (20 Aralık 2026, Melik; ana yöntem kararından sonra):**
+- Ana yöntem `cart-fec`: kalın siyah çizgi, kazanç haritası ve geçmiş grafiği onun üzerinden (`--main`, yoksa `cart`).
+- Grafik 8 (`8_pairs_time_vs_loss`): üç panel, her CART + FEC yöntemi aynı yedek sayılı rakibiyle: `cart-fec`/`rs-full`, `cart-fec-2`/`rs-2`, `cart-fec-equal`/`rs-equal`. Grafik 9 (`9_pairs_gain_map`): her panelde hücre başına yöntem eksi kendi rakibi.
+- Gerçek modelli veri Colab T4'te üretilir: B2 `tune` mesajları (`final`'e dokunulmaz), 8 yöntem (`cart`, üç CART + FEC, `rs-full`, `rs-2`, `rs-equal`, `tcp-full`), kanallar kayıpsız, %2, %5, %10, %20, %10 burst 3 ve 6; %10'da RTT 300 ve 900 de. Ön sonuçtur.
+- **Sonuç (20 Aralık 2026, ön sonuç):** `python -m cart.analysis.colab_data` Colab T4'te 324 `tune` mesajıyla 23.328 satır üretti (69 s); veri `data/b7/onsonuc_tune.csv.gz`. 9 grafik `python -m cart.analysis.figures` ile üretildi. Ortalama süre (ms, RTT 600):
+
+  | Kayıp | `cart` | `cart-fec` | `rs-full` | `cart-fec-2` | `rs-2` | `tcp-full` |
+  |---|---|---|---|---|---|---|
+  | %2 | 420 | 361 | 359 | 361 | 359 | 383 |
+  | %10 | 522 | 380 | 379 | 366 | 363 | 500 |
+  | %20 | 678 | **474** | 487 | **388** | 396 | 812 |
+  | %10, burst 3 | 522 | 459 | **443** | 433 | **418** | 481 |
+  | %10, burst 6 | 551 | 492 | **459** | 479 | **454** | 483 |
+
+  - **DENEY_4'ün kısa mesaj sonucuyla (5. bölüm) uyumlu.** DENEY_4 de aynı `tune` mesajlarında farkın küçük olduğunu ve aralığın neredeyse hep sıfırı içerdiğini bulmuştu; uzun mesajlardaki kazanç (4. bölüm) bu kısa mesajlarda beklenmez.
+  - Aynı mesajlar üzerinden eşli fark (CART + FEC eksi aynı yedek sayılı rakip, ms, %95 aralık):
+
+    | Kanal | `cart-fec` − `rs-full` | `cart-fec-2` − `rs-2` | `cart-fec-equal` − `rs-equal` |
+    |---|---|---|---|
+    | %2 | +2,7 ± 0,9 | +2,7 ± 0,9 | +2,7 ± 0,9 |
+    | %10 | +0,7 ± 15,4 | +2,9 ± 1,0 | +2,9 ± 1,0 |
+    | %20 | −12,6 ± 22,4 | −7,4 ± 12,4 | +4,7 ± 5,8 |
+    | %10, burst 3 | +16,0 ± 25,5 | +14,5 ± 20,3 | +16,0 ± 13,9 |
+    | %10, burst 6 | +33,7 ± 39,2 | +24,9 ± 40,3 | +35,4 ± 38,9 |
+
+  - Belirgin olan iki fark var: düşük kayıpta yaklaşık 3 ms (mesaj hash'inin maliyeti, DENEY_4'te de var) ve burst 3'te `cart-fec-equal`'in 16 ms gerisi. Diğerleri sıfırdan ayırt edilemiyor; yukarıdaki ortalamalardaki "%20'de önde, burst'te geride" görüntüsü buna dayanamaz. Burst ortalamalarını birkaç uzun kuyruklu mesaj (ör. 8.251 ve 3.255 ms) çekiyor; bunların çoğunda model hiç çağrılmadı, fark bir fazla çerçeve ya da yoklama bekleyişinden. Tek tohum, 324 mesaj.
+  - Model gerçekten çalıştı: `cart` satırlarında 465 mesajda çağrıldı; CART + FEC'te yalnızca 52 mesajda (yedeğin yetmediği, 2-3 paket kaybı), çünkü 2-3 paketlik kısa mesajlarda bu durum seyrek.
+  - Yeniden istemeden biten mesaj (%10 bağımsız): `cart-fec` %99,1, `rs-full` %97,8, `cart` %87,7, `tcp-full` %81,2.
+
 ### B8. UDP sürücüsü ve demo
 - A'nın çekirdeğini gerçek socket üzerinde çalıştırır. Araya kayıp ve gecikme ekleyen bir proxy girer.
 - İki agent ve kaybolan, kurtarılan, tekrar gönderilen kısımları gösteren ekran.
 - **Bitti sayılır:** iki ayrı süreç, kayıplı link üzerinden mesajlaşabilir.
 
 Bu iş, Sionna A'ya eklendiği için A'dan B'ye kaydırıldı (onaylandı).
+
+**Tasarım (20 Aralık 2026, Melik):**
+- **Ekran (karar, 20 Aralık 2026):** önce terminal, sonra tarayıcı. Bu tasarım terminal sürümünü kapsar; tarayıcı sürümü ayrı iş.
+- **Üç süreç** (`src/cart/udp/`): agent A ↔ proxy ↔ agent B. Proxy her paketi Alperen'in kayıp modelleriyle (`IndependentLoss`, `GilbertElliott`) düşürür ya da RTT/2 + çerçeve süresi bekletip iletir; her paketi bir çerçeve sayar ve kendi penceresine "geçti/düştü" yazar.
+- **Agent:** Alperen'in `Endpoint`'ini gerçek saatle tek bir `select` döngüsünde çalıştırır (thread yok). LM çağrısı döngüyü bekletir; gelen paketler bu sırada socket'te bekler, süre gerçek model süresidir.
+- **Çalışma biçimleri:** senaryo (B2'den bir IoT konuşması; A tek, B çift numaralı mesajları, karşıdan gelen teslim edilince kendi sırasındakini gönderir) ve elle (terminale yazılan satır).
+- **LM:** `--lm real` (ModernBERT, Mac'te MPS, B4 cache'iyle) ya da `--lm none` (LM kapalı, yalnızca yeniden gönderim). Sahte LM süreçler arasında kullanılamaz: hem sahte tokenizer'ın numaraları süreçten sürece değişir hem sahte LM orijinal mesajı bilmek zorundadır. Bu yüzden iki biçimde de B3'ün tokenizer'ı kullanılır.
+- **Ekran:** teslim edilen mesaj yazılır, LM ile kurtarılan token'lar yeşil (ANSI, ek kütüphane yok). Altında süre, kurtarılan blok, yeniden istenen paket ve "beklemeden" bilgisi. Sürücü kurtarılan yerleri `Recover` olayından bilir; yeniden istenenleri çekirdek yalnızca sayı olarak verdiği için sayı gösterilir.
+- **Portlar:** A 9001, proxy 9000 (A tarafı) ve 9002 (B tarafı), B 9003; komuttan değişir.
+- **Bitti sayılır:** üç ayrı süreç başlatan bir test, bir IoT konuşmasını kayıplı link üzerinden sonuna kadar oynatır.
+- **Sonuç (20 Aralık 2026):** `tests/udp/test_udp_processes.py` üç süreçle `iot-00` konuşmasının 12 mesajının hepsini %10 kayıplı linkte oynatıyor; hiçbir mesaj başarısız sayılmıyor. Senaryo bitince agent bir süre daha açık kalır ki son ACK'i kaybolan karşı taraf yeniden sorabilsin. Sınır: karşı tarafın göndermekten vazgeçtiği bir mesaj (link uzun süre kopuk) bu tarafa hiç gelmez; o durumda senaryo `--timeout` sonunda biter. Elle koşu: `iot-00` konuşmasının 12 mesajı, %10 kayıp, RTT 600 ms, `--lm none`: proxy 107 paketten 7'sini düşürdü, bütün mesajlar teslim edildi, düşen paketler yeniden istendi. Bu bir ölçüm değil, demonun çalıştığının gösterimi. **CART + FEC (20 Aralık 2026, ana yöntem kararından sonra):** agent'lar varsayılan olarak `--method cart-fec` ile çalışır; sürücü `Recover` olayında `equations` doluysa `ParityRecoverer.solve` çağırır (Alperen'in `sim/session.py`'si gibi), `--lm real` artık `ParityRecoverer` kurar. `--method cart-fec --lm none` yalnızca FEC'tir; demoda iki hal yan yana gösterilebilir. Sınır: tek kayıpta yedek eksiği kendisi hesaplar, model çağrılmaz, bu token'lar yeşil gösterilmez. Üç süreçli test iki yöntemle de koşar.
+- **Mac'te model süresi (ölçüm, 20 Aralık 2026, Apple M3, MPS, fp32):** deney 2'den 150 mesaj, 8 eksik token, cache yok, başka iş çalışmazken: ortanca 189 ms (%10'luk dilim 92 ms, %90'lık 240 ms). Colab T4'te aynı iş 28 ms. Başka işle aynı anda koşan iki ölçümde ortanca 240-320 ms çıktı, bu yüzden demoda Mac'te başka ağır iş çalışmamalı. Kurtarma oranı T4'tekiyle aynı (%96,4 ve %96,1). Demoda model 600 ms'lik RTT'den yine kısa sürer, ama fark edilir. `--lm real` henüz denenmedi: bu Mac'te torch kurulu değil, bu yüzden ModernBERT'in Mac'teki süresi hâlâ ölçülmedi (`KARARLAR.md` 15. bölüm). Kod: `src/cart/udp/`.
+
+### B8b. Demonun tarayıcı ekranı
+
+**Tasarım (20 Aralık 2026, Melik):**
+- **Kayıp (karar):** canlı ama seçilmiş. Süreçler ve model gerçekten çalışır; proxy "seçilmiş" kipte her mesajın ilk gönderiminde belirli paket numaralarını (varsayılan 1 ve 2) düşürür, yeniden gönderilenleri geçirir. Ekrandaki düğmeyle rastgele kayba (`--loss`) geçilir. Sunumda kaybın seçildiği söylenir.
+- **Yerleşim (karar, taslak üzerinden):** hat görünümü ile metin odaklının karışımı, açık renk. Üstte A, paket şeridi (düşen kırmızı ✕, yedek mavi) ve B; ortada büyük metin: B'ye gelen boşluklu metin ve tamamlanmış hali (model ve yedekle bulunan kelimeler yeşil); altında etiketler: modelin ilk tahmini ile yedeğin düzelttiği kelime, hash tuttu, süre. En altta "Sonraki mesaj" düğmesi (sunucu hızı belirler), kayıp kipi düğmesi ve konuşma sayacı (yedek, model, yeniden isteme).
+- **Mimari:** yeni `cart.udp.web` süreci: Python standart kütüphanesiyle HTTP sunucusu, sayfaya olayları Server-Sent Events ile iter, düğmeler POST ile gelir. Agent'lar ve proxy olaylarını bu sürece JSON datagram olarak yollar (`--viewer PORT`); "sonraki mesaj" yalnızca sırası gelen agent'a (web süreci sırayı teslim olaylarından izler; ikisine birden gitseydi, model çalışırken meşgul olan taraf komutu geç okuyup bir tıklamada iki mesaj gönderebiliyordu), kayıp kipi komutu proxy'ye gider. Ek kütüphane yok.
+- **Modelin ilk tahmini:** `solve`'dan sonra sürücü aynı girdiyle `lm.predict` çağırır (B4 cache'inden gelir, model yeniden çalışmaz) ve en olası token'ı son metinle karşılaştırır; farklı olanlar "model X dedi, yedek Y'ye düzeltti" olarak gösterilir.
+- **Sınır:** yedeğin tek başına çözdüğü tek kayıpta `Recover` olmadığı için boşluklu metin gösterilemez; şeritte düşen paket ve "yedek tamamladı" yazar.
+- **Sonuç (20 Aralık 2026):** dört süreç (web, proxy `--mode selected`, iki agent `--lm real --step`) Mac'te `iot-03` konuşmasıyla çalıştırıldı; sayfa tarayıcıda açıldı. B'ye giden mesajlarda 2 paket düştü, model ve yedek 153-179 ms'de yeniden istemeden tamamladı; A'ya giden kısa mesajlarda aynı kayıp yeniden istemeye yol açtı (900-950 ms). Sayfa boşluklu metni, tamamlanan metni ve modelin düzeltilen tahminlerini (ör. "reading" → "meter", en fazla 3 kelime ve kalan sayısı) gösterdi; sonradan açılan sayfa konuşmanın tamamını aldı. Gösterimdir, ölçüm değildir. Not: bu koşuda bir hata yüzünden seçilmiş kipte %10 rastgele kayıp da etkindi (incelemede bulundu ve düzeltildi); süreler o yüzden kısmen rastgele kayıptan da etkilendi.
+- **Komutlar:** `python -m cart.udp.web`; `python -m cart.udp.proxy --mode selected --viewer 9100 --control 9102`; `python -m cart.udp.agent B --lm real --cache lm.sqlite --script iot-03 --step --viewer 9100 --control 9103`; aynısı A için `--control 9101`; sonra `http://127.0.0.1:8080/`.
 
 ### B'nin rapor bölümleri
 LM ile kurtarma, veri seti, deney sonuçları ve tartışma.
@@ -219,6 +280,14 @@ LM ile kurtarma, veri seti, deney sonuçları ve tartışma.
 - Raporun giriş ve sonuç bölümleri.
 - **Sunum (25 dakika):** bir konsept ve gelecek fikri anlatır, kod anlatımı değildir. Önerilen sıra, anlatılacak noktalar, örnek ve olası sorular: [SUNUM.md](SUNUM.md).
 - Birbirinin kodunu gözden geçirme. İkiniz de projenin tamamını anlatabilmelisiniz.
+
+### Ana deney, 1. kısım: varsayımsal kanallar (tasarım, 20 Aralık 2026, Melik)
+- **Mesajlar (karar, 20 Aralık 2026):** B2 `final` (53 konuşma, 636 mesaj; geçmişin etkisi ve kısa mesaj sonucu) ve yeni, hiç kullanılmamış uzun mesajlar (`data/b2/uzun_final.jsonl`): CAMEL, OASST ve Bitext'ten 150'şer, 100-200 kelime, ASCII, her birinin önceki en fazla 10 mesajı geçmiş olarak. `deney_2/items.json` ve B2'deki hiçbir mesaj alınmaz (test edilir). Seçim `random.Random(2026)` ile. Neden: CART + FEC'in kazancı uzun mesajda; bu iddia ayarın görmediği veriyle doğrulanmalı, DENEY_4'ün mesajları ayarda kullanıldığı için son deneyde kullanılmaz.
+- **Yöntemler:** `cart`, `cart-fec`, `cart-fec-2`, `cart-fec-equal`, `rs-full`, `rs-2`, `rs-equal`, `tcp-full`; gerçek ModernBERT, `ParityRecoverer`.
+- **Kanallar:** RTT 600 ms'de kayıpsız, %2, %5, %10, %20 bağımsız, %10 burst 3 ve 6; %10'da ayrıca RTT 300 ve 900 ms. 3 tohum (0, 1, 2).
+- **Raporlama:** eşli fark (aynı mesaj, aynı tohum; CART + FEC eksi aynı yedek sayılı rakip) ve %95 aralık; B7'nin 9 grafiği. Rapor `docs/deneyler/DENEY_5.md`, kod, ham CSV ve grafikler `deney_5/`.
+- **Kural:** bu sonuçlara bakılarak hiçbir ayar değiştirilmez.
+- **2. kısım:** Sionna kayıp listeleri (A6) gelince aynı betikle DENEY_6.
 
 ### Arayüz (onaylandı 17 Aralık 2026, tokenizer kısmı 18 Aralık 2026'da değişti)
 

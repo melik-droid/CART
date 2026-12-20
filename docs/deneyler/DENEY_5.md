@@ -1,100 +1,118 @@
-# Deney 5: Sionna ile Uydu Kayıp Listeleri
+# Deney 5: Ana deney, 1. kısım (görülmemiş mesajlar, varsayımsal kanallar)
 
-Tarih: 20 Aralık 2026. Yapan: Alperen (A6).
-
-**Amaç:** Kayıp oranlarını elle seçmek yerine bir uydu kanalı simülasyonundan almak ve simülatöre vermek.
+20 Aralık 2026, Melik. Tasarım: [GOREV_DAGILIMI.md](../GOREV_DAGILIMI.md), "Ana deney, 1. kısım". Sionna kayıplarıyla 2. kısım ayrı bir deney olacak (DENEY_6).
 
 ## 1. Kısa sonuç
 
-- 29 kayıp listesi üretildi, her biri 40.000 çerçeve. Simülatör her listede Sionna'nın saydığı kadar çerçeve kaybediyor.
-- **Kayıplar art arda geliyor.** Yürüyen bir kullanıcıda açık arazide, %5 ile %28 kayıpta ortalama 2-7 çerçeve üst üste kayboluyor. Bağımsız kayıp varsayımı bu kanala uymuyor.
-- **Varsaydığımız 26 kbps, 3GPP'nin GEO sinyal seviyelerinde çalışmıyor.** Aynı çerçeveyi 4 kez gönderen 10 kbps'lik hat bu aralığın üst kısmında çalışıyor, orada kayıp %16 ile %43 arası.
-- **CART + FEC, aynı yedekli FEC'i 5 listenin 1'inde belirgin geçti** (şehir, %14 kayıp: 850 ve 914 ms). Diğer dördünde ortalama süre farkı belirsiz. Yeniden istemek zorunda kalan mesaj beşinde de daha az.
+- **Uzun mesajlarda CART + FEC, aynı sayıda yedek gönderen FEC'ten anlamlı ölçüde hızlı.** %10 kayıpta `cart-fec` ortalama 498 ms, `rs-full` 547 ms. Aynı mesajlar üzerinden eşli fark −49 ± 12 ms. %20 kayıpta fark −158 ± 29 ms. Yeniden istemeden biten mesaj oranı %10 kayıpta %95,1 ve %87,5.
+- **Yedek ne kadar çoksa model o kadar az kazandırıyor.** 2 yedekte (`cart-fec-2` ve `rs-2`) fark %10 kayıpta −11 ± 6 ms, %20'de −97 ± 19 ms. CART kadar çerçeve kullanan FEC'te (`rs-equal`) kazanç yalnızca %20'de: −16 ± 9 ms; düşük kayıpta ve RTT 300'de ise hash bedeli kadar (+3-4 ms) geride.
+- **Kısa mesajlarda kazanç küçük.** Bu, B2'nin konuşmalarıdır. %20 kayıpta −23 ± 14 ms, %10 kayıp ve RTT 900'de −8 ± 7 ms; düşük kayıpta mesaj hash'inin bedeli +2 ms; burst 3'te `cart-fec-equal`, `rs-equal`'dan 17 ± 9 ms yavaş. Bu, DENEY_4'ün 5. bölümüyle uyumlu.
+- **Art arda kayıpta kazanç azalıyor.** Uzun mesajlarda burst 3'te −22 ± 12 ms. Burst 6'da fark yok.
+- Bu deneyin ayarları önceden sabitlendi; sonuca bakılarak hiçbir ayar değiştirilmedi. Mesajların hiçbiri ayar aşamasında görülmedi.
 
-## 2. Nasıl üretildi?
+## 2. Ne yapıldı?
 
-Her çerçeve gerçekten gönderilip çözülüyor: 680 rastgele bit (85 B), NB-IoT downlink'in kodlaması ve modülasyonuyla (CRC24A, 1/3 oranlı konvolüsyon kodu, QPSK, 12 subcarrier) Sionna 2.2.1'den geçiyor. Kanal, OpenNTN 2.2.0'ın 3GPP TR 38.811 modeli: uydu 35.786 km'de, 40° yükseklik açısı, 2 GHz. Çözülen çerçevenin CRC'si tutmazsa çerçeve kayıptır.
+**Mesajlar:**
 
-| Hat | Veri hızı | Çerçeve nasıl gönderiliyor? | Çerçeve aralığı |
+| Grup | Kaynak | Mesaj | Uzunluk |
 |---|---|---|---|
-| `fast` | 26 kbps | 4 ms, tek sefer | 26,15 ms |
-| `robust` | 10 kbps | 10 ms'lik blok 4 kez, toplam 40 ms | 68 ms |
+| Kısa | B2 `final`: CAMEL konuşmaları (40) ve uydu IoT konuşmaları (13), 12'şer mesaj | 636 | ortanca 37-55 kelime |
+| Uzun | `data/b2/uzun_final.jsonl`: CAMEL, OASST ve Bitext'ten 150'şer mesaj; deney 2'nin kuralları, yeni ve hiç kullanılmamış | 450 | ortanca 122-153 kelime |
 
-Üç ortam var: açık arazide yürüyen (3 km/sa), açık arazide araçta (50 km/sa), şehirde uyduyu doğrudan görmeyen yürüyen. Her listede 80 ayrı kullanıcı, kullanıcı başına art arda 500 çerçeve var.
+**Model ve hat:**
+- Model: ModernBERT large ve Alperen'in `ParityRecoverer`'ı. CART'ta `recover`, CART + FEC'te `solve` kullanılıyor.
+- Hat: simüle edilmiş uydu hattı, 85 B çerçeve, 26 kbps.
 
-**Sinyal seviyesi (SNR):** bir gönderimde sinyalin gürültüye oranı, dB. Her 10 dB on kat demektir.
+**Yöntemler:**
+- `cart`: digest'li ilk sürüm.
+- Üç CART + FEC yöntemi ve aynı yedek sayılı rakipleri:
+  - `cart-fec` ile `rs-full`: yaklaşık 1 yedek.
+  - `cart-fec-2` ile `rs-2`: 2 yedek.
+  - `cart-fec-equal` ile `rs-equal`: CART kadar çerçeve.
+- `tcp-full`: dolu çerçeveli, yalnızca yeniden isteme.
 
-## 3. Sinyal seviyesine göre kayıp
+**Kanallar ve tekrar:**
+- RTT 600 ms'de kayıpsız, %2, %5, %10 ve %20 bağımsız kayıp, ayrıca %10 kayıpta ortalama burst 3 ve 6. %10 bağımsız kayıp ayrıca RTT 300 ve 900 ms'de de koşuldu.
+- Her ayar 3 seed ile koşuldu (0, 1, 2).
 
-![Sinyal seviyesine göre kayıp](deney_5/kayip_sinyal.png)
+**Koşu ve hesap:**
+- Colab T4'te 234.576 satır üretildi, 932 saniye sürdü.
+- **Eşli fark:** aynı mesaj ve aynı seed için iki yöntemin süre farkı alındı ve ortalaması hesaplandı. %95 aralık 1,96 × standart sapma / √n. Hiçbir ayarda teslim edilmeyen mesaj olmadı, yani hiçbir çift düşmedi.
 
-Gri alan, 3GPP'nin NB-IoT uydu raporundaki GEO downlink değerleri: -10,5 ile -2,2 dB (TR 36.763 V17.0.0, 6.2.2.1; merkez hüzmenin kenarı, 3 dB gölgelenme payı dahil).
+## 3. Uzun mesajlar
 
-- Sönümleme olmadan kayıp 2-3 dB içinde %100'den %1'e iniyor. Sönümlemede ise 10 dB'lik bir aralığa yayılıyor.
-- `fast` hat sönümleme olmadan bile 1 dB'de çerçevelerin %99,8'ini kaybediyor; GEO değerleri bunun altında.
-- `robust` hat açık arazide -2 dB'de %16, -4 dB'de %28, -6 dB'de %43 kaybediyor. Daha çok tekrar kaybı azaltır ama hattı daha da yavaşlatır. Yani kayıp oranı yalnızca kanalın değil, tekrar sayısı seçiminin de sonucu.
+Ortalama tamamlanma süresi (ms) ve yeniden istemeden biten mesaj oranı. Bunlar simülasyon sonuçlarıdır: kanal varsayım, yalnızca modelin süresi T4'te ölçüldü. RTT 600 ms:
 
-## 4. Kayıplar nasıl dağılıyor?
+| Kanal | `cart` | `cart-fec` | `rs-full` | `cart-fec-2` | `rs-2` | `cart-fec-equal` | `rs-equal` | `tcp-full` |
+|---|---|---|---|---|---|---|---|---|
+| kayıpsız | 518 | 436 | 433 | 436 | 433 | 436 | 433 | 433 |
+| %2 | 531 | 441 | 440 | 439 | 436 | 439 | 436 | 499 |
+| %5 | 562 | 458 | 469 | 444 | 443 | 444 | 441 | 608 |
+| %10 | 632 | **498** (%95,1) | 547 (%87,5) | **462** (%99,1) | 473 (%96,7) | 457 (%99,5) | 455 (%99,3) | 779 (%58,1) |
+| %20 | 869 | **691** (%82,1) | 850 (%64,4) | **535** (%95,8) | 631 (%83,3) | **492** (%98,3) | 509 (%95,3) | 1227 (%32,7) |
+| %10, burst 3 | 631 | **569** | 591 | **533** | 549 | 503 | 505 | 657 |
+| %10, burst 6 | 654 | 597 | 592 | 571 | 572 | 547 | 542 | 623 |
 
-| Liste | Kayıp | Ortalama art arda kayıp | Bağımsız olsaydı | Kullanıcıların kaybı, en iyi %10 / ortanca / en kötü %10 |
-|---|---|---|---|---|
-| `fast_rural_3kmh_+10dB` | %8,8 | 4,65 | 1,10 | %0 / %6 / %20 |
-| `fast_rural_50kmh_+10dB` | %6,5 | 1,24 | 1,07 | %0 / %5 / %16 |
-| `robust_rural_3kmh_-4dB` | %27,5 | 4,68 | 1,38 | %1 / %28 / %54 |
-| `robust_rural_3kmh_-2dB` | %16,1 | 3,44 | 1,19 | %0 / %17 / %31 |
-| `robust_urban-nlos_3kmh_+0dB` | %13,7 | 1,67 | 1,16 | %10 / %14 / %17 |
+Eşli fark (CART + FEC eksi aynı yedek sayılı rakip, ms, %95 aralık; 1.350 çift). **Kalın:** aralık sıfırı içermiyor (her iki yönde).
 
-Yavaş hareket edende sinyal birkaç çerçeve boyunca kötü kalıyor. Araçta çabuk değiştiği için kayıplar tek tek geliyor. Hepsi: `deney_5/sonuc_2.txt`.
+| Kanal | `cart-fec` − `rs-full` | `cart-fec-2` − `rs-2` | `cart-fec-equal` − `rs-equal` |
+|---|---|---|---|
+| kayıpsız | **+2,9 ± 0,4** | **+2,9 ± 0,4** | **+2,9 ± 0,4** |
+| %2 | +0,2 ± 2,1 | **+2,9 ± 0,4** | **+2,9 ± 0,4** |
+| %5 | **−11,9 ± 6,6** | **+1,6 ± 1,5** | **+2,8 ± 1,5** |
+| %10 | **−49,1 ± 11,9** | **−11,3 ± 6,2** | +2,0 ± 4,0 |
+| %20 | **−158,4 ± 28,6** | **−96,6 ± 19,0** | **−16,3 ± 9,1** |
+| %10, burst 3 | **−21,8 ± 12,2** | **−15,9 ± 10,0** | −2,3 ± 8,8 |
+| %10, burst 6 | +5,0 ± 16,6 | −0,3 ± 11,3 | +4,6 ± 10,6 |
+| %10, RTT 300 | **−18,0 ± 6,3** | −3,8 ± 3,3 | **+3,8 ± 3,0** |
+| %10, RTT 900 | **−75,5 ± 18,2** | **−21,1 ± 11,0** | +1,8 ± 5,3 |
 
-## 5. Yöntemlere ilk bakış
+- **Kazanç RTT ile büyüyor.** `cart-fec`'in kazancı RTT 300 ms'de −18 ms, 600 ms'de −49 ms, 900 ms'de −76 ms. Bu, kurulumdan neredeyse doğrudan çıkar: model süresi sabit (cache'ten), yeniden istemenin bedeli RTT ile orantılı. Bağımsız bir bulgu değil, kurulumun tutarlı çalıştığının işareti.
+- **Model nadiren çağrılıyor ve çağrıldığında başarılı.** %10 kayıpta `cart-fec`'in 1.350 koşusunun 111'inde model çağrıldı (yedeğin yetmediği durumlar). Bu koşularda denenen 234 bloğun 231'i tamamlandı. Çağrı başına ortalama süre 131 ms (T4).
+- **Kayıpsız ve %2'de +3 ms.** Bu, mesaj hash'inin taşıdığı fazladan baytın çerçeve süresi.
 
-İkinci deneyin 450 uzun mesajı, gerçek model (M1 Pro). Ortalama süre (ms), parantezde yeniden isteyip bekleyen mesaj oranı:
+## 4. Kısa mesajlar (B2 `final`)
 
-| Liste | İlk CART | TCP tarzı | FEC, ~1 yedek | CART + FEC, ~1 yedek | FEC, 2 yedek | CART + FEC, 2 yedek |
-|---|---|---|---|---|---|---|
-| `robust`, açık arazi, %27,5 | 1.892 (%32) | 2.363 (%45) | 2.112 (%37) | 1.804 (%31) | 1.798 (%32) | 1.643 (%25) |
-| `robust`, açık arazi, %16,1 | 1.191 (%14) | 1.143 (%28) | 1.024 (%23) | 1.034 (%17) | 939 (%18) | 925 (%12) |
-| `robust`, şehir, %13,7 | 1.107 (%14) | 1.087 (%43) | 914 (%21) | **850** (%11) | 825 (%12) | **749** (%3) |
-| `fast`, yürüyen, %8,8 | 668 (%9) | 619 (%14) | 599 (%12) | 617 (%8) | 566 (%8) | 554 (%7) |
-| `fast`, araç, %6,5 | 606 (%7) | 604 (%20) | 482 (%6) | 483 (%4) | 456 (%3) | 456 (%1) |
+Eşli fark, ms (1.908 çift; kalın: aralık sıfırı içermiyor):
 
-Kalın: aynı yedekli FEC'ten farkı belirgin.
+| Kanal | `cart-fec` − `rs-full` | `cart-fec-2` − `rs-2` | `cart-fec-equal` − `rs-equal` |
+|---|---|---|---|
+| kayıpsız | **+2,0 ± 0,3** | **+2,0 ± 0,3** | **+2,0 ± 0,3** |
+| %2 | **+2,1 ± 0,3** | **+2,1 ± 0,3** | **+2,1 ± 0,3** |
+| %5 | +1,2 ± 1,5 | **+2,1 ± 0,3** | **+2,2 ± 1,0** |
+| %10 | −1,5 ± 5,1 | −0,8 ± 4,4 | **+4,4 ± 3,8** |
+| %20 | **−22,5 ± 14,4** | **−16,3 ± 8,8** | +2,6 ± 9,5 |
+| %10, burst 3 | +1,4 ± 14,9 | −0,7 ± 8,6 | **+16,9 ± 9,3** |
+| %10, burst 6 | +5,7 ± 12,4 | +1,0 ± 11,4 | +9,4 ± 11,4 |
+| %10, RTT 300 | −0,1 ± 2,7 | +0,9 ± 2,6 | +1,3 ± 2,1 |
+| %10, RTT 900 | **−7,9 ± 6,7** | −0,3 ± 4,9 | +0,9 ± 5,0 |
 
-| Liste | CART + FEC eksi FEC, ~1 yedek | 2 yedek |
-|---|---|---|
-| `robust`, açık arazi, %27,5 | -190 [-494, +43] | -80 [-244, +93] |
-| `robust`, açık arazi, %16,1 | -17 [-91, +60] | -24 [-87, +40] |
-| `robust`, şehir, %13,7 | **-64 [-98, -31]** | **-76 [-113, -45]** |
-| `fast`, yürüyen, %8,8 | +17 [-10, +56] | -12 [-34, +8] |
-| `fast`, araç, %6,5 | +1 [-9, +13] | -1 [-7, +5] |
+- Kısa mesajda veri paketi az (2-3), bu yüzden yedeğin yetmediği durum çok seyrek. %10 kayıpta model 1.908 koşunun yalnızca 26'sında çağrıldı.
+- **Geçmişin etkisi (ölçüm, `cart-fec`, bütün kanallar):** CAMEL konuşmalarında 1 mesajlık geçmişle model çağrılarında blokların %67'si kurtarıldı (24 blok, yalnızca 5 farklı mesajdan), 3 ve daha fazla mesajlık geçmişle %100. Geçmiş uzunluğu konuşmadaki sırayla karışıyor (1 mesajlık geçmiş her zaman konuşmanın 2. mesajı). Yalnızca eğilim olarak okunmalı. IoT'de belirgin bir eğilim yok (%79-100).
 
-- **Neden Deney 4'teki kadar iyi değil?** Olası açıklama: kayıplar üst üste gelince mesaj ya hiç kayıp görmüyor ya da paketlerinin çoğunu kaybediyor. İlkinde modele iş düşmüyor, ikincisinde tahmin edilecek pay çok büyük. Model, bir iki fazla kayıpta işe yarıyor. Bu açıklama ayrıca ölçülmedi.
-- CART + FEC dört listede ilk CART'tan belirgin hızlı (51-257 ms); %27,5 kayıpta fark belirsiz.
-- %27,5 kayıpta bazı mesajlar hiç ulaşmadı (6-12 tane, CART + FEC'te 12, FEC'te 8). Ortalamaya girmiyorlar; bu satıra dikkatli bakılmalı.
+## 5. Nerede işe yarıyor, nerede yaramıyor?
 
-## 6. Doğrulama
+- **İşe yarıyor:** uzun mesaj, %5 ve üstü kayıp, yedek sayısı kısıtlı (1-2), RTT uzun. Proje, uydu IoT senaryosu için tam olarak bunu öngörüyordu.
+- **Yaramıyor:**
+  - **Kısa mesaj.** Kazanç yalnızca %20 kayıpta (−23 ms) ve RTT 900'de (−8 ms); burst 3'te `cart-fec-equal` 17 ms geride.
+  - **Düşük kayıp.** Fark yok, üstüne +2-3 ms hash bedeli var.
+  - **Bol yedek (`rs-equal`).** Yalnızca %20 kayıpta 16 ms kazanç var.
+  - **Uzun burst (6).** Fark yok.
+- **İlk CART (`cart`) her kanalda CART + FEC'ten yavaş.** %10 kayıpta uzun mesajlarda 632 ms, `cart-fec`'te 498 ms. Bu, ana yöntem kararını destekliyor (`KARARLAR.md` 11. bölüm).
 
-- Viterbi çözücü: bilinen 1/2 oranlı K=7 kodda bit hata oranı, 3 dB'de 3,5 × 10⁻⁴; birleşim sınırıyla uyumlu.
-- `robust` hat çerçeveye 10 kat enerji harcıyor, yani beklenen fark 10 dB. Ölçülen: %10 kayıp noktaları arasında yaklaşık 10,4 dB.
-- `tests/test_satellite.py`: her liste baştan sona dolu çerçevelerle simülatörden geçirildi, kayıp sayısı birebir aynı.
+## 6. Sınırlar
 
-## 7. Sınırlar
+- **Kanallar varsayım.** Kayıp oranları ve burst modeli (Gilbert-Elliott) varsayımdır. Gerçekçi kayıplarla sonuç DENEY_6'da (Sionna) gelecek.
+- **Tek model, tek makine.** Model süresi T4'te ölçülüp cache'lendi. Demo Mac'inde model yaklaşık 7 kat yavaş (B8). Bu, kazancı RTT'ye göre küçültür ama ortadan kaldırmaz.
+- **Çerçeve boyutu tek.** Yalnızca 85 B çerçeve ve 26 kbps denendi. 125 B ve 317 B çerçevelerde (`KARARLAR.md` 8. bölüm) mesaj daha az pakete bölünür ve kazanç küçülebilir.
+- **Uzun mesajlarda geçmiş sabit.** Uzun mesajların geçmiş uzunluğu kaynağa göre sabit: CAMEL'de 10, OASST'de neredeyse hep 3 (150'nin 147'si), Bitext'te 1. Bu yüzden `uzun/7_recovery_vs_history.png` geçmişin etkisini göstermez. Geçmişin etkisi için 4. bölüme bakılmalı.
+- **Seed sayısı.** 3 seed kullanıldı. Aralıklar mesaj ve seed çiftleri üzerinden hesaplandı; aynı mesajın 3 koşusu bağımsız sayıldı. İncelemede önce seed'ler mesaj başına ortalanıp aralık yeniden hesaplandı: %10'da ±11,9 yerine ±12,3, %20'de ±28,6 yerine ±27,7, RTT 900'de ±18,2 yerine ±19,3; hiçbir sonuç yön değiştirmedi (yalnızca uzun mesajlarda %5 `cart-fec-2` +1,6 sıfıra değdi).
+- **Çoklu karşılaştırma.** Her grupta 27 aralık var; %95'te bunların 1-2'si şans eseri sıfırı dışarıda bırakabilir. Aralığın yarısına yakın kalan sonuçlar (ör. +1,6 ± 1,5, +3,8 ± 3,0, −7,9 ± 6,7, +16,9 ± 9,3) zayıf sayılmalı. Ana sonuçlar (uzun mesajda %10 ve %20 kayıp, RTT eğilimi) bundan etkilenmez.
 
-- Alıcı kanalı kusursuz biliyor, kontrol kanalı hiç hata yapmıyor, girişim yok. Gerçek kayıp daha yüksek olur.
-- Gölgelenme ayrıca eklenmedi; sinyal seviyesi onun yerine değiştirildi.
-- Cevap yönü (ACK, NACK) aynı listenin başka bir yerini kullanıyor; uplink ayrıca simüle edilmedi.
-- 680 bit için 4 ve 10 subframe, srsRAN kodunun TS 36.213 v13.2.0'dan aktardığı downlink tablosundan; standardın kendi metnine bakılmadı. Hat hızlarının kontrol mesajları ve boşluklar dahil bu çerçeve aralıklarına denk geldiği varsayım.
-- OpenNTN düz dünya geometrisi kullanıyor (uzaklık 55.673 km çıkıyor). Yol kaybı kapalı olduğu için sonuca etkisi yok.
-- 5. bölüm ilk bakıştır: tek kanal çekilişi, yöntem ayarları aynı mesajlarla seçildi. Final raporuna ana deneylerin sayıları girer.
+## 7. Dosyalar
 
-## 8. Dosyalar ve tekrar üretme
-
-Üretici `src/cart/sim/sionna_traces.py`, okuyucu `src/cart/sim/satellite.py`, listeler `data/sionna/`. Colab gerekmedi; M1 Pro'da yaklaşık 15 dakika sürdü.
-
-```bash
-python3.12 -m venv sionna-env && sionna-env/bin/pip install "sionna-no-rt>=2.0.1,<3" matplotlib
-sionna-env/bin/pip install --no-deps openntn
-PYTHONPATH=src sionna-env/bin/python -m cart.sim.sionna_traces data/sionna > docs/deneyler/deney_5/sonuc_1.csv
-```
-
-`deney_5/sonuc_1.csv` (sinyal seviyesi ve kayıp), `deney_5/2_listeler.py` (grafik ve 4. bölüm, çıktısı `sonuc_2.txt`), `deney_5/3_yontemler.py` (5. bölüm, çıktısı `sonuc_3.txt`).
+- **Kod:**
+  - `deney_5/1_ana_deney.py`: Colab'da koşulan betik. Çıktısı `satirlar.csv.gz`, her (mesaj, yöntem, kanal, seed) bir satır. Süre `sonuc_1.txt`'de.
+  - `deney_5/2_ozet.py`: tablolar. Çıktısı `sonuc_2.txt`.
+- **Grafikler:** `deney_5/kisa/` ve `deney_5/uzun/`, B7'nin 9 grafiği. Komut: `python -m cart.analysis.figures satirlar.csv cikti/ --source agent,free,support` (kısa grup için `--source camel,iot`).
+- **Uzun mesajlar:** `data/b2/uzun_final.jsonl`, seçim kodu `cart.recovery.long_messages`.

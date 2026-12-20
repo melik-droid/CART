@@ -1,30 +1,45 @@
-list                                 loss  burst if indep.  P(l|l) longest  loss of terminals, 10/50/90 %
-fast_rural_3kmh_+2dB                64.0%  12.22      2.78   92.0%     500  37.7% / 66.2% / 92.0%
-fast_rural_3kmh_+4dB                41.2%   8.46      1.70   88.4%     175  11.9% / 43.0% / 75.4%
-fast_rural_3kmh_+6dB                25.0%   6.91      1.33   85.8%      91  1.3% / 21.8% / 53.9%
-fast_rural_3kmh_+8dB                15.1%   5.63      1.18   82.5%      62  0.0% / 12.4% / 34.3%
-fast_rural_3kmh_+10dB                8.8%   4.65      1.10   78.7%      52  0.0% / 6.1% / 20.0%
-fast_rural_3kmh_+12dB                5.2%   3.92      1.05   74.7%      23  0.0% / 3.1% / 13.5%
-fast_rural_50kmh_+2dB               65.0%   3.84      2.86   74.1%     328  37.0% / 68.2% / 87.0%
-fast_rural_50kmh_+4dB               39.6%   2.22      1.66   55.1%      44  13.2% / 38.6% / 64.8%
-fast_rural_50kmh_+6dB               21.6%   1.64      1.28   39.0%      16  3.1% / 18.9% / 42.6%
-fast_rural_50kmh_+8dB               11.7%   1.36      1.13   26.5%       9  0.4% / 10.1% / 25.9%
-fast_rural_50kmh_+10dB               6.5%   1.24      1.07   19.5%       7  0.0% / 4.9% / 15.6%
-fast_rural_50kmh_+12dB               3.7%   1.16      1.04   13.5%       5  0.0% / 2.0% / 9.4%
-fast_urban-nlos_3kmh_+6dB           36.0%   5.37      1.56   81.6%      83  29.7% / 35.4% / 43.7%
-fast_urban-nlos_3kmh_+9dB           20.5%   3.63      1.26   72.7%      47  15.4% / 20.1% / 26.2%
-fast_urban-nlos_3kmh_+12dB          10.8%   2.63      1.12   62.1%      25  7.2% / 10.4% / 14.2%
-fast_urban-nlos_3kmh_+15dB           5.5%   1.97      1.06   49.4%      12  3.4% / 5.2% / 8.1%
-fast_urban-nlos_3kmh_+18dB           2.7%   1.53      1.03   34.6%      10  1.6% / 2.6% / 4.0%
-robust_rural_3kmh_-8dB              61.8%   9.48      2.61   89.6%     500  19.3% / 65.2% / 91.3%
-robust_rural_3kmh_-6dB              43.1%   6.44      1.76   84.6%     230  5.2% / 42.4% / 73.6%
-robust_rural_3kmh_-4dB              27.5%   4.68      1.38   78.8%      95  1.1% / 27.9% / 53.6%
-robust_rural_3kmh_-2dB              16.1%   3.44      1.19   71.1%      38  0.2% / 16.9% / 31.3%
-robust_rural_3kmh_+0dB               9.2%   2.73      1.10   63.6%      23  0.0% / 9.4% / 18.7%
-robust_rural_3kmh_+2dB               5.4%   2.24      1.06   55.6%      19  0.0% / 4.8% / 11.9%
-robust_urban-nlos_3kmh_-4dB         32.1%   2.49      1.47   59.9%      35  26.8% / 31.9% / 38.6%
-robust_urban-nlos_3kmh_-2dB         21.3%   1.99      1.27   49.8%      22  16.9% / 21.4% / 25.8%
-robust_urban-nlos_3kmh_+0dB         13.7%   1.67      1.16   40.2%      14  9.8% / 14.1% / 17.4%
-robust_urban-nlos_3kmh_+2dB          8.2%   1.44      1.09   30.6%      13  5.2% / 8.2% / 10.8%
-robust_urban-nlos_3kmh_+4dB          4.9%   1.32      1.05   24.4%       8  2.6% / 5.0% / 7.0%
-robust_urban-nlos_3kmh_+6dB          2.9%   1.20      1.03   17.0%       8  1.2% / 3.0% / 4.6%
+234576 rows, recovery ['modernbert-large'], seeds [0, 1, 2]
+
+=== kisa: 636 messages, sources ['camel', 'iot']
+channel (loss, burst, rtt) | mean ms per method | finished without waiting (%)
+(0, 0, 600) | cart 402/100.0  cart-fec 364/100.0  rs-full 362/100.0  cart-fec-2 364/100.0  rs-2 362/100.0  cart-fec-equal 364/100.0  rs-equal 362/100.0  tcp-full 362/100.0
+(0.02, 0, 600) | cart 423/97.9  cart-fec 365/99.9  rs-full 363/99.9  cart-fec-2 365/100.0  rs-2 363/100.0  cart-fec-equal 365/100.0  rs-equal 363/100.0  tcp-full 389/96.0
+(0.05, 0, 600) | cart 453/95.0  cart-fec 372/99.4  rs-full 371/99.1  cart-fec-2 367/99.9  rs-2 365/99.9  cart-fec-equal 368/99.8  rs-equal 366/99.8  tcp-full 440/90.3
+(0.1, 0, 600) | cart 513/89.7  cart-fec 395/97.4  rs-full 397/96.4  cart-fec-2 376/99.5  rs-2 377/99.1  cart-fec-equal 381/99.1  rs-equal 377/99.0  tcp-full 531/80.6
+(0.2, 0, 600) | cart 704/77.6  cart-fec 493/89.9  rs-full 515/86.6  cart-fec-2 418/96.9  rs-2 435/94.7  cart-fec-equal 431/95.8  rs-equal 428/95.2  tcp-full 791/63.4
+(0.1, 3, 600) | cart 518/91.2  cart-fec 466/92.5  rs-full 465/91.1  cart-fec-2 431/94.7  rs-2 432/93.7  cart-fec-equal 441/94.7  rs-equal 424/94.3  tcp-full 508/86.9
+(0.1, 6, 600) | cart 523/91.4  cart-fec 489/91.8  rs-full 483/91.0  cart-fec-2 465/93.0  rs-2 464/92.7  cart-fec-equal 468/93.4  rs-equal 458/92.8  tcp-full 513/88.8
+(0.1, 0, 300) | cart 326/89.7  cart-fec 235/97.4  rs-full 235/96.4  cart-fec-2 224/99.5  rs-2 223/99.1  cart-fec-equal 226/99.1  rs-equal 224/99.0  tcp-full 307/80.6
+(0.1, 0, 900) | cart 714/89.7  cart-fec 555/97.5  rs-full 563/96.4  cart-fec-2 529/99.5  rs-2 529/99.1  cart-fec-equal 535/99.1  rs-equal 534/99.0  tcp-full 747/80.6
+paired: CART + FEC minus rival, ms (95% half width) [pairs, dropped]
+(0, 0, 600) | cart-fec-rs-full +2.0 ± 0.3 [1908, 0]  cart-fec-2-rs-2 +2.0 ± 0.3 [1908, 0]  cart-fec-equal-rs-equal +2.0 ± 0.3 [1908, 0]
+(0.02, 0, 600) | cart-fec-rs-full +2.1 ± 0.3 [1908, 0]  cart-fec-2-rs-2 +2.1 ± 0.3 [1908, 0]  cart-fec-equal-rs-equal +2.1 ± 0.3 [1908, 0]
+(0.05, 0, 600) | cart-fec-rs-full +1.2 ± 1.5 [1908, 0]  cart-fec-2-rs-2 +2.1 ± 0.3 [1908, 0]  cart-fec-equal-rs-equal +2.2 ± 1.0 [1908, 0]
+(0.1, 0, 600) | cart-fec-rs-full -1.5 ± 5.1 [1908, 0]  cart-fec-2-rs-2 -0.8 ± 4.4 [1908, 0]  cart-fec-equal-rs-equal +4.4 ± 3.8 [1908, 0]
+(0.2, 0, 600) | cart-fec-rs-full -22.5 ± 14.4 [1908, 0]  cart-fec-2-rs-2 -16.3 ± 8.8 [1908, 0]  cart-fec-equal-rs-equal +2.6 ± 9.5 [1908, 0]
+(0.1, 3, 600) | cart-fec-rs-full +1.4 ± 14.9 [1908, 0]  cart-fec-2-rs-2 -0.7 ± 8.6 [1908, 0]  cart-fec-equal-rs-equal +16.9 ± 9.3 [1908, 0]
+(0.1, 6, 600) | cart-fec-rs-full +5.7 ± 12.4 [1908, 0]  cart-fec-2-rs-2 +1.0 ± 11.4 [1908, 0]  cart-fec-equal-rs-equal +9.4 ± 11.4 [1908, 0]
+(0.1, 0, 300) | cart-fec-rs-full -0.1 ± 2.7 [1908, 0]  cart-fec-2-rs-2 +0.9 ± 2.6 [1908, 0]  cart-fec-equal-rs-equal +1.3 ± 2.1 [1908, 0]
+(0.1, 0, 900) | cart-fec-rs-full -7.9 ± 6.7 [1908, 0]  cart-fec-2-rs-2 -0.3 ± 4.9 [1908, 0]  cart-fec-equal-rs-equal +0.9 ± 5.0 [1908, 0]
+
+=== uzun: 450 messages, sources ['agent', 'free', 'support']
+channel (loss, burst, rtt) | mean ms per method | finished without waiting (%)
+(0, 0, 600) | cart 518/100.0  cart-fec 436/100.0  rs-full 433/100.0  cart-fec-2 436/100.0  rs-2 433/100.0  cart-fec-equal 436/100.0  rs-equal 433/100.0  tcp-full 433/100.0
+(0.02, 0, 600) | cart 531/99.1  cart-fec 441/99.8  rs-full 440/99.3  cart-fec-2 439/100.0  rs-2 436/100.0  cart-fec-equal 439/100.0  rs-equal 436/100.0  tcp-full 499/90.1
+(0.05, 0, 600) | cart 562/96.1  cart-fec 458/98.2  rs-full 469/96.0  cart-fec-2 444/99.9  rs-2 443/99.6  cart-fec-equal 444/99.9  rs-equal 441/99.9  tcp-full 608/75.9
+(0.1, 0, 600) | cart 632/89.5  cart-fec 498/95.1  rs-full 547/87.5  cart-fec-2 462/99.1  rs-2 473/96.7  cart-fec-equal 457/99.5  rs-equal 455/99.3  tcp-full 779/58.1
+(0.2, 0, 600) | cart 869/71.6  cart-fec 691/82.1  rs-full 850/64.4  cart-fec-2 535/95.8  rs-2 631/83.3  cart-fec-equal 492/98.3  rs-equal 509/95.3  tcp-full 1227/32.7
+(0.1, 3, 600) | cart 631/90.4  cart-fec 569/89.3  rs-full 591/83.5  cart-fec-2 533/93.0  rs-2 549/88.6  cart-fec-equal 503/96.1  rs-equal 505/93.6  tcp-full 657/76.7
+(0.1, 6, 600) | cart 654/90.7  cart-fec 597/89.7  rs-full 592/86.6  cart-fec-2 571/91.1  rs-2 572/88.8  cart-fec-equal 547/93.6  rs-equal 542/92.1  tcp-full 623/84.3
+(0.1, 0, 300) | cart 447/89.5  cart-fec 331/95.1  rs-full 349/87.5  cart-fec-2 309/99.1  rs-2 313/96.7  cart-fec-equal 306/99.5  rs-equal 302/99.3  tcp-full 470/58.1
+(0.1, 0, 900) | cart 833/89.5  cart-fec 672/95.1  rs-full 747/87.5  cart-fec-2 616/99.1  rs-2 637/96.7  cart-fec-equal 610/99.5  rs-equal 608/99.3  tcp-full 1098/58.1
+paired: CART + FEC minus rival, ms (95% half width) [pairs, dropped]
+(0, 0, 600) | cart-fec-rs-full +2.9 ± 0.4 [1350, 0]  cart-fec-2-rs-2 +2.9 ± 0.4 [1350, 0]  cart-fec-equal-rs-equal +2.9 ± 0.4 [1350, 0]
+(0.02, 0, 600) | cart-fec-rs-full +0.2 ± 2.1 [1350, 0]  cart-fec-2-rs-2 +2.9 ± 0.4 [1350, 0]  cart-fec-equal-rs-equal +2.9 ± 0.4 [1350, 0]
+(0.05, 0, 600) | cart-fec-rs-full -11.9 ± 6.6 [1350, 0]  cart-fec-2-rs-2 +1.6 ± 1.5 [1350, 0]  cart-fec-equal-rs-equal +2.8 ± 1.5 [1350, 0]
+(0.1, 0, 600) | cart-fec-rs-full -49.1 ± 11.9 [1350, 0]  cart-fec-2-rs-2 -11.3 ± 6.2 [1350, 0]  cart-fec-equal-rs-equal +2.0 ± 4.0 [1350, 0]
+(0.2, 0, 600) | cart-fec-rs-full -158.4 ± 28.6 [1350, 0]  cart-fec-2-rs-2 -96.6 ± 19.0 [1350, 0]  cart-fec-equal-rs-equal -16.3 ± 9.1 [1350, 0]
+(0.1, 3, 600) | cart-fec-rs-full -21.8 ± 12.2 [1350, 0]  cart-fec-2-rs-2 -15.9 ± 10.0 [1350, 0]  cart-fec-equal-rs-equal -2.3 ± 8.8 [1350, 0]
+(0.1, 6, 600) | cart-fec-rs-full +5.0 ± 16.6 [1350, 0]  cart-fec-2-rs-2 -0.3 ± 11.3 [1350, 0]  cart-fec-equal-rs-equal +4.6 ± 10.6 [1350, 0]
+(0.1, 0, 300) | cart-fec-rs-full -18.0 ± 6.3 [1350, 0]  cart-fec-2-rs-2 -3.8 ± 3.3 [1350, 0]  cart-fec-equal-rs-equal +3.8 ± 3.0 [1350, 0]
+(0.1, 0, 900) | cart-fec-rs-full -75.5 ± 18.2 [1350, 0]  cart-fec-2-rs-2 -21.1 ± 11.0 [1350, 0]  cart-fec-equal-rs-equal +1.8 ± 5.3 [1350, 0]
