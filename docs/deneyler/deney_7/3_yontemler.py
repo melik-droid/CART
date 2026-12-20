@@ -1,4 +1,4 @@
-"""Deney 5: first look at the methods on Sionna losses, long messages, real model.
+"""Deney 7: first look at the methods on Sionna losses, long messages, real model.
 
     python 3_yontemler.py lm.sqlite
 
