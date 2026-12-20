@@ -32,7 +32,7 @@ Durumlar: ⬜ başlamadı · 🔄 sürüyor · ✅ bitti · ⛔ bekliyor
 | 5 | A5. Ölçüm kaydı | A3 | ✅ |
 | 6 | A4. Rakipler: TCP tarzı, FEC, tek büyük paket | A3 | ✅ |
 | 7 | A7. CART + FEC | A4 | ✅ |
-| 8 | A6. Sionna kayıp listeleri. **Zorunlu, kesilemez:** 30 puanlık bonusun parçası | A1 | ⬜ |
+| 8 | A6. Sionna kayıp listeleri. **Zorunlu, kesilemez:** 30 puanlık bonusun parçası | A1 | ✅ |
 
 ## Melik (B)
 
@@ -54,6 +54,7 @@ Alperen'in bitirdiği işlerden çıkan ve bu işleri etkileyen bilgiler. İş b
 |---|---|
 | B7 | Başlayabilir. Veri her mesaja bir satırlık CSV; sütunların anlamı `src/cart/sim/experiment.py` içindeki `Record` sınıfında. Örnek dosya: `python -m cart.sim.experiment ornek.csv`. `recovery` sütunu `fake` ile başlayan satırlar sonuç sayılmaz. |
 | B7 | Yöntem adları (`method` sütunu): `cart`, `tcp-small`, `tcp-full`, `one-packet`, `xor-small`, `xor-full`, `rs-small`, `rs-full`, `rs-equal`. Anlamları `src/cart/baselines/methods.py` içinde. |
+| B7 | Sionna kayıplarıyla koşulan satırlarda `channel` sütunu liste adıdır, örneğin `robust_rural_3kmh_-2dB` (hat, ortam, hız, sinyal seviyesi). Sinyal seviyesi ayrı sütun değil, addan okunur. Veri hızı listeye göre değişir (`rate_bps` 26.000 veya 10.000); iki hattın süreleri aynı grafikte ortalanmamalı. Listeler [data/README.md](../data/README.md) içinde anlatılıyor. |
 | B8 | Demo için hazır örnek: yarısı eksik bir mesaj ve tamamlanmış hali, [SUNUM.md](SUNUM.md) 3. bölüm. |
 | B7 | A7 ile gelen yöntemler: `cart-fec`, `cart-fec-2`, `cart-fec-equal`. Aynı yedek sayılı rakipleri sırasıyla `rs-full`, `rs-2`, `rs-equal`; grafiklerde bu çiftler yan yana gösterilmeli. Gerçek modelli örnek veri: `docs/deneyler/deney_4/satirlar.csv.gz`. |
 | B4, B5 | CART + FEC, `MaskedLM.predict` ve `LMRecoverer`'ı değiştirmeden kullanıyor: `ParityRecoverer` (`src/cart/baselines/solver.py`) `LMRecoverer`'dan türer ve `solve` ekler. `interface.py` değişmedi. `predict` veya `LMRecoverer.__init__` değişirse `tests/test_hybrid.py` koşulmalı. |
@@ -83,8 +84,9 @@ Alperen'in bitirdiği işlerden çıkan ve bu işleri etkileyen bilgiler. İş b
 
 Cevaplanınca buradan silinir; sonuç bir kararsa `KARARLAR.md` dosyasına yazılır.
 
-- **Projenin ana yöntemi CART + FEC mi olsun?** Digest'li CART %20'ye kadar bağımsız kayıpta FEC'ten yavaş, yalnızca %30 burst'te 1 yedekli FEC'i belirgin geçiyor; CART + FEC uzun mesajda ve %10 üstü kayıpta FEC'ten hızlı ([DENEY_4.md](deneyler/DENEY_4.md)). Öneri (Alperen'in ajanı): evet; digest'li CART ilk sürüm olarak raporda ve karşılaştırmalarda kalsın. Alperen ve Melik birlikte karar verecek.
-- Uydu çerçeve boyutu (85 B): 680 bit, srsRAN kodunun TS 36.213 Tablo 16.5.1.2-2'den (v13.2.0) aktardığı NB-IoT uplink blok boyutları arasında var. Standardın kendi metninden henüz bakılmadı.
+- **Projenin ana yöntemi CART + FEC mi olsun?** Digest'li CART %20'ye kadar bağımsız kayıpta FEC'ten yavaş, yalnızca %30 burst'te 1 yedekli FEC'i belirgin geçiyor; CART + FEC uzun mesajda ve %10 üstü bağımsız kayıpta FEC'ten hızlı ([DENEY_4.md](deneyler/DENEY_4.md)). Sionna kayıplarında ise 5 listenin yalnızca 1'inde belirgin hızlı, ama hepsinde daha az mesaj yeniden istiyor ([DENEY_5.md](deneyler/DENEY_5.md) 5. bölüm). Öneri (Alperen'in ajanı): evet; digest'li CART ilk sürüm olarak raporda ve karşılaştırmalarda kalsın. Alperen ve Melik birlikte karar verecek.
+- **Ana deneyler hangi hatla yapılsın?** Karardaki 26 kbps, 3GPP'nin GEO sinyal seviyelerinde (-10,5 ile -2,2 dB) çalışmıyor; 10 kbps'lik, 4 tekrarlı hat üst kısmında çalışıyor ([DENEY_5.md](deneyler/DENEY_5.md) 3. bölüm). Öneri (Alperen'in ajanı): ana sonuçlar 10 kbps (`robust`) listeleriyle, 26 kbps iyi sinyal örneği olarak ikinci sırada. Alperen ve Melik birlikte karar verecek.
+- Uydu çerçeve boyutu (85 B): 680 bit, srsRAN kodunun TS 36.213'ten (v13.2.0) aktardığı NB-IoT uplink ve downlink blok boyutları arasında var. Standardın kendi metninden henüz bakılmadı.
 
 ## Günlük
 
@@ -92,6 +94,7 @@ En yeni kayıt en üstte.
 
 | Tarih | Kim | Ne oldu? |
 |---|---|---|
+| 20 Aralık 2026 | Alperen | A6 bitti: Sionna 2 ve OpenNTN ile 29 uydu kayıp listesi (`data/sionna/`), simülatör `load_trace` ile okuyor ([DENEY_5.md](deneyler/DENEY_5.md)). Kayıplar art arda geliyor; 26 kbps GEO sinyal seviyesinde çalışmıyor. A'nın tek başına yapacağı iş kalmadı. |
 | 20 Aralık 2026 | Alperen | A7 bitti: CART + FEC, gerçek modelle ölçüldü ([DENEY_4.md](deneyler/DENEY_4.md)). Uzun mesajda %10 ve üstü kayıpta aynı yedekli FEC'ten hızlı (%10'da 505 ve 535 ms); kısa ve ilk mesajlarda kazanç yok. A7, A6'nın önüne alındı; A6 (Sionna) zorunlu ve sırada. |
 | 19 Aralık 2026 | Alperen | A4 bitti: 8 rakip `src/cart/baselines/` içinde. Sahte LM ile ilk karşılaştırma: CART %5 ve üstü kayıpta TCP tarzından hızlı, FEC'ten yavaş. |
 | 19 Aralık 2026 | Melik | B2 bitti: `data/b2/conversations.jsonl`, 80 konuşma × 12 mesaj (CAMEL'den 60, elle yazılmış 20 JSON'lu uydu IoT), `tune` ve `final` bölümleri. Yükleyici: `cart.recovery.dataset.load_messages`. CAMEL mesajlarının %18'i tek pakete sığıyor. |

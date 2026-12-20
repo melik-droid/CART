@@ -59,7 +59,7 @@ Sorumluluk: mesajın paketlere bölünmesinden karşı tarafta tamamlanmasına k
 - Sionna 2 ve OpenNTN ile GEO uydu kanalı; farklı sinyal seviyelerinde çerçeve kaybı.
 - Çıktı: zaman sırasıyla "geldi / kayboldu" listesi ve sinyal seviyesine göre kayıp oranı grafiği.
 - Mac'te sorun çıkarsa Colab'de üretilir.
-- **Bitti sayılır:** simülatör listeleri okuyor, listedeki kayıp oranı Sionna'nın verdiği oranla aynı.
+- **Bitti sayılır:** simülatör listeleri okuyor, listedeki kayıp oranı Sionna'nın verdiği oranla aynı. Sonuç: [DENEY_5.md](deneyler/DENEY_5.md).
 
 ### A7. CART + FEC
 - İlk kayıpları yedek paket, kalanları LM kurtarır. Tasarım: [KARARLAR.md](KARARLAR.md) 11. bölüm.

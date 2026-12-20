@@ -26,6 +26,13 @@ Ana deneylerin konuşmaları (B2). Tasarım ve istatistik: `docs/GOREV_DAGILIMI.
 
 - `camel` konuşmaları [CAMEL AI Society](https://huggingface.co/datasets/camel-ai/ai_society) veri setinden (CC BY-NC 4.0, aşağıdaki tablo). En az 12 mesajlı ve ilk 12 mesajı ASCII olan konuşmalardan `random.Random(476)` ile 60 tanesi seçildi, ilk 12 mesajı alındı, boşluklar teke indirildi.
 
+## `sionna/`
+
+Uydu kanalı kayıp listeleri (A6), Sionna 2 ve OpenNTN ile üretildi. Nasıl: [DENEY_5.md](../docs/deneyler/DENEY_5.md).
+
+- Dosya adı `hat_ortam_hız_sinyal.txt`. Baştaki `#` satırları ayarlar, sonrası zaman sırasıyla çerçeveler: `1` kayboldu, `0` geldi.
+- Kullanım: `channel, link = load_trace("data/sionna/robust_rural_3kmh_-2dB.txt")` (`cart.sim.satellite`), ikisi birlikte `run(...)`'a verilir. Sionna kurulu olması gerekmez.
+
 ## `exact_etiketli.jsonl`
 
 B3'ün (exact tespiti) ölçüm seti, 100 mesaj. Her satır: `src`, `text`, `exact` (metinde exact olması gereken farklı alt metinler; her bağımsız geçişi sayılır). Etiketler kurala bakılmadan, metin okunarak kondu.
