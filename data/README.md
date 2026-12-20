@@ -24,6 +24,8 @@ Ana deneylerin konuşmaları (B2). Tasarım ve istatistik: `docs/GOREV_DAGILIMI.
 | `conversations.jsonl` | 80 konuşma × 12 mesaj. Her satır: `id`, `src` (`camel` veya `iot`), `split` (`tune` veya `final`), `messages`. Kurulum: `uv run --extra dev --with huggingface_hub python -m cart.recovery.build_dataset data/b2/conversations.jsonl data/b2/iot.jsonl` |
 | `iot.jsonl` | 20 uydu IoT konuşması (`scenario`, `messages`). Bu proje için Claude tarafından yazıldı (19 Aralık 2026); senaryolar, isimler ve değerler kurgudur. Depoda henüz bir lisans dosyası yok; lisansını ekip belirleyecek. Raporda "LLM ile yazıldı" diye belirtilmeli. |
 
+| `uzun_final.jsonl` | Ana deneyin (DENEY_5) uzun mesajları: 450 mesaj, `agent` (CAMEL), `free` (OASST), `support` (Bitext) kaynaklarından 150'şer. Her satır: `id`, `src`, `text`, `history` (en fazla 10 önceki mesaj; Bitext'te müşterinin sorusu). Kurulum: `uv run --extra dev --with datasets --with huggingface_hub python -m cart.recovery.long_messages data/b2/uzun_final.jsonl` (iki kurulum birebir aynı). Deney 2'nin kuralları (100-200 kelime, ASCII), `random.Random(2026)`; `deney_2/items.json` ve B2'deki hiçbir mesaj alınmadı, ayar aşamasında görülmedi. Lisanslar aşağıdaki tablodaki üç kaynağınki. |
+
 - `camel` konuşmaları [CAMEL AI Society](https://huggingface.co/datasets/camel-ai/ai_society) veri setinden (CC BY-NC 4.0, aşağıdaki tablo). En az 12 mesajlı ve ilk 12 mesajı ASCII olan konuşmalardan `random.Random(476)` ile 60 tanesi seçildi, ilk 12 mesajı alındı, boşluklar teke indirildi.
 
 ## `b7/`
