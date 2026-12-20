@@ -18,7 +18,7 @@ Son güncelleme: 19 Aralık 2026. Görev dağılımı: [GOREV_DAGILIMI.md](GOREV
 | 6 | Link senaryosu | Ana: uydu IoT. Karşı örnek: genel kablosuz | |
 | 7 | Paketleme | Kelime yerine token dağıtılır, pakete token numarası (2 B) konur; 8 token'lık bloklar geniş adımlı sırayla, pakete 3 blok olacak şekilde gönderilir; exact paketler iki kez gider | |
 | 8 | Kayıp kaynağı | Sionna kayıp listesini önceden üretir | |
-| 9 | CART + FEC | Önce yedek paket, yetmezse LM; tahmini digest yerine yedek paket ve mesaj hash'i doğrular | |
+| 9 | CART + FEC | **Projenin ana yöntemi (20 Aralık 2026).** Önce yedek paket, yetmezse LM; tahmini digest yerine yedek paket ve mesaj hash'i doğrular | |
 
 ### Kullanılan terimler
 - **`p`**: kaybolan bir paketin LM ile tamamen kurtarılma ihtimali.
@@ -290,6 +290,10 @@ Kelime sütunlarında token sayısı alıcıya verilmedi. Yarım kaydırma ilk s
 
 **Karar:** Ana plandadır (17 Aralık 2026'da ek hedef olmaktan çıkarıldı). İlk kayıpları yedek paketler, fazlasını LM karşılar. 20 Aralık 2026'da yapıldı ve gerçek modelle ölçüldü: [DENEY_4.md](deneyler/DENEY_4.md).
 
+**Ana deneyin mesajları (karar, 20 Aralık 2026, Melik):** B2 `final` ve ayarda hiç kullanılmamış yeni uzun mesajlar; DENEY_4'ün mesajları ayarda kullanıldığı için son deneye girmez. Tasarım: [GOREV_DAGILIMI.md](GOREV_DAGILIMI.md), "Ana deney, 1. kısım".
+
+**Projenin ana yöntemi CART + FEC'tir (karar, 20 Aralık 2026, Alperen ve Melik).** Neden: digest'li CART her kanalda FEC'ten yavaş kaldı; CART + FEC uzun mesajda ve %10 ve üstü kayıpta aynı yedek sayılı FEC'i geçti (DENEY_4). Digest'li CART raporda ve sunumda "ilk sürüm" olarak, karşılaştırmalarda da yer alır. Bedeli: CART + FEC exact alanları ayrı pakette göndermediği için öneri metnindeki "ID, tarih ve tutar tahmin edilmez" iddiası "doğrulanmadan teslim edilmez" olur; yanlış metni mesaj hash'i engeller.
+
 **Nasıl? (kod: `src/cart/baselines/hybrid.py`, `solver.py`)**
 - Paketler dolu çerçevedir. Mesajın token'ları ve sonunda 8 B'lık mesaj hash'i paketlere sırayla dağıtılır, Reed-Solomon yedekleri eklenir. **Digest, exact paket ve kopya yoktur.**
 - Yedekler yetmezse LM çalışır. Gelen yedekler, kaybolan token'lar arasında denklem verir: biri tahmin edilince ötekiler hesaplanır. Digest'in yaptığı "bu tahmin doğru mu?" kontrolünü böylece ek byte olmadan yedek paket yapar.
@@ -353,7 +357,7 @@ Taramada, tahmini digest ile doğrulayıp tutmazsa NACK'e dönen bir sistem bulu
 1. JSON ve exact alanı bol mesajlar: yalnızca 84 IoT mesajıyla bakıldı (Deney 4).
 2. Digest'i de kaybolan blokların etkisi. Sıklığı simülasyonla bulundu: %10 kayıpta mesajların yaklaşık %5'i. İki paket birden kaybolunca kaybolan blokların %20'sinin digest'i de kayboluyor (B5 ölçümü).
 
-İki paket (6 blok) kaybının kurtarma oranı B5'te ölçüldü: [GOREV_DAGILIMI.md](GOREV_DAGILIMI.md) B5 bölümü. Mac'te (M1 Pro) modelin bir çalıştırması yaklaşık 130 ms sürüyor (Deney 4).
+İki paket (6 blok) kaybının kurtarma oranı B5'te ölçüldü: [GOREV_DAGILIMI.md](GOREV_DAGILIMI.md) B5 bölümü. Mac'te (M1 Pro) modelin bir çalıştırması yaklaşık 130 ms sürüyor (Deney 4). Melik'in Mac'inde (M3) ortanca 189 ms (B8 ölçümü, [GOREV_DAGILIMI.md](GOREV_DAGILIMI.md) B8 bölümü).
 
 ## 16. Açık sorular
 
