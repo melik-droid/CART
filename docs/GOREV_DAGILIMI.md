@@ -212,7 +212,7 @@ Sorumluluk: eksik metnin tahmini, doğrulanması, deney verisi ve sonuçların y
 **Ek: CART + FEC eşleştirmesi (20 Aralık 2026, Melik; ana yöntem kararından sonra):**
 - Ana yöntem `cart-fec`: kalın siyah çizgi, kazanç haritası ve geçmiş grafiği onun üzerinden (`--main`, yoksa `cart`).
 - Grafik 8 (`8_pairs_time_vs_loss`): üç panel, her CART + FEC yöntemi aynı yedek sayılı rakibiyle: `cart-fec`/`rs-full`, `cart-fec-2`/`rs-2`, `cart-fec-equal`/`rs-equal`. Grafik 9 (`9_pairs_gain_map`): her panelde hücre başına yöntem eksi kendi rakibi.
-- Gerçek modelli veri Colab T4'te üretilir: B2 `tune` mesajları (`final`'e dokunulmaz), 9 yöntem (`cart`, üç CART + FEC, `rs-full`, `rs-2`, `rs-equal`, `tcp-full`), kanallar kayıpsız, %2, %5, %10, %20, %10 burst 3 ve 6; %10'da RTT 300 ve 900 de. Ön sonuçtur.
+- Gerçek modelli veri Colab T4'te üretilir: B2 `tune` mesajları (`final`'e dokunulmaz), 8 yöntem (`cart`, üç CART + FEC, `rs-full`, `rs-2`, `rs-equal`, `tcp-full`), kanallar kayıpsız, %2, %5, %10, %20, %10 burst 3 ve 6; %10'da RTT 300 ve 900 de. Ön sonuçtur.
 - **Sonuç (20 Aralık 2026, ön sonuç):** `python -m cart.analysis.colab_data` Colab T4'te 324 `tune` mesajıyla 23.328 satır üretti (69 s); veri `data/b7/onsonuc_tune.csv.gz`. 9 grafik `python -m cart.analysis.figures` ile üretildi. Ortalama süre (ms, RTT 600):
 
   | Kayıp | `cart` | `cart-fec` | `rs-full` | `cart-fec-2` | `rs-2` | `tcp-full` |
@@ -223,8 +223,19 @@ Sorumluluk: eksik metnin tahmini, doğrulanması, deney verisi ve sonuçların y
   | %10, burst 3 | 522 | 459 | **443** | 433 | **418** | 481 |
   | %10, burst 6 | 551 | 492 | **459** | 479 | **454** | 483 |
 
-  - **DENEY_4 ile sıra yalnızca %20'de aynı.** Bu mesajlarda `cart-fec` %10 bağımsız kayıpta `rs-full` ile berabere (380 ve 379), burst'lü kayıpta 16-34 ms geride, yalnızca %20'de önde. Düşük kayıpta her CART + FEC yöntemi rakibinden yaklaşık 3 ms yavaş.
-  - Olası neden: `tune` mesajları kısa (CAMEL ortanca 37 kelime, 2 metin paketi); DENEY_4'ün ana sonucu uzun mesajlarla, ve DENEY_4 de kısa mesajda farkın kaybolduğunu söylüyor. IoT mesajlarında da %10'da berabere (396 ve 394). Burst'lü kayıpta neden geride kaldığı açıklanmadı; Alperen'le bakılmalı.
+  - **DENEY_4'ün kısa mesaj sonucuyla (5. bölüm) uyumlu.** DENEY_4 de aynı `tune` mesajlarında farkın küçük olduğunu ve aralığın neredeyse hep sıfırı içerdiğini bulmuştu; uzun mesajlardaki kazanç (4. bölüm) bu kısa mesajlarda beklenmez.
+  - Aynı mesajlar üzerinden eşli fark (CART + FEC eksi aynı yedek sayılı rakip, ms, %95 aralık):
+
+    | Kanal | `cart-fec` − `rs-full` | `cart-fec-2` − `rs-2` | `cart-fec-equal` − `rs-equal` |
+    |---|---|---|---|
+    | %2 | +2,7 ± 0,9 | +2,7 ± 0,9 | +2,7 ± 0,9 |
+    | %10 | +0,7 ± 15,4 | +2,9 ± 1,0 | +2,9 ± 1,0 |
+    | %20 | −12,6 ± 22,4 | −7,4 ± 12,4 | +4,7 ± 5,8 |
+    | %10, burst 3 | +16,0 ± 25,5 | +14,5 ± 20,3 | +16,0 ± 13,9 |
+    | %10, burst 6 | +33,7 ± 39,2 | +24,9 ± 40,3 | +35,4 ± 38,9 |
+
+  - Belirgin olan iki fark var: düşük kayıpta yaklaşık 3 ms (mesaj hash'inin maliyeti, DENEY_4'te de var) ve burst 3'te `cart-fec-equal`'in 16 ms gerisi. Diğerleri sıfırdan ayırt edilemiyor; yukarıdaki ortalamalardaki "%20'de önde, burst'te geride" görüntüsü buna dayanamaz. Burst ortalamalarını birkaç uzun kuyruklu mesaj (ör. 8.251 ve 3.255 ms) çekiyor; bunların çoğunda model hiç çağrılmadı, fark bir fazla çerçeve ya da yoklama bekleyişinden. Tek tohum, 324 mesaj.
+  - Model gerçekten çalıştı: `cart` satırlarında 465 mesajda çağrıldı; CART + FEC'te yalnızca 52 mesajda (yedeğin yetmediği, 2-3 paket kaybı), çünkü 2-3 paketlik kısa mesajlarda bu durum seyrek.
   - Yeniden istemeden biten mesaj (%10 bağımsız): `cart-fec` %99,1, `rs-full` %97,8, `cart` %87,7, `tcp-full` %81,2.
 
 ### B8. UDP sürücüsü ve demo

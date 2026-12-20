@@ -46,3 +46,15 @@ def test_pairs_with_missing_half(tmp_path):
     assert result["8_pairs_time_vs_loss"] is None and result["9_pairs_gain_map"] is None
     only_rival = make_all(records(methods=(("rs-full", 450.0),)), tmp_path / "x")
     assert only_rival["8_pairs_time_vs_loss"] and only_rival["9_pairs_gain_map"]
+
+
+def test_pair_panels_keep_every_pair_with_a_note():
+    from cart.analysis.figures import pair_panels
+
+    rs = [rec("cart-fec"), rec("rs-full"), rec("rs-2"), rec("cart-fec-equal")]
+    assert pair_panels(rs) == [
+        ("cart-fec", "rs-full", None),
+        ("cart-fec-2", "rs-2", "cart-fec-2 veride yok"),
+        ("cart-fec-equal", "rs-equal", "rs-equal veride yok"),
+    ]
+    assert pair_panels([rec("tcp-full")]) == []

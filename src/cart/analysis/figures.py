@@ -221,39 +221,60 @@ def fig_recovery_vs_history(records, out, fake, loss):
     _save(fig, out, "7_recovery_vs_history")
 
 
-def _pairs_present(records) -> list[tuple[str, str]]:
+def pair_panels(records) -> list[tuple[str, str, str | None]]:
+    """Every pair with at least one half in the data, and why its panel is empty (None if not)."""
     present = {r.method for r in records}
-    return [(m, r) for m, r in PAIRS if m in present or r in present]
+    out = []
+    for m, r in PAIRS:
+        if m in present or r in present:
+            missing = [x for x in (m, r) if x not in present]
+            out.append((m, r, f"{missing[0]} veride yok" if missing else None))
+    return out
+
+
+def _empty_panel(ax, note: str) -> None:
+    ax.text(0.5, 0.5, note, ha="center", va="center", transform=ax.transAxes, fontsize=10, color="grey")
+    ax.set_xticks([])
+    ax.set_yticks([])
 
 
 def fig_pairs_time_vs_loss(records, out, fake, loss):
     link = _main_link(records)
     sel = stats.select(records, burst=0.0, **link)
-    pairs = [(m, r) for m, r in _pairs_present(sel) if m in {x.method for x in sel}]
-    if not pairs:
-        return "no CART + FEC method in the data"
+    panels = pair_panels(sel)
+    if not any(note is None for _, _, note in panels):
+        return "no CART + FEC method together with its rival"
     if why := _need((r.loss_rate for r in sel), 2, "loss_rate at burst 0"):
         return why
     plt = _plt()
-    fig, axes = plt.subplots(1, len(pairs), figsize=(5.5 * len(pairs), 4), squeeze=False, sharey=True)
-    for ax, (m, r) in zip(axes[0], pairs):
-        _lines(ax, {k: v for k, v in stats.time_by(sel, "loss_rate").items() if k in (m, r)}, scale=100)
-        ax.set_xlabel("Kayıp oranı (%)")
+    series = stats.time_by(sel, "loss_rate")
+    fig, axes = plt.subplots(1, len(panels), figsize=(5.5 * len(panels), 4), squeeze=False, sharey=True)
+    for ax, (m, r, note) in zip(axes[0], panels):
         _title(ax, f"{m} ve {r}", fake)
+        if note:
+            _empty_panel(ax, note)
+            continue
+        _lines(ax, {k: v for k, v in series.items() if k in (m, r)}, scale=100)
+        ax.set_xlabel("Kayıp oranı (%)")
     axes[0][0].set_ylabel("Ortalama tamamlanma süresi (ms)")
     _save(fig, out, "8_pairs_time_vs_loss")
 
 
 def fig_pairs_gain_map(records, out, fake, loss):
     link = _main_link(records)
-    maps = [(m, r, stats.pair_gain(records, m, r, **link)) for m, r in PAIRS]
-    maps = [x for x in maps if x[2]]
-    if not maps:
+    panels = [(m, r, note, {} if note else stats.pair_gain(records, m, r, **link)) for m, r, note in pair_panels(records)]
+    filled = [cells for *_, cells in panels if cells]
+    if not filled:
         return "no cell with a CART + FEC method and its rival"
     plt = _plt()
-    top = max(abs(v) for _, _, cells in maps for v in cells.values()) or 1.0
-    fig, axes = plt.subplots(1, len(maps), figsize=(4.5 * len(maps) + 1, 3.5), squeeze=False)
-    for ax, (m, r, cells) in zip(axes[0], maps):
+    top = max(abs(v) for cells in filled for v in cells.values()) or 1.0
+    fig, axes = plt.subplots(1, len(panels), figsize=(4.5 * len(panels) + 1, 3.5), squeeze=False)
+    im = None
+    for ax, (m, r, note, cells) in zip(axes[0], panels):
+        _title(ax, f"{m} - {r}", fake)
+        if not cells:
+            _empty_panel(ax, note or "ortak hücre yok")
+            continue
         losses = sorted({c[0] for c in cells})
         bursts = sorted({c[1] for c in cells})
         grid = [[cells.get((lr, bu), float("nan")) for lr in losses] for bu in bursts]
@@ -265,7 +286,6 @@ def fig_pairs_gain_map(records, out, fake, loss):
         ax.set_xticks(range(len(losses)), [f"%{lr * 100:g}" for lr in losses])
         ax.set_yticks(range(len(bursts)), [f"{bu:g}" for bu in bursts])
         ax.set_xlabel("Kayıp oranı")
-        _title(ax, f"{m} - {r}", fake)
     axes[0][0].set_ylabel("Ortalama burst (0: bağımsız)")
     fig.colorbar(im, ax=list(axes[0]), label="ms; negatif: CART + FEC hızlı")
     _save(fig, out, "9_pairs_gain_map")
@@ -323,6 +343,9 @@ def main(argv: Sequence[str] | None = None) -> None:
     methods = a.methods.split(",") if a.methods else None
     for name, why in make_all(records, a.out_dir, methods, stats.is_fake(records), a.loss, a.main).items():
         print(f"{name}: {'written' if why is None else 'skipped, ' + why}")
+    for m, r, note in pair_panels(stats.synthetic(records)):
+        if note:
+            print(f"  eşleşme {m} / {r}: panel boş, {note}")
 
 
 if __name__ == "__main__":

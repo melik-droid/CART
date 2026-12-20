@@ -30,7 +30,7 @@ Ana deneylerin konuşmaları (B2). Tasarım ve istatistik: `docs/GOREV_DAGILIMI.
 
 | Dosya | İçinde ne var? |
 |---|---|
-| `onsonuc_tune.csv.gz` | B7 grafikleri için gerçek modelli (ModernBERT large, Colab T4) ön veri: B2 `tune` mesajları, 8 yöntem, 7 kanal ve 3 RTT; her mesaj bir satır (`cart.sim.experiment.Record`). Üretim: `python -m cart.analysis.colab_data`. Ön sonuçtur; mesajlar B2'den (lisanslar yukarıda). |
+| `onsonuc_tune.csv.gz` | B7 grafikleri için gerçek modelli (ModernBERT large, Colab T4) ön veri: B2 `tune` mesajları, 8 yöntem, 7 kanal (RTT 600 ms); %10 bağımsız kayıp ayrıca RTT 300 ve 900 ms'de. Her (mesaj, yöntem, kanal, RTT) bir satır, 324 mesajdan 23.328 satır (`cart.sim.experiment.Record`). Üretim: `python -m cart.analysis.colab_data`. Ön sonuçtur; mesajlar B2'den (lisanslar yukarıda). |
 
 ## `exact_etiketli.jsonl`
 
