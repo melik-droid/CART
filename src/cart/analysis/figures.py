@@ -306,7 +306,7 @@ FIGURES: list[tuple[str, Callable]] = [
 
 def make_all(
     records: Sequence[Record], out_dir, methods: Sequence[str] | None = None, fake: bool = False,
-    loss: float = 0.1, main: str = MAIN,
+    loss: float = 0.1, main: str = MAIN, sources: Sequence[str] | None = None,
 ) -> dict[str, str | None]:
     """Draw every figure; returns name -> None if written, or the reason it was skipped."""
     out = Path(out_dir)
@@ -314,6 +314,8 @@ def make_all(
     stats.check_single_recovery(records)
     if methods:
         records = [r for r in records if r.method in methods]
+    if sources:
+        records = [r for r in records if r.source in sources]
     # Trace channels (A6) would pass for independent loss in every loss-axis figure.
     records = stats.synthetic(records)
     chosen = pick_main(records, main)
@@ -334,6 +336,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     p.add_argument("--methods", help="comma separated, e.g. cart,tcp-full,rs-full,rs-equal")
     p.add_argument("--allow-fake", action="store_true", help="use rows from a fake LM (development only)")
     p.add_argument("--loss", type=float, default=0.1, help="loss rate held fixed in the burst and RTT figures")
+    p.add_argument("--source", help="comma separated message sources to keep, e.g. camel,iot")
     p.add_argument("--main", default=MAIN, help="method drawn in bold and used by the gain map (falls back to cart)")
     a = p.parse_args(argv)
     try:
@@ -341,7 +344,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     except ValueError as e:
         raise SystemExit(str(e)) from e
     methods = a.methods.split(",") if a.methods else None
-    for name, why in make_all(records, a.out_dir, methods, stats.is_fake(records), a.loss, a.main).items():
+    for name, why in make_all(records, a.out_dir, methods, stats.is_fake(records), a.loss, a.main,
+                              a.source.split(",") if a.source else None).items():
         print(f"{name}: {'written' if why is None else 'skipped, ' + why}")
     for m, r, note in pair_panels(stats.synthetic(records)):
         if note:

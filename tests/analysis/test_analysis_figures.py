@@ -58,3 +58,11 @@ def test_pair_panels_keep_every_pair_with_a_note():
         ("cart-fec-equal", "rs-equal", "rs-equal veride yok"),
     ]
     assert pair_panels([rec("tcp-full")]) == []
+
+
+def test_source_filter(tmp_path):
+    rs = records()
+    iot = [r for r in rs if r.source == "iot"]
+    assert iot  # records() has iot rows only in the history part
+    result = make_all(rs, tmp_path, sources=["iot"])
+    assert result["1_time_vs_loss"]  # no iot rows at several losses: skipped, not drawn from camel rows

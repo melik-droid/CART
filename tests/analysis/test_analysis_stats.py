@@ -106,3 +106,13 @@ def test_pair_gain():
 
     rs = [rec("cart-fec", 0.1, 0, 500), rec("rs-full", 0.1, 0, 540), rec("rs-full", 0.05, 0, 400)]
     assert pair_gain(rs, "cart-fec", "rs-full") == {(0.1, 0.0): -40.0}
+
+
+def test_paired_diff_drops_unpaired():
+    from cart.analysis.stats import paired_diff
+
+    rs = [rec("cart-fec", time_ms=500, message="m1"), rec("rs-full", time_ms=520, message="m1"),
+          rec("cart-fec", time_ms=600, message="m2"), rec("rs-full", delivered=False, message="m2"),
+          rec("cart-fec", time_ms=400, message="m3"), rec("rs-full", time_ms=380, message="m3")]
+    mean, half, n, dropped = paired_diff(rs, "cart-fec", "rs-full")
+    assert (mean, n, dropped) == (0.0, 2, 1) and half > 0

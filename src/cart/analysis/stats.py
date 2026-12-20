@@ -177,3 +177,19 @@ def recovery_by_history(records: Iterable[Record], method: str = "cart") -> dict
 def pair_gain(records: Iterable[Record], method: str, rival: str, **fixed) -> dict[tuple[float, float], float]:
     """(loss_rate, burst) -> mean time of `method` minus that of `rival` (same parity budget)."""
     return gain_map([r for r in records if r.method in (method, rival)], method, [rival], **fixed)
+
+
+def paired_diff(records: Iterable[Record], method: str, rival: str, **fixed) -> tuple[float, float, int, int]:
+    """Mean of (method - rival) over the same message and seed, its 95% half width, the pairs used
+    and the pairs dropped because one side did not deliver (they are not silently compared)."""
+    a: dict[tuple[str, int], Record] = {}
+    b: dict[tuple[str, int], Record] = {}
+    for r in select(records, **fixed):
+        if r.method == method:
+            a[(r.message, r.seed)] = r
+        elif r.method == rival:
+            b[(r.message, r.seed)] = r
+    keys = a.keys() & b.keys()
+    diffs = [a[k].time_ms - b[k].time_ms for k in keys if a[k].delivered and b[k].delivered]
+    mean, half = mean_ci(diffs)
+    return mean, half, len(diffs), len(keys) - len(diffs)
