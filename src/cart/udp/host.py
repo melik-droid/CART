@@ -89,7 +89,10 @@ class UdpHost:
             elif isinstance(action, Recover):
                 if self.recoverer is None:
                     raise RuntimeError("the endpoint asked for recovery but this host has no recoverer")
-                results = self.recoverer.recover(action.tokens, action.missing, action.history, action.digests)
+                if action.equations is not None:  # CART + FEC: parity equations instead of digests
+                    results = self.recoverer.solve(action.equations, action.history)
+                else:
+                    results = self.recoverer.recover(action.tokens, action.missing, action.history, action.digests)
                 filled = self.recovered.setdefault(action.message_no, set())
                 for block, result in results.items():
                     if result.tokens is not None:

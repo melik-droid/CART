@@ -35,12 +35,22 @@ def conversation(conv_id: str, path: Path = DATA) -> list[str]:
 
 
 def build_recoverer(lm: str, cache: str | None, tokenizer):
+    """ParityRecoverer handles both methods: recover() for CART, solve() for CART + FEC."""
     if lm == "none":
         return None
+    from ..baselines.solver import ParityRecoverer
     from ..recovery.lm import MaskedLM
-    from ..recovery.recoverer import LMRecoverer
 
-    return LMRecoverer(MaskedLM(tokenizer=tokenizer, cache_path=cache))
+    return ParityRecoverer(MaskedLM(tokenizer=tokenizer, cache_path=cache))
+
+
+def make_endpoint(method: str, tokenizer, timing: Timing, model: bool) -> Endpoint:
+    """Both agents must use the same method: the packet formats differ."""
+    if method == "cart":
+        return Endpoint(tokenizer, timing=timing, policy=recover_first if model else request_only)
+    from ..baselines.methods import HybridFormat, digest_budget, hybrid
+
+    return hybrid("cart-fec", HybridFormat(digest_budget), use_model=model).endpoint(tokenizer, timing)
 
 
 def main(argv: Sequence[str] | None = None) -> None:
@@ -48,6 +58,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     p.add_argument("name", choices=["A", "B"])
     p.add_argument("--port", type=int)
     p.add_argument("--proxy", type=int)
+    p.add_argument("--method", choices=["cart-fec", "cart"], default="cart-fec",
+                   help="cart-fec: parity packets, the model fills what they cannot (main method); cart: digests")
     p.add_argument("--lm", choices=["real", "none"], default="none")
     p.add_argument("--cache", help="SQLite cache for the LM (B4)")
     p.add_argument("--rtt", type=float, default=600.0)
@@ -65,7 +77,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     tok = ModernBertTokenizer()
     recoverer = build_recoverer(a.lm, a.cache, tok)
     timing = Timing(rtt_ms=a.rtt, frame_ms=85 * 8000 / a.rate, recover_ms=200.0 if recoverer else 0.0)
-    endpoint = Endpoint(tok, timing=timing, policy=recover_first if recoverer else request_only)
+    endpoint = make_endpoint(a.method, tok, timing, model=recoverer is not None)
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     sock.bind((ADDR, port))
     name = a.name

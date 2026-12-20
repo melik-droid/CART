@@ -92,3 +92,36 @@ def test_recover_blocks_loop_but_keeps_packets():
     assert pump([a, b], proxy, lambda: len(delivered(b)) == 1)
     assert b.recovered.get(no) and b.endpoint.malformed == 0
     assert delivered(b)[0].stats.requests == 0
+
+
+def test_recover_with_equations_calls_solve():
+    from cart.core.events import Recover
+    from cart.interface import Result
+
+    calls = []
+
+    class Stub:
+        def solve(self, equations, history):
+            calls.append((equations, list(history)))
+            return {0: Result([5, 6], 10.0, 1.0)}
+
+        def recover(self, *args):
+            raise AssertionError("recover must not be called when equations are given")
+
+    a, b, proxy = setup(NoLoss(), NoLoss(), recoverer=Stub())
+    b._do([Recover(7, [None, None], {0: [0, 1]}, {}, ["h"], equations="eq")])
+    assert calls == [("eq", ["h"])] and b.recovered[7] == {0, 1}
+
+
+def test_cart_fec_without_model_delivers_over_lossy_link():
+    from cart.udp.agent import make_endpoint
+
+    a_sock, b_sock, pa, pb = udp(), udp(), udp(), udp()
+    proxy = Proxy(pa, pb, a_sock.getsockname(), b_sock.getsockname(), IndependentLoss(0.2, 5),
+                  IndependentLoss(0.2, 6), RTT, FRAME, log=lambda s: None)
+    timing = Timing(rtt_ms=RTT, frame_ms=FRAME, recover_ms=0.0)
+    a = UdpHost(make_endpoint("cart-fec", TOK, timing, model=False), a_sock, pa.getsockname())
+    b = UdpHost(make_endpoint("cart-fec", TOK, timing, model=False), b_sock, pb.getsockname())
+    for i in range(3):
+        a.send(f"{TEXT} {i}")
+    assert pump([a, b], proxy, lambda: len(delivered(b)) == 3)

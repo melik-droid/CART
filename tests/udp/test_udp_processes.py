@@ -17,7 +17,8 @@ def free_ports(n):
     return ports
 
 
-def test_three_processes_play_conversation():
+@pytest.mark.parametrize("method", ["cart", "cart-fec"])
+def test_three_processes_play_conversation(method):
     pa, pb, a, b = free_ports(4)
     common = ["--rtt", "100", "--no-color"]
     py = [sys.executable, "-m"]
@@ -26,7 +27,7 @@ def test_three_processes_play_conversation():
               "--loss", "0.1", "--rtt", "100", "--seed", "1"],
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
     )
-    agent = ["--lm", "none", "--script", "iot-00", *common]
+    agent = ["--lm", "none", "--script", "iot-00", "--method", method, *common]
     try:
         bp = subprocess.Popen(py + ["cart.udp.agent", "B", "--port", str(b), "--proxy", str(pb), *agent],
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)

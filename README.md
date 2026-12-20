@@ -50,5 +50,5 @@ Demo (üç terminalde, UDP üzerinden; ayrıntı `docs/GOREV_DAGILIMI.md` B8):
 ```bash
 .venv/bin/python -m cart.udp.proxy --loss 0.1 --rtt 600
 .venv/bin/python -m cart.udp.agent B --lm none --script iot-00
-.venv/bin/python -m cart.udp.agent A --lm none --script iot-00   # gerçek LM için: --lm real --cache lm.sqlite
+.venv/bin/python -m cart.udp.agent A --lm none --script iot-00   # CART + FEC varsayılan; gerçek LM: --lm real --cache lm.sqlite (iki agent aynı --method ve --lm ile)
 ```
