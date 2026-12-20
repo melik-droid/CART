@@ -83,7 +83,7 @@ Alperen'in bitirdiği işlerden çıkan ve bu işleri etkileyen bilgiler. İş b
 
 Cevaplanınca buradan silinir; sonuç bir kararsa `KARARLAR.md` dosyasına yazılır.
 
-- **Projenin ana yöntemi CART + FEC mi olsun?** Digest'li CART her kanalda FEC'ten yavaş; CART + FEC uzun mesajda ve %10 üstü kayıpta FEC'ten hızlı ([DENEY_4.md](deneyler/DENEY_4.md)). Öneri (Alperen'in ajanı): evet; digest'li CART ilk sürüm olarak raporda ve karşılaştırmalarda kalsın. Alperen ve Melik birlikte karar verecek.
+- **Projenin ana yöntemi CART + FEC mi olsun?** Digest'li CART %20'ye kadar bağımsız kayıpta FEC'ten yavaş, yalnızca %30 burst'te 1 yedekli FEC'i belirgin geçiyor; CART + FEC uzun mesajda ve %10 üstü kayıpta FEC'ten hızlı ([DENEY_4.md](deneyler/DENEY_4.md)). Öneri (Alperen'in ajanı): evet; digest'li CART ilk sürüm olarak raporda ve karşılaştırmalarda kalsın. Alperen ve Melik birlikte karar verecek.
 - Uydu çerçeve boyutu (85 B): 680 bit, srsRAN kodunun TS 36.213 Tablo 16.5.1.2-2'den (v13.2.0) aktardığı NB-IoT uplink blok boyutları arasında var. Standardın kendi metninden henüz bakılmadı.
 
 ## Günlük

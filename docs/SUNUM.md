@@ -91,6 +91,7 @@ Bu hikâye sunumu güçlendirir: bir hipotez kurduk, deney onu çürüttü, tasa
 |---|---|
 | Model yanlış tahmin ederse? | Metin, 8 B'lık mesaj hash'i tutmadan teslim edilmez; tutmazsa paket yeniden istenir. Deney 4'te teslim edilen her mesaj orijinaliyle aynıydı |
 | Tutar, tarih, ID gibi alanlar? | İlk CART bunları hiç tahmin etmez, iki kez gönderir. CART + FEC'te bunlar da yedekle hesaplanabilir ama doğrulanmadan teslim edilmez |
+| Kayıp çok yüksekse ilk CART tek başına yetmez mi? | %30 art arda kayıpta 1 yedekli FEC'i geçiyor (1.273 ve 1.427 ms). Ama FEC'e de aynı sayıda paket verilince FEC 870 ms. CART + FEC de ilk CART'tan geride değil ([DENEY_4.md](deneyler/DENEY_4.md) 8. bölüm) |
 | Neden sadece daha çok yedek göndermiyorsunuz? | Yer varsa o daha iyi, bunu ölçtük. Bizimki aynı sayıda paketle daha çok kaybı karşılıyor |
 | TCP varken neden yeni protokol? | TCP kaybolanı yeniden ister, uyduda her istek en az 600 ms. "TCP tarzı" rakibimiz işletim sisteminin TCP'si değil, aynı çekirdekte yalnızca yeniden isteyen sürüm |
 | Gerçekte paketlerin yüzde kaçı kayboluyor? | Hatta göre değişir, güvenilir tek bir oran bulamadık. Uydu ölçümü kaybın mesaj büyüdükçe arttığını söylüyor ama metinde oran vermiyor; bir [karasal NB-IoT çalışması](https://pmc.ncbi.nlm.nih.gov/articles/PMC7146203/) tekil gönderimlerde kayıp görmemiş. Bizim %10 ve %20 zorlama testi; Sionna sinyal seviyesine göre oran verecek |

@@ -4,3 +4,37 @@ cart       mean=  906 p50=  650 p95= 2026 waited= 27.6% frames= 11.7 bytes=  648
 xor-small  mean= 1058 p50=  614 p95= 2602 waited= 46.4% frames= 12.7 bytes=  555 undelivered=0
 rs-full    mean=  829 p50=  457 p95= 2549 waited= 34.0% frames=  8.9 bytes=  557 undelivered=0
 rs-equal   mean=  496 p50=  457 p95=  588 waited=  4.0% frames= 10.5 bytes=  747 undelivered=0
+cart-fec   mean=  680 p50=  457 p95= 1869 waited= 16.7% frames=  8.3 bytes=  528 undelivered=0
+  cart - rs-full: +77 [+17, +137] ms
+
+## iid-0.3
+cart       mean= 1311 p50=  807 p95= 3438 waited= 46.9% frames= 14.5 bytes=  755 undelivered=0
+xor-small  mean= 1846 p50= 1791 p95= 4118 waited= 73.6% frames= 16.5 bytes=  657 undelivered=0
+rs-full    mean= 1281 p50= 1085 p95= 3282 waited= 56.9% frames= 11.0 bytes=  640 undelivered=0
+rs-equal   mean=  635 p50=  483 p95= 1320 waited= 12.4% frames= 11.4 bytes=  790 undelivered=0
+cart-fec   mean= 1030 p50=  638 p95= 3255 waited= 32.4% frames=  9.8 bytes=  597 undelivered=0
+  cart - rs-full: +30 [-69, +127] ms
+
+## iid-0.4
+cart       mean= 2117 p50= 1974 p95= 4960 waited= 69.8% frames= 19.7 bytes=  929 undelivered=1
+xor-small  mean= 2820 p50= 2602 p95= 6865 waited= 90.0% frames= 22.5 bytes=  818 undelivered=12
+rs-full    mean= 2221 p50= 1843 p95= 6132 waited= 75.3% frames= 15.3 bytes=  819 undelivered=5
+rs-equal   mean= 1043 p50=  509 p95= 4014 waited= 27.3% frames= 13.3 bytes=  880 undelivered=1
+cart-fec   mean= 1660 p50= 1039 p95= 5426 waited= 49.1% frames= 12.8 bytes=  721 undelivered=5
+  cart - rs-full: -106 [-278, +76] ms
+
+## burst3-0.2
+cart       mean=  907 p50=  595 p95= 2549 waited= 23.3% frames= 12.4 bytes=  679 undelivered=0
+xor-small  mean= 1083 p50=  562 p95= 2732 waited= 40.9% frames= 13.5 bytes=  582 undelivered=0
+rs-full    mean=  950 p50=  457 p95= 2628 waited= 34.9% frames=  9.7 bytes=  590 undelivered=0
+rs-equal   mean=  648 p50=  457 p95= 1922 waited= 14.4% frames= 11.3 bytes=  786 undelivered=0
+cart-fec   mean=  862 p50=  457 p95= 2811 waited= 24.4% frames=  9.3 bytes=  579 undelivered=0
+  cart - rs-full: -43 [-125, +31] ms
+
+## burst3-0.3
+cart       mean= 1273 p50=  689 p95= 3419 waited= 37.3% frames= 14.8 bytes=  765 undelivered=0
+xor-small  mean= 1660 p50= 1163 p95= 4825 waited= 57.6% frames= 16.7 bytes=  667 undelivered=0
+rs-full    mean= 1427 p50=  509 p95= 4092 waited= 49.3% frames= 11.8 bytes=  675 undelivered=0
+rs-equal   mean=  870 p50=  483 p95= 2654 waited= 24.4% frames= 12.6 bytes=  843 undelivered=0
+cart-fec   mean= 1236 p50=  535 p95= 4040 waited= 35.6% frames= 11.0 bytes=  648 undelivered=0
+  cart - rs-full: -153 [-260, -42] ms

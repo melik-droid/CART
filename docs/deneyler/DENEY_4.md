@@ -7,7 +7,7 @@ Tarih: 20 Aralık 2026. Ortam: MacBook (M1 Pro, 16 GB), model MPS üzerinde. Ön
 ## 1. Kısa sonuç
 
 1. **LM, FEC'in üstünde işe yarıyor.** Uzun mesajlarda ve %10 veya üstü kayıpta, aynı sayıda yedek paketle CART + FEC daha hızlı: %10 kayıpta 535 yerine 505 ms, %20 kayıpta 829 yerine 680 ms.
-2. **Digest'e gerek kalmıyor.** Doğru tahmini, gelen yedek paket ayırt ediyor. Digest'li CART her kanalda FEC'ten yavaş.
+2. **Digest'e gerek kalmıyor.** Doğru tahmini, gelen yedek paket ayırt ediyor. Digest'li CART, %20'ye kadar bağımsız kayıpta ve %10 burst'te FEC'ten yavaş; çok ağır kayıpta 1 yedekli FEC'i yakalıyor (8. bölüm).
 3. **Bir yedek paket daha göndermek, LM'den daha çok kazandırıyor.** %10 kayıpta 1 yedek + LM 505 ms, LM'siz 2 yedek 465 ms. LM'in getirisi, aynı sonuca daha az çerçeveyle yaklaşmak.
 4. **Kısa mesajda, konuşmanın başında ve %5 veya altı kayıpta belirgin kazanç yok.** CART + FEC orada FEC'ten birkaç ms, ilk mesajlarda 9-18 ms yavaş.
 
@@ -94,13 +94,29 @@ Yeniden istemeden tamamlanan mesaj (parantezde ortalama süre):
 - CART + FEC 2 kayıpta %68'de kalıyor, çünkü mesajların yaklaşık üçte birinde kaybolan iki paketten biri yedeğin kendisi (hesap). Yedek geldiyse model neredeyse her seferinde buluyor.
 - XOR'un küçük paketli hali (digest bütçesi) %10 kayıpta 665 ms, ilk CART 661 ms; %20'de 1.058 ve 906 ms. Dolu çerçeveli XOR, dolu çerçeveli Reed-Solomon ile aynı: çoğu mesajda tek yedek var.
 
-## 8. Sınırlar
+## 8. Çok yüksek kayıpta ilk CART tek başına yeter mi?
+
+450 uzun mesaj. Ortalama süre (ms), parantezde yeniden isteyip bekleyen mesaj oranı:
+
+| Kayıp | İlk CART | FEC (yaklaşık 1 yedek) | FEC, CART kadar çerçeve | CART + FEC (yaklaşık 1 yedek) | İlk CART eksi FEC, 1 yedek |
+|---|---|---|---|---|---|
+| %20 | 906 (%28) | 829 (%34) | **496** (%4) | 680 (%17) | +77 [+17, +137] |
+| %30 | 1.311 (%47) | 1.281 (%57) | **635** (%12) | 1.030 (%32) | +30 [-69, +127] |
+| %40 | 2.117 (%70) | 2.221 (%75) | **1.043** (%27) | 1.660 (%49) | -106 [-278, +76] |
+| %20, burst 3 | 907 (%23) | 950 (%35) | **648** (%14) | 862 (%24) | -43 [-125, +31] |
+| %30, burst 3 | 1.273 (%37) | 1.427 (%49) | **870** (%24) | 1.236 (%36) | **-153 [-260, -42]** |
+
+- İlk CART, 1 yedekli FEC'i yalnızca %30 burst'te belirgin geçiyor. %30 ve %40 bağımsız kayıpta ve %20 burst'te fark belirsiz.
+- Aynı sayıda çerçeve kullanan FEC her satırda ilk CART'tan çok daha hızlı. CART + FEC de ortalamada her satırda ilk CART'ın önünde; %30 burst'te aradaki fark küçük.
+- %40 kayıpta bazı mesajlar hiç teslim edilemedi (ilk CART 1, FEC 5, CART + FEC 5); ortalamaya girmiyorlar.
+
+## 9. Sınırlar
 
 - Pay sınırı (%40) ve seçenek sayısı (300) bu deneyin mesajlarıyla seçildi; sonuçlar biraz iyimser olabilir.
 - Kazanç yalnızca ikinci deneyin uzun mesajlarında görüldü; B2'de uzun mesaj az olduğu için orada ayrıca doğrulanamadı.
 - Hiç yedek paket gelmediyse denklem de yoktur; LM denenmez.
 - %20 bağımsız kayıp bir zorlama testidir. Gerçekçi oran Sionna ile belirlenecek (A6).
 
-## 9. Dosyalar
+## 10. Dosyalar
 
-`deney_4/1_cart_fec.py` (karşılaştırma, çıktısı `sonuc_1.txt`, mesaj başına satırlar `satirlar.csv.gz`), `deney_4/2_ne_zaman_denenmeli.py` (6. bölüm, çıktısı `sonuc_2.txt`), `deney_4/3_kayip_sayisi.py` (7. bölüm, çıktısı `sonuc_3.txt`), `deney_4/4_ornek.py` (tek mesajlık örnek, çıktısı `sonuc_4.txt`).
+`deney_4/1_cart_fec.py` (karşılaştırma, çıktısı `sonuc_1.txt`, mesaj başına satırlar `satirlar.csv.gz`), `deney_4/2_ne_zaman_denenmeli.py` (6. bölüm, çıktısı `sonuc_2.txt`), `deney_4/3_kayip_sayisi.py` (7. bölüm, çıktısı `sonuc_3.txt`), `deney_4/4_ornek.py` (tek mesajlık örnek, çıktısı `sonuc_4.txt`), `deney_4/5_yuksek_kayip.py` (8. bölüm, çıktısı `sonuc_5.txt`).
