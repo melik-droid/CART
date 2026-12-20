@@ -18,7 +18,7 @@ Son güncelleme: 19 Aralık 2026. Görev dağılımı: [GOREV_DAGILIMI.md](GOREV
 | 6 | Link senaryosu | Ana: uydu IoT. Karşı örnek: genel kablosuz | |
 | 7 | Paketleme | Kelime yerine token dağıtılır, pakete token numarası (2 B) konur; 8 token'lık bloklar geniş adımlı sırayla, pakete 3 blok olacak şekilde gönderilir; exact paketler iki kez gider | |
 | 8 | Kayıp kaynağı | Sionna kayıp listesini önceden üretir | |
-| 9 | CART + FEC | Önce yedek paket, yetmezse LM; tahmini digest yerine yedek paket ve mesaj hash'i doğrular | |
+| 9 | CART + FEC | **Projenin ana yöntemi (20 Aralık 2026).** Önce yedek paket, yetmezse LM; tahmini digest yerine yedek paket ve mesaj hash'i doğrular | |
 
 ### Kullanılan terimler
 - **`p`**: kaybolan bir paketin LM ile tamamen kurtarılma ihtimali.
@@ -289,6 +289,8 @@ Kelime sütunlarında token sayısı alıcıya verilmedi. Yarım kaydırma ilk s
 ## 11. Karar 9: CART + FEC
 
 **Karar:** Ana plandadır (17 Aralık 2026'da ek hedef olmaktan çıkarıldı). İlk kayıpları yedek paketler, fazlasını LM karşılar. 20 Aralık 2026'da yapıldı ve gerçek modelle ölçüldü: [DENEY_4.md](deneyler/DENEY_4.md).
+
+**Projenin ana yöntemi CART + FEC'tir (karar, 20 Aralık 2026, Alperen ve Melik).** Neden: digest'li CART her kanalda FEC'ten yavaş kaldı; CART + FEC uzun mesajda ve %10 ve üstü kayıpta aynı yedek sayılı FEC'i geçti (DENEY_4). Digest'li CART raporda ve sunumda "ilk sürüm" olarak, karşılaştırmalarda da yer alır. Bedeli: CART + FEC exact alanları ayrı pakette göndermediği için öneri metnindeki "ID, tarih ve tutar tahmin edilmez" iddiası "doğrulanmadan teslim edilmez" olur; yanlış metni mesaj hash'i engeller.
 
 **Nasıl? (kod: `src/cart/baselines/hybrid.py`, `solver.py`)**
 - Paketler dolu çerçevedir. Mesajın token'ları ve sonunda 8 B'lık mesaj hash'i paketlere sırayla dağıtılır, Reed-Solomon yedekleri eklenir. **Digest, exact paket ve kopya yoktur.**

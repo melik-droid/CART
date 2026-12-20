@@ -81,7 +81,6 @@ Alperen'in bitirdiği işlerden çıkan ve bu işleri etkileyen bilgiler. İş b
 
 Cevaplanınca buradan silinir; sonuç bir kararsa `KARARLAR.md` dosyasına yazılır.
 
-- **Projenin ana yöntemi CART + FEC mi olsun?** Digest'li CART her kanalda FEC'ten yavaş; CART + FEC uzun mesajda ve %10 üstü kayıpta FEC'ten hızlı ([DENEY_4.md](deneyler/DENEY_4.md)). Öneri (Alperen'in ajanı): evet; digest'li CART ilk sürüm olarak raporda ve karşılaştırmalarda kalsın. Alperen ve Melik birlikte karar verecek.
 - Uydu çerçeve boyutu (85 B): 680 bit, srsRAN kodunun TS 36.213 Tablo 16.5.1.2-2'den (v13.2.0) aktardığı NB-IoT uplink blok boyutları arasında var. Standardın kendi metninden henüz bakılmadı.
 
 ## Günlük
@@ -92,6 +91,7 @@ En yeni kayıt en üstte.
 |---|---|---|
 | 20 Aralık 2026 | Alperen | A7 bitti: CART + FEC, gerçek modelle ölçüldü ([DENEY_4.md](deneyler/DENEY_4.md)). Uzun mesajda %10 ve üstü kayıpta aynı yedekli FEC'ten hızlı (%10'da 505 ve 535 ms); kısa ve ilk mesajlarda kazanç yok. A7, A6'nın önüne alındı; A6 (Sionna) zorunlu ve sırada. |
 | 19 Aralık 2026 | Alperen | A4 bitti: 8 rakip `src/cart/baselines/` içinde. Sahte LM ile ilk karşılaştırma: CART %5 ve üstü kayıpta TCP tarzından hızlı, FEC'ten yavaş. |
+| 20 Aralık 2026 | Melik | Karar (Alperen ve Melik): projenin ana yöntemi CART + FEC; digest'li CART ilk sürüm olarak kalır (`KARARLAR.md` 11. bölüm). |
 | 20 Aralık 2026 | Melik | B8 (terminal) bitti: `src/cart/udp/`, iki agent ve kayıp ekleyen proxy ayrı süreçlerde UDP üzerinden konuşuyor; B2'deki bir konuşma `--script` ile oynatılıyor, LM'in kurtardığı token'lar yeşil. Tarayıcı ekranı (B8b) sonraya kaldı. Mac'te model süresi torch kurulu olmadığı için ölçülmedi. |
 | 20 Aralık 2026 | Melik | B7 bitti: `src/cart/analysis/`, 7 grafik (süre-kayıp, süre-burst, süre-RTT, maliyet, CDF, kazanç haritası, geçmiş-kurtarma) tek komutla PDF ve PNG olarak üretiliyor. Şimdilik yalnızca sahte LM'li deneme verisiyle denendi. |
 | 19 Aralık 2026 | Melik | B2 bitti: `data/b2/conversations.jsonl`, 80 konuşma × 12 mesaj (CAMEL'den 60, elle yazılmış 20 JSON'lu uydu IoT), `tune` ve `final` bölümleri. Yükleyici: `cart.recovery.dataset.load_messages`. CAMEL mesajlarının %18'i tek pakete sığıyor. |
