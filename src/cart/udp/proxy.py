@@ -97,3 +97,43 @@ class Proxy:
         self.log(f"{label} paket {slot:4d} ({len(data):3d} B)  geçti")
         self._count += 1
         heapq.heappush(self._queue, (at, self._count, sock, addr, data))
+
+
+def main(argv=None) -> None:
+    import argparse
+    import socket
+
+    from ..sim.loss import GilbertElliott, IndependentLoss
+
+    p = argparse.ArgumentParser(prog="python -m cart.udp.proxy")
+    p.add_argument("--a-port", type=int, default=9000, help="where agent A sends")
+    p.add_argument("--b-port", type=int, default=9002, help="where agent B sends")
+    p.add_argument("--a-peer", type=int, default=9001, help="agent A's port")
+    p.add_argument("--b-peer", type=int, default=9003, help="agent B's port")
+    p.add_argument("--loss", type=float, default=0.1)
+    p.add_argument("--burst", type=float, default=0.0, help="mean burst length; 0: independent losses")
+    p.add_argument("--rtt", type=float, default=600.0)
+    p.add_argument("--rate", type=float, default=26_000.0)
+    p.add_argument("--seed", type=int, default=0)
+    a = p.parse_args(argv)
+
+    def loss(seed: int):
+        return GilbertElliott(a.loss, a.burst, seed) if a.burst else IndependentLoss(a.loss, seed)
+
+    socks = []
+    for port in (a.a_port, a.b_port):
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.bind(("127.0.0.1", port))
+        socks.append(s)
+    print(f"proxy: kayıp %{a.loss * 100:g}, burst {a.burst:g}, RTT {a.rtt:g} ms, {a.rate:g} bps", flush=True)
+    proxy = Proxy(socks[0], socks[1], ("127.0.0.1", a.a_peer), ("127.0.0.1", a.b_peer),
+                  loss(a.seed), loss(a.seed + 1), a.rtt, 85 * 8000 / a.rate,
+                  log=lambda line: print(line, flush=True))
+    try:
+        proxy.run()
+    except KeyboardInterrupt:
+        pass
+
+
+if __name__ == "__main__":
+    main()

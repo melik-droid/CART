@@ -12,6 +12,7 @@ from collections.abc import Callable
 
 from ..core.endpoint import Endpoint
 from ..core.events import Action, Recover, Send
+from ..core.packet import DataPacket, decode
 
 MAX_DATAGRAM = 2048
 
@@ -40,6 +41,7 @@ class UdpHost:
         self.on_event = on_event
         self.events: list[tuple[float, Action]] = []
         self.recovered: dict[int, set[int]] = {}  # message_no -> token positions the LM filled
+        self.first_seen: dict[int, float] = {}  # message_no -> arrival of its first data packet
         self.sock.setblocking(False)
 
     def send(self, text: str) -> int:
@@ -60,7 +62,14 @@ class UdpHost:
                     data, _ = self.sock.recvfrom(MAX_DATAGRAM)
                 except (BlockingIOError, InterruptedError):
                     break
-                self._do(self.endpoint.on_packet(data, self.clock()))
+                now = self.clock()
+                try:
+                    packet = decode(data)
+                    if isinstance(packet, DataPacket):
+                        self.first_seen.setdefault(packet.header.message_no, now)
+                except ValueError:
+                    pass  # the endpoint counts it as malformed
+                self._do(self.endpoint.on_packet(data, now))
         at = self.endpoint.next_timeout()
         if at is not None and at <= self.clock():
             self._do(self.endpoint.on_timer(self.clock()))
