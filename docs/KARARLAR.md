@@ -300,7 +300,7 @@ Kelime sütunlarında token sayısı alıcıya verilmedi. Yarım kaydırma ilk s
 **Digest'li CART'tan farkı, exact alanlar:** ayrı paketleri yoktur. Kaybolan bir exact token, denklemden hesaplanır veya aday olarak denenir; mesaj hash'i tutmadan hiçbiri teslim edilmez. Proposal'daki "exact alanlar tahmin edilmez" cümlesi bu sürümde "doğrulanmadan teslim edilmez" olur.
 
 **Sonuç (Deney 4, 26 kbps, RTT 600 ms):**
-- Uzun mesajlarda %10 ve üstü kayıpta, aynı yedek sayısıyla FEC'ten hızlı (%10'da 505 ve 535 ms, %20'de 680 ve 829 ms). Digest'li CART'tan her yerde hızlı.
+- Uzun mesajlarda %10 ve üstü kayıpta, aynı yedek sayısıyla FEC'ten hızlı (%10'da 505 ve 535 ms, %20'de 680 ve 829 ms). Ortalama sürede digest'li CART'tan da denenen her kanalda hızlı.
 - Bir yedek paket daha göndermek LM'den daha çok kazandırıyor; LM aynı süreye daha az çerçeveyle yaklaşmayı sağlıyor.
 - Kısa mesajda, düşük kayıpta ve ilk mesajlarda kazanç yok. **Baştaki "öncelikle ilk mesajlarda kullanılır" beklentisi tutmadı:** orada LM'in geçmişi olmadığı için yalnızca FEC daha iyi.
 
