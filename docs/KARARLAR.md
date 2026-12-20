@@ -355,7 +355,7 @@ Taramada, tahmini digest ile doğrulayıp tutmazsa NACK'e dönen bir sistem bulu
 1. JSON ve exact alanı bol mesajlar: yalnızca 84 IoT mesajıyla bakıldı (Deney 4).
 2. Digest'i de kaybolan blokların etkisi. Sıklığı simülasyonla bulundu: %10 kayıpta mesajların yaklaşık %5'i. İki paket birden kaybolunca kaybolan blokların %20'sinin digest'i de kayboluyor (B5 ölçümü).
 
-İki paket (6 blok) kaybının kurtarma oranı B5'te ölçüldü: [GOREV_DAGILIMI.md](GOREV_DAGILIMI.md) B5 bölümü. Mac'te (M1 Pro) modelin bir çalıştırması yaklaşık 130 ms sürüyor (Deney 4).
+İki paket (6 blok) kaybının kurtarma oranı B5'te ölçüldü: [GOREV_DAGILIMI.md](GOREV_DAGILIMI.md) B5 bölümü. Mac'te (M1 Pro) modelin bir çalıştırması yaklaşık 130 ms sürüyor (Deney 4). Melik'in Mac'inde (M3) ortanca 189 ms (B8 ölçümü, [GOREV_DAGILIMI.md](GOREV_DAGILIMI.md) B8 bölümü).
 
 ## 16. Açık sorular
 
