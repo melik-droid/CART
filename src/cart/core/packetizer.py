@@ -15,6 +15,7 @@ from __future__ import annotations
 import math
 from collections.abc import Collection, Sequence
 from dataclasses import dataclass
+from typing import Any, Protocol
 
 from ..interface import DIGEST_BYTES, MESSAGE_HASH_BYTES, message_hash, packet_digest
 from .packet import (
@@ -33,6 +34,21 @@ from .packet import (
 )
 
 MAX_NUMBER = 255  # packet and block numbers are one byte
+
+
+class Format(Protocol):
+    """How messages become packets: PacketConfig for CART, PlainFormat for the rivals.
+
+    Both sides must use the same one. `reassembly` returns a Reassembly or a class with the
+    same methods.
+    """
+
+    @property
+    def frame_bytes(self) -> int: ...
+
+    def packetize(self, message_no: int, tokens: Sequence[tuple[int, bool]]) -> list[bytes]: ...
+
+    def reassembly(self, first: DataPacket) -> Any: ...
 
 
 @dataclass(frozen=True)
@@ -54,6 +70,12 @@ class PacketConfig:
         largest = HEADER_BYTES + MESSAGE_HASH_BYTES + self.blocks_per_packet * block
         if max(largest, self.exact_overhead + TOKEN_BYTES) > self.frame_bytes:
             raise ValueError(f"packets do not fit in a {self.frame_bytes}-byte frame: {self}")
+
+    def packetize(self, message_no: int, tokens: Sequence[tuple[int, bool]]) -> list[bytes]:
+        return packetize(message_no, tokens, self)
+
+    def reassembly(self, first: DataPacket) -> Reassembly:
+        return Reassembly(first, self)
 
     @property
     def exact_overhead(self) -> int:
@@ -175,6 +197,8 @@ class Reassembly:
 
     def __init__(self, first: DataPacket, config: PacketConfig = PacketConfig()) -> None:
         h = first.header
+        if h.type not in (PacketType.TEXT, PacketType.EXACT):
+            raise ValueError("not a CART packet")
         if not 0 < h.total_tokens >= h.exact_tokens:
             raise ValueError("impossible token counts")
         self.message_no = h.message_no
@@ -183,6 +207,13 @@ class Reassembly:
         self.exact_packets = h.exact_packets
         self.layout = Layout(h.total_tokens - h.exact_tokens, config)
         self.packet_count = h.exact_packets + len(self.layout.packets)
+        # Place of each packet's last copy in the sending order, and how many packets that makes.
+        repeats = (config.exact_copies - 1) * h.exact_packets
+        self.sent = self.packet_count + repeats
+        self.last_places = [
+            i + self.sent - h.exact_packets if repeats and i < h.exact_packets else i
+            for i in range(self.packet_count)
+        ]
         self.clear()
         self.add(first)
 
@@ -249,6 +280,10 @@ class Reassembly:
             if any(b not in self._blocks for b in members):
                 out.append(self.exact_packets + i)
         return out
+
+    def to_request(self, lost: list[int]) -> list[int]:
+        """Which of the lost packets must be sent again: all of them."""
+        return lost
 
     def recoverable(self, lost: Collection[int]) -> bool:
         """Could recovery alone replace the `lost` packets?

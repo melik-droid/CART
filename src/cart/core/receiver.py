@@ -14,7 +14,7 @@ from enum import Enum, auto
 from ..interface import Result
 from .events import Action, Deliver, Failed, ReceiveStats, Recover, Send, Timing
 from .packet import ControlPacket, DataPacket, PacketType, encode_control
-from .packetizer import PacketConfig, Reassembly
+from .packetizer import Format, PacketConfig, Reassembly
 
 CONTROL_HEADER_BYTES = 3
 MAX_HASH_FAILURES = 3  # wrong recovery, then everything sent again, then give up
@@ -56,7 +56,7 @@ def recover_first(gap: Gap) -> Step:
 
 
 def request_only(gap: Gap) -> Step:
-    """No recovery: ask for every lost packet at once."""
+    """No recovery: ask at once for every lost packet that parity cannot replace."""
     return Step.REQUEST if gap.lost else Step.WAIT
 
 
@@ -79,7 +79,7 @@ class _Incoming:
 class Receiver:
     def __init__(
         self,
-        config: PacketConfig = PacketConfig(),
+        config: Format = PacketConfig(),
         timing: Timing = Timing(),
         policy: GapPolicy = recover_first,
     ) -> None:
@@ -96,7 +96,7 @@ class Receiver:
             return [self._ack(no)] if packet.wants_answer and self._finished[no] else []
         message = self._in.get(no)
         if message is None:
-            parts = Reassembly(packet, self.config)
+            parts = self.config.reassembly(packet)
             message = self._in[no] = _Incoming(parts, dict.fromkeys(range(parts.packet_count), now))
         else:
             message.parts.add(packet)
@@ -134,14 +134,10 @@ class Receiver:
     def _reschedule(self, message: _Incoming, n: int, now: float) -> None:
         """Packet n of the first transmission is here: later ones follow frame by frame."""
         t, parts = self.timing, message.parts
-        sent = parts.packet_count + (self.config.exact_copies - 1) * parts.exact_packets
-        message.last_arrival = now + (sent - 1 - n) * t.frame_ms
-        for i in range(parts.packet_count):
+        message.last_arrival = now + (parts.sent - 1 - n) * t.frame_ms
+        for i, last in enumerate(parts.last_places):
             if i in message.requested:
                 continue
-            last = i  # place of the packet's last copy in the sending order
-            if i < parts.exact_packets and self.config.exact_copies > 1:
-                last += parts.packet_count + (self.config.exact_copies - 2) * parts.exact_packets
             if last > n:
                 message.due[i] = now + (last - n) * t.frame_ms + t.reorder_ms
             elif message.newest < i:
@@ -189,7 +185,8 @@ class Receiver:
             message.wake = None
             return [self._recover(no, message)]
         if step == Step.REQUEST:
-            return self._request(no, message, lost, now)
+            needed = message.parts.to_request(lost)
+            return self._request(no, message, needed, now) if needed else []
         return []
 
     def _start_over(self, message: _Incoming, now: float) -> list[int]:

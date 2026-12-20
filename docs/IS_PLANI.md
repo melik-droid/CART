@@ -30,7 +30,7 @@ Durumlar: ⬜ başlamadı · 🔄 sürüyor · ✅ bitti · ⛔ bekliyor
 | 3 | A2. Packetizer ve paket formatı | Kod iskeleti | ✅ |
 | 4 | A3. Gönderici ve alıcı mantığı (sahte `recover` ile) | A1, A2 | ✅ |
 | 5 | A5. Ölçüm kaydı | A3 | ✅ |
-| 6 | A4. Rakipler: TCP tarzı, FEC, tek büyük paket | A3 | ⬜ |
+| 6 | A4. Rakipler: TCP tarzı, FEC, tek büyük paket | A3 | ✅ |
 | 7 | A6. Sionna kayıp listeleri (30 puanın parçası) | A1 | ⬜ |
 | 8 | A7. CART + FEC | A4 | ⬜ |
 
@@ -56,6 +56,8 @@ Alperen'in bitirdiği işlerden çıkan ve bu işleri etkileyen bilgiler. İş b
 | B4, B5 | `Result.elapsed_ms`, `recover` çağrısının başından o sonuca kadar geçen süredir; bloklar için sıfırdan başlamaz. Örnek: ilk blok 30 ms'de, ikincisi ondan 20 ms sonra bulunduysa 30 ve 50 yazılır. |
 | B5 | Ölçülmesi gereken: iki veya daha fazla paket (6+ blok) birden kaybolunca kurtarma oranı (`KARARLAR.md` 15. bölüm). |
 | B7 | Başlayabilir. Veri her mesaja bir satırlık CSV; sütunların anlamı `src/cart/sim/experiment.py` içindeki `Record` sınıfında. Örnek dosya: `python -m cart.sim.experiment ornek.csv`. `recovery` sütunu `fake` ile başlayan satırlar sonuç sayılmaz. |
+| B7 | Yöntem adları (`method` sütunu): `cart`, `tcp-small`, `tcp-full`, `one-packet`, `xor-small`, `xor-full`, `rs-small`, `rs-full`, `rs-equal`. Anlamları `src/cart/baselines/methods.py` içinde. |
+| B4, B5 | Sahte LM ile ilk karşılaştırmada CART, dolu çerçeveli FEC'ten yavaş çıktı; model kusursuz olsa da `rs-equal` önde (`KARARLAR.md` 7. bölüm). LM, FEC'in üstüne de konabilir (A7); `recover` arayüzü değişmez. |
 | B8 | Başlayabilir. Protokolün tamamı `src/cart/core/endpoint.py` içindeki `Endpoint` sınıfında. UDP sürücüsünün yapacakları `core/events.py` içinde yazılı, örnek sürücü `src/cart/sim/session.py`. |
 
 ## Buluşma noktaları (birlikte)
@@ -81,6 +83,7 @@ Alperen'in bitirdiği işlerden çıkan ve bu işleri etkileyen bilgiler. İş b
 
 Cevaplanınca buradan silinir; sonuç bir kararsa `KARARLAR.md` dosyasına yazılır.
 
+- **CART, FEC'in üstüne mi kurulsun?** Şu anki haliyle FEC'ten yavaş (`KARARLAR.md` 7. bölüm). Öneri: A7 öne alınsın; ilk kayıpları FEC, kalanını LM kurtarsın.
 - Uydu çerçeve boyutunun (85 B) 3GPP standardından doğrulanması.
 
 ## Günlük
@@ -89,6 +92,7 @@ En yeni kayıt en üstte.
 
 | Tarih | Kim | Ne oldu? |
 |---|---|---|
+| 19 Aralık 2026 | Alperen | A4 bitti: 8 rakip `src/cart/baselines/` içinde. Sahte LM ile ilk karşılaştırma: CART %5 ve üstü kayıpta TCP tarzından hızlı, FEC'ten yavaş. |
 | 19 Aralık 2026 | Alperen | A5 bitti: `src/cart/sim/experiment.py` her mesaj için CSV'ye bir satır yazar. B7 başlayabilir; sahte LM'li örnek dosya: `python -m cart.sim.experiment ornek.csv`. |
 | 19 Aralık 2026 | Alperen | A3 bitti: gönderici, alıcı ve ikisini birleştiren `Endpoint` (`src/cart/core/`), simülatör sürücüsü (`src/cart/sim/session.py`). B8 aynı `Endpoint`'i kullanır; sürücünün yapacakları `core/events.py` içinde yazılı. Karar: `elapsed_ms`, `recover` çağrısının başından o sonuca kadar geçen süredir (`GOREV_DAGILIMI.md`, Arayüz). |
 | 19 Aralık 2026 | Alperen | A2 bitti (`src/cart/core/`). Kararlar: pakette 3 blok, exact paketler iki kez, ana hız 26 kbps, sunum Türkçe, kalan her şey İngilizce. `recover` arayüzü değişmedi; "paket numarası" artık blok numarası. |

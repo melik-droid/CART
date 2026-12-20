@@ -10,6 +10,11 @@ asks the receiver to answer: the sender sets it when it has heard nothing back. 
     TEXT   digests of another packet's blocks (4 each), then this packet's token ids (2 each)
     EXACT  runs of exact tokens: start position 2 | length 1 | token ids (2 each)
 
+The rivals (cart.baselines) send PLAIN packets with a 7-byte header. The last `parity packets`
+numbers are parity, the others carry token ids in message order:
+
+    message no 2 | type 1 | packet no 1 | total tokens 2 | parity packets 1
+
 Control packets have a 3-byte header (message no, type):
 
     NACK   packet numbers to send again (1 each)
@@ -25,9 +30,11 @@ from enum import IntEnum
 from ..interface import MAX_TOKEN_ID, MESSAGE_HASH_BYTES
 
 _HEADER = struct.Struct(">HBBBHH")
+_PLAIN = struct.Struct(">HBBHB")
 _CONTROL = struct.Struct(">HB")
 _RUN = struct.Struct(">HB")
 HEADER_BYTES = _HEADER.size
+PLAIN_HEADER_BYTES = _PLAIN.size
 RUN_BYTES = _RUN.size
 TOKEN_BYTES = 2
 MAX_RUN = 255
@@ -40,6 +47,7 @@ class PacketType(IntEnum):
     EXACT = 1
     NACK = 2
     ACK = 3
+    PLAIN = 4
 
 
 @dataclass(frozen=True)
@@ -52,6 +60,7 @@ class Header:
     exact_packets: int  # exact packets have the lowest numbers: 0 .. exact_packets - 1
     total_tokens: int
     exact_tokens: int
+    parity_packets: int = 0  # PLAIN only
 
 
 @dataclass(frozen=True)
@@ -109,6 +118,10 @@ def encode_data(h: Header, body: bytes, message_hash: bytes | None = None) -> by
     return head + (message_hash or b"") + body
 
 
+def encode_plain(h: Header, body: bytes) -> bytes:
+    return _PLAIN.pack(h.message_no, h.type, h.packet_no, h.total_tokens, h.parity_packets) + body
+
+
 def request_answer(data: bytes) -> bytes:
     """The same data packet, asking the receiver to answer it."""
     return data[:2] + bytes([data[2] | _ANSWER_FLAG]) + data[3:]
@@ -126,6 +139,12 @@ def decode(data: bytes) -> DataPacket | ControlPacket:
     type_ = PacketType(kind & ~(_HASH_FLAG | _ANSWER_FLAG))
     if type_ in (PacketType.NACK, PacketType.ACK):
         return ControlPacket(message_no, type_, tuple(data[_CONTROL.size :]))
+    if type_ == PacketType.PLAIN:
+        if len(data) < PLAIN_HEADER_BYTES:
+            raise ValueError("packet too short")
+        _, _, number, total, parity = _PLAIN.unpack_from(data)
+        header = Header(message_no, type_, number, 0, total, 0, parity)
+        return DataPacket(header, None, data[PLAIN_HEADER_BYTES:], bool(kind & _ANSWER_FLAG))
     at = HEADER_BYTES + (MESSAGE_HASH_BYTES if kind & _HASH_FLAG else 0)
     if len(data) < at:
         raise ValueError("packet too short")
