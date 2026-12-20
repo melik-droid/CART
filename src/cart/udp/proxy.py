@@ -10,6 +10,7 @@ import select
 import threading
 from collections.abc import Callable
 
+from ..core.packet import DataPacket, decode
 from ..sim.loss import LossModel
 
 
@@ -36,6 +37,38 @@ class Channel:
         return sent + self.rtt_ms / 2
 
 
+def describe(data: bytes) -> dict:
+    """What the view needs to know about a packet; kind is "data", "control" or "malformed"."""
+    try:
+        p = decode(data)
+    except ValueError:
+        return {"kind": "malformed"}
+    if isinstance(p, DataPacket):
+        h = p.header
+        return {"kind": "data", "msg": h.message_no, "pkt": h.packet_no, "parity_packets": h.parity_packets}
+    return {"kind": "control", "msg": p.message_no, "control": p.type.name}
+
+
+class SelectedLoss:
+    """Drops the chosen packet numbers of every message, the first time each is seen.
+
+    Retransmissions and control packets pass, so every message still completes."""
+
+    def __init__(self, drop: set[int]) -> None:
+        self.drop = set(drop)
+        self._seen: set[tuple[str, int, int]] = set()
+
+    def decide(self, direction: str, data: bytes) -> bool:
+        info = describe(data)
+        if info["kind"] != "data":
+            return False
+        key = (direction, info["msg"], info["pkt"])
+        if key in self._seen:
+            return False
+        self._seen.add(key)
+        return info["pkt"] in self.drop
+
+
 class Proxy:
     """Forwards datagrams between two agents through one Channel per direction."""
 
@@ -51,8 +84,20 @@ class Proxy:
         frame_ms: float,
         log: Callable[[str], None] = print,
         clock: Callable[[], float] | None = None,
+        selected: SelectedLoss | None = None,
+        mode: str = "random",
+        reporter=None,
+        control=None,
     ) -> None:
         from .host import monotonic_ms
+
+        self.selected = selected
+        self.mode = mode if selected else "random"
+        self.reporter = reporter
+        self.control = control
+        self._seen: set[tuple[str, int, int]] = set()
+        if control is not None:
+            control.setblocking(False)
 
         self.a_side, self.b_side = a_side, b_side
         self.a_addr, self.b_addr = a_addr, b_addr
@@ -68,8 +113,12 @@ class Proxy:
     def step(self, max_wait_ms: float) -> None:
         now = self.clock()
         wait = max_wait_ms if not self._queue else max(0.0, min(max_wait_ms, self._queue[0][0] - now))
-        ready, _, _ = select.select([self.a_side, self.b_side], [], [], wait / 1000)
+        watched = [self.a_side, self.b_side] + ([self.control] if self.control is not None else [])
+        ready, _, _ = select.select(watched, [], [], wait / 1000)
         for sock in ready:
+            if sock is self.control:
+                self._on_control()
+                continue
             while True:
                 try:
                     data, _ = sock.recvfrom(2048)
@@ -88,9 +137,37 @@ class Proxy:
         while stop is None or not stop.is_set():
             self.step(50.0)
 
+    def _on_control(self) -> None:
+        import json
+
+        while True:
+            try:
+                data, _ = self.control.recvfrom(2048)
+            except (BlockingIOError, InterruptedError):
+                return
+            try:
+                cmd = json.loads(data)
+            except ValueError:
+                continue
+            if cmd.get("cmd") == "loss" and cmd.get("mode") in ("selected", "random"):
+                if cmd["mode"] == "selected" and self.selected is None:
+                    continue
+                self.mode = cmd["mode"]
+                self.log(f"kayıp kipi: {self.mode}")
+                if self.reporter:
+                    self.reporter.emit("mode", loss=self.mode)
+
     def _admit(self, channel: Channel, data: bytes, sock, addr, label: str) -> None:
-        at = channel.admit(self.clock())
+        at = channel.admit(self.clock())  # a dropped packet still takes its frame
+        if self.mode == "selected" and self.selected is not None:
+            at = None if self.selected.decide(label, data) else at
         slot = channel.slots - 1
+        if self.reporter:
+            info = describe(data)
+            key = (label, info.get("msg", -1), info.get("pkt", -1))
+            retry = info["kind"] == "data" and key in self._seen
+            self._seen.add(key)
+            self.reporter.emit("packet", dir=label, dropped=at is None, retry=retry, **info)
         if at is None:
             self.log(f"{label} paket {slot:4d} ({len(data):3d} B)  DÜŞTÜ")
             return
@@ -115,6 +192,11 @@ def main(argv=None) -> None:
     p.add_argument("--rtt", type=float, default=600.0)
     p.add_argument("--rate", type=float, default=26_000.0)
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--mode", choices=["random", "selected"], default="random",
+                   help="selected: drop the --drop packet numbers of every message once (demo)")
+    p.add_argument("--drop", default="1,2", help="packet numbers dropped in selected mode")
+    p.add_argument("--viewer", type=int, help="UDP port of the browser view (cart.udp.web)")
+    p.add_argument("--control", type=int, help="UDP port for commands from the browser view")
     a = p.parse_args(argv)
 
     def loss(seed: int):
@@ -126,9 +208,19 @@ def main(argv=None) -> None:
         s.bind(("127.0.0.1", port))
         socks.append(s)
     print(f"proxy: kayıp %{a.loss * 100:g}, burst {a.burst:g}, RTT {a.rtt:g} ms, {a.rate:g} bps", flush=True)
+    from .events import Reporter
+
+    control = None
+    if a.control:
+        control = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        control.bind(("127.0.0.1", a.control))
+    selected = SelectedLoss({int(x) for x in a.drop.split(",") if x.strip()})
     proxy = Proxy(socks[0], socks[1], ("127.0.0.1", a.a_peer), ("127.0.0.1", a.b_peer),
                   loss(a.seed), loss(a.seed + 1), a.rtt, 85 * 8000 / a.rate,
-                  log=lambda line: print(line, flush=True))
+                  log=lambda line: print(line, flush=True), selected=selected, mode=a.mode,
+                  reporter=Reporter("proxy", ("127.0.0.1", a.viewer) if a.viewer else None), control=control)
+    if proxy.reporter:
+        proxy.reporter.emit("mode", loss=proxy.mode)
     try:
         proxy.run()
     except KeyboardInterrupt:
