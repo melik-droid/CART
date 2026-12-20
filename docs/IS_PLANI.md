@@ -16,7 +16,7 @@ Durumlar: ⬜ başlamadı · 🔄 sürüyor · ✅ bitti · ⛔ bekliyor
 
 | Sıra | İş | Ne gerekir? | Durum |
 |---|---|---|---|
-| 1 | A8. Sionna listelerinin kanal adı: grafik kodu `sionna` ile başlayan adları tanıyor, listeler `robust_` ve `fast_` ile başlıyor | | ⬜ |
+| 1 | A8. Sionna listelerinin kanal adı: grafik kodu `sionna` ile başlayan adları tanıyor, listeler `robust_` ve `fast_` ile başlıyor | | ✅ |
 | 2 | A9. Rapor iskeleti (IEEE LaTeX) ve A'nın rapor bölümleri | | ⬜ |
 | 3 | A10. Kısa literatür taraması: tahmini FEC ile birleştiren çalışmalar; 85 B'nin 3GPP metninden kontrolü | | ⬜ |
 | 4 | A11. Slaytların ilk taslağı | Sunumun hikâyesi | ⬜ |
@@ -36,7 +36,7 @@ Alperen'in bitirdiği işlerden çıkan ve bu işleri etkileyen bilgiler. İş b
 | İş | Not |
 |---|---|
 | B9 | Ana sonuçlar 10 kbps (`robust`) listeleriyle, 26 kbps (`fast`) iyi sinyal örneği olarak ([KARARLAR.md](KARARLAR.md) 8. bölüm). `channel, link = load_trace(yol)` (`cart.sim.satellite`) kanalı ve hattı birlikte verir, ikisi de `run(...)`'a geçirilmeli; liste başka hızla kullanılmaz. |
-| B9 | `channel` sütunu liste adıdır: hat, ortam, hız, sinyal seviyesi. Grafikler sinyal seviyesini veya kayıp oranını eksene almalı; iki hattın süreleri aynı grafikte ortalanmamalı. Grafik kodu (`stats.synthetic`) `sionna` ile başlayan satırları şu an bütün grafiklerden çıkarıyor, Sionna için ayrı grafik gerekir. |
+| B9 | `channel` sütunu `sionna-` ve liste adıdır, örneğin `sionna-robust_rural_3kmh_-2dB`: hat, ortam, hız, sinyal seviyesi. Grafikler sinyal seviyesini veya kayıp oranını eksene almalı; iki hattın süreleri aynı grafikte ortalanmamalı. Grafik kodu (`stats.synthetic`) `sionna` ile başlayan satırları şu an bütün grafiklerden çıkarıyor, Sionna için ayrı grafik gerekir. |
 | B9 | İlk bakış (DENEY_4'ün mesajlarıyla, tek seed): CART + FEC 5 listenin 1'inde belirgin hızlı, beşinde de daha az mesaj yeniden istiyor ([DENEY_7.md](deneyler/DENEY_7.md) 5. bölüm). `waited` oranı da raporlanmalı. %27 ve üstü kayıpta bazı mesajlar hiç ulaşmıyor; teslim oranı ayrıca yazılmalı. |
 | B4, B5 | `MaskedLM.predict` veya `LMRecoverer.__init__` değişirse `tests/test_hybrid.py` koşulmalı: CART + FEC ikisini de kullanıyor. |
 
@@ -71,6 +71,7 @@ En yeni kayıt en üstte.
 
 | Tarih | Kim | Ne oldu? |
 |---|---|---|
+| 20 Aralık 2026 | Alperen | A8 bitti: `load_trace` kanalları `sionna-` önekiyle adlandırıyor, grafik kodu onları bağımsız kayıpla karıştırmıyor. B9 başlayabilir. |
 | 20 Aralık 2026 | Alperen | Karar: ana deneyin 2. kısmı 10 kbps hattıyla yapılır, 26 kbps iyi sinyal örneği olur (`KARARLAR.md` 8. bölüm). Kalan işler bölüşüldü: A8-A11 ve B9-B11. |
 | 20 Aralık 2026 | Alperen | A6 bitti: Sionna 2 ve OpenNTN ile 29 uydu kayıp listesi (`data/sionna/`), simülatör `load_trace` ile okuyor ([DENEY_7.md](deneyler/DENEY_7.md)). Kayıplar art arda geliyor; 26 kbps GEO sinyal seviyesinde çalışmıyor. |
 | 20 Aralık 2026 | Melik | Ana deney 1. kısım ([DENEY_5](deneyler/DENEY_5.md)): görülmemiş 1.086 mesaj, gerçek model, 3 tohum. Uzun mesajlarda %10 kayıpta `cart-fec` 498 ms, aynı yedekli `rs-full` 547 ms (eşli −49 ± 12 ms), %20'de −158 ms; kısa mesajlarda fark yok. 2. kısım (Sionna, DENEY_6) A6'yı bekliyor. |

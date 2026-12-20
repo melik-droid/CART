@@ -60,10 +60,14 @@ def read_header(path: str | Path) -> dict[str, str]:
 
 
 def load_trace(path: str | Path) -> tuple[Channel, LinkConfig]:
-    """The channel and the link to run it with. The channel is named after the file."""
+    """The channel and the link to run it with.
+
+    The channel is called sionna-<file name>: the plots tell lists from independent loss by this
+    prefix (cart.analysis.stats.synthetic).
+    """
     path = Path(path)
     head = read_header(path)
     body = "".join(x for x in path.read_text().splitlines() if not x.startswith("#"))
     if set(body) - {"0", "1"} or len(body) != int(head["frames"]) or body.count("1") != int(head["lost"]):
         raise ValueError(f"{path}: the list does not match its header")
-    return Channel(path.stem, trace=tuple(map(int, body))), PROFILES[head["profile"]].link
+    return Channel(f"sionna-{path.stem}", trace=tuple(map(int, body))), PROFILES[head["profile"]].link

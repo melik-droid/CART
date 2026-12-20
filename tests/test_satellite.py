@@ -3,9 +3,10 @@ from pathlib import Path
 
 import pytest
 
+from cart.analysis.stats import synthetic
 from cart.fakes import FakeTokenizer
 from cart.sim.clock import Simulator
-from cart.sim.experiment import CART, Message, fake_recovery, run
+from cart.sim.experiment import CART, Channel, Message, fake_recovery, run
 from cart.sim.link import Link
 from cart.sim.loss import TraceLoss
 from cart.sim.satellite import FAST, PROFILES, ROBUST, load_trace, read_header, write_trace
@@ -25,7 +26,7 @@ def test_write_and_load(tmp_path):
     lost = [0, 1, 1, 0] * 60
     write_trace(path, lost, {"profile": "robust", "snr_db": -2})
     channel, link = load_trace(path)
-    assert channel.trace == tuple(lost) and channel.name == "x" and channel.loss_rate == 0.5
+    assert channel.trace == tuple(lost) and channel.name == "sionna-x" and channel.loss_rate == 0.5
     assert link.rate_bps == 10_000 and link.frame_bytes == 85
     assert read_header(path)["snr_db"] == "-2"
 
@@ -62,5 +63,15 @@ def test_experiment_runs_on_a_list():
     channel, link = load_trace(LISTS[0])
     message = Message("m", "the pump stopped at noon and the valve is open " * 8)
     rows = list(run([CART], [message], [channel], FakeTokenizer(), fake_recovery(0.9, 40), link, seeds=range(5)))
-    assert all(r.channel == LISTS[0].stem and r.rate_bps == link.rate_bps for r in rows)
+    assert all(r.channel == f"sionna-{LISTS[0].stem}" and r.rate_bps == link.rate_bps for r in rows)
     assert all(r.loss_rate == channel.loss_rate for r in rows)
+
+
+def test_plots_do_not_take_a_list_for_independent_loss():
+    """The plots know rows of a list only by the name of the channel."""
+    message = Message("m", "the pump stopped at noon and the valve is open")
+    for path in LISTS:
+        channel, link = load_trace(path)
+        rows = list(run([CART], [message], [channel, Channel("iid-0.1", 0.1)], FakeTokenizer(),
+                        fake_recovery(0.9, 40), link))
+        assert [r.channel for r in synthetic(rows)] == ["iid-0.1"]
