@@ -67,7 +67,7 @@ const $ = (id) => document.getElementById(id);
 const messages = new Map();     // "A→B:3" -> state
 let current = null;              // key of the message on screen
 let lossMode = "selected";
-const counters = { parity: 0, model: 0, request: 0, sent: 0 };
+let sentCount = 0;
 
 function el(tag, cls, text) {
   const e = document.createElement(tag);
@@ -86,7 +86,7 @@ function handle(e) {
   else if (e.type === "sent") {
     current = `${e.src}→${otherSide(e.src)}:${e.msg}`;
     state(current).text = e.text;
-    counters.sent += 1;
+    sentCount += 1;
   } else if (e.type === "packet" && e.kind === "data") {
     const s = state(`${e.dir}:${e.msg}`);
     s.parity = Math.max(s.parity, e.parity_packets || 0);
@@ -95,19 +95,23 @@ function handle(e) {
     s.packets.set(e.pkt, p);
   } else if (e.type === "recover") {
     state(`${otherSide(e.src)}→${e.src}:${e.msg}`).recover = e;
-    counters.model += 1;
   } else if (e.type === "deliver") {
-    const s = state(`${otherSide(e.src)}→${e.src}:${e.msg}`);
-    s.deliver = e;
-    const lost = [...s.packets.values()].some((p) => p.dropped);
-    if (e.requests > 0) counters.request += 1;
-    else if (lost && !s.recover) counters.parity += 1;
+    state(`${otherSide(e.src)}→${e.src}:${e.msg}`).deliver = e;
   }
 }
 
 function render() {
   $("mode").textContent = `Kayıp: ${lossMode === "selected" ? "seçilmiş" : "rastgele"} ⇄`;
-  $("count").textContent = `gönderilen ${counters.sent} · yedekle ${counters.parity} · modelle ${counters.model} · yeniden istenen ${counters.request}`;
+  // Counted from the stored states, so the order in which events arrive does not matter.
+  let parity = 0, model = 0, request = 0;
+  for (const m of messages.values()) {
+    if (!m.deliver) continue;
+    const lost = [...m.packets.values()].some((p) => p.dropped);
+    if (m.deliver.requests > 0) request += 1;
+    else if (m.recover) model += 1;
+    else if (lost) parity += 1;
+  }
+  $("count").textContent = `gönderilen ${sentCount} · yedekle ${parity} · modelle ${model} · yeniden istenen ${request}`;
   if (!current) return;
   const [dir] = current.split(":");
   const s = state(current);

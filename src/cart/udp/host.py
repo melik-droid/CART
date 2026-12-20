@@ -32,6 +32,7 @@ class UdpHost:
         recoverer=None,
         clock: Callable[[], float] = monotonic_ms,
         on_event: Callable[[float, Action], None] | None = None,
+        on_recover: Callable[[Recover, dict], None] | None = None,
     ) -> None:
         self.endpoint = endpoint
         self.sock = sock
@@ -39,6 +40,7 @@ class UdpHost:
         self.recoverer = recoverer
         self.clock = clock
         self.on_event = on_event
+        self.on_recover = on_recover  # called after the result is handed back (for the browser view)
         self.events: list[tuple[float, Action]] = []
         self.recovered: dict[int, set[int]] = {}  # message_no -> token positions the LM filled
         self.first_seen: dict[int, float] = {}  # message_no -> arrival of its first data packet
@@ -99,6 +101,8 @@ class UdpHost:
                         filled.update(action.missing[block])
                 # The model's time has really passed: hand the result back at once.
                 self._do(self.endpoint.on_recovered(action.message_no, results, self.clock()))
+                if self.on_recover:
+                    self.on_recover(action, results)
             else:
                 now = self.clock()
                 self.events.append((now, action))

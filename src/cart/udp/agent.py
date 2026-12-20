@@ -68,6 +68,9 @@ def main(argv: Sequence[str] | None = None) -> None:
     p.add_argument("--limit", type=int, help="play only the first N messages")
     p.add_argument("--timeout", type=float, default=120.0, help="seconds before giving up on a script")
     p.add_argument("--no-color", action="store_true")
+    p.add_argument("--viewer", type=int, help="UDP port of the browser view (cart.udp.web)")
+    p.add_argument("--control", type=int, help="UDP port for commands from the browser view")
+    p.add_argument("--step", action="store_true", help="send each scripted message on the view's 'next' button")
     a = p.parse_args(argv)
     port = a.port or (9001 if a.name == "A" else 9003)
     proxy = a.proxy or (9000 if a.name == "A" else 9002)
@@ -82,6 +85,14 @@ def main(argv: Sequence[str] | None = None) -> None:
     sock.bind((ADDR, port))
     name = a.name
     sent_at: dict[int, float] = {}
+    from .display import segments
+    from .events import Reporter
+
+    report = Reporter(name, (ADDR, a.viewer) if a.viewer else None)
+    control = None
+    if a.control:
+        control = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        control.bind((ADDR, a.control))
 
     def on_event(now: float, e) -> None:
         if isinstance(e, Deliver):
@@ -90,24 +101,66 @@ def main(argv: Sequence[str] | None = None) -> None:
             print(f"← [{name}] mesaj {e.message_no} teslim alındı:")
             print("   " + render(tok, e.tokens, filled, color=not a.no_color))
             print("   " + summary_line(e, now - first, e.stats.blocks_recovered), flush=True)
+            report.emit("deliver", msg=e.message_no, text=e.text, segments=segments(tok, e.tokens),
+                        recovered=sorted(filled), ms=now - first, requests=e.stats.requests,
+                        requested_packets=e.stats.requested_packets)
         elif isinstance(e, Acked):
+            report.emit("acked", msg=e.message_no)
             print(f"✓ [{name}] mesaj {e.message_no} karşıya ulaştı ({now - sent_at.get(e.message_no, now):.0f} ms)", flush=True)
         elif isinstance(e, Failed):
             print(f"✗ [{name}] mesaj {e.message_no} {'gönderilemedi' if e.sending else 'alınamadı'}", flush=True)
+            report.emit("failed", msg=e.message_no, sending=e.sending)
 
-    host = UdpHost(endpoint, sock, (ADDR, proxy), recoverer, on_event=on_event)
+    def on_recover(action, results) -> None:
+        if report.viewer:
+            report.emit("recover", msg=action.message_no, **recover_view(tok, recoverer, action, results))
+
+    host = UdpHost(endpoint, sock, (ADDR, proxy), recoverer, on_event=on_event, on_recover=on_recover)
 
     def send(text: str) -> None:
         no = host.send(text)
         sent_at[no] = host.clock()
         print(f"→ [{name}] mesaj {no} gönderildi", flush=True)
+        report.emit("sent", msg=no, text=text)
 
     if a.script:
         # Stay long enough after the end to answer probes for an ACK that got lost.
         quiet = 3 * (timing.answer_ms + timing.recover_ms)
-        play(host, name, conversation(a.script)[: a.limit], send, a.timeout * 1000, quiet)
+        play(host, name, conversation(a.script)[: a.limit], send, a.timeout * 1000, quiet,
+             control=control, step=a.step)
     else:
         interactive(host, name, send)
+
+
+def recover_view(tokenizer, recoverer, action, results) -> dict:
+    """What the browser view shows for one recovery: the text with gaps, the filled text, and
+    where the model's first guess differed from what the parity packets settled on."""
+    from .display import segments
+
+    final = list(action.tokens)
+    for packet, result in results.items():
+        if result.tokens is not None:
+            for p, t in zip(action.missing[packet], result.tokens):
+                final[p] = t
+    if None in final:  # not everything found: show known tokens one by one
+        texts = [None if t is None else tokenizer.decode([t]) for t in final]
+    else:
+        texts = segments(tokenizer, final)
+    view = {
+        "segments": [None if t is None else texts[i] for i, t in enumerate(action.tokens)],
+        "final": texts,
+        "ms": max((r.elapsed_ms for r in results.values()), default=0.0),
+        "guess": {},
+    }
+    lm = getattr(recoverer, "lm", None)
+    if action.equations is not None and lm is not None:
+        positions = [i for i, t in enumerate(action.tokens) if t is None]
+        prediction = lm.predict(action.tokens, positions, action.history)  # usually a cache hit
+        for p, cands in zip(positions, prediction.candidates):
+            top = max(cands, key=cands.get)
+            if final[p] is not None and top != final[p]:
+                view["guess"][str(p)] = tokenizer.decode([top])
+    return view
 
 
 def _count(host: UdpHost, kind) -> int:
@@ -129,7 +182,27 @@ def linger(host: UdpHost, quiet_ms: float, cap_ms: float) -> None:
         host.step(20.0)
 
 
-def play(host: UdpHost, name: str, messages: list[str], send, timeout_ms: float, quiet_ms: float = 300.0) -> None:
+def _nexts(control) -> int:
+    """How many "next" commands the browser view sent since the last look."""
+    count = 0
+    while control is not None:
+        try:
+            data, _ = control.recvfrom(2048)
+        except (BlockingIOError, InterruptedError):
+            break
+        try:
+            count += json.loads(data).get("cmd") == "next"
+        except (ValueError, AttributeError):
+            continue
+    return count
+
+
+def play(host: UdpHost, name: str, messages: list[str], send, timeout_ms: float, quiet_ms: float = 300.0,
+         control=None, step: bool = False) -> None:
+    """With step, a message goes only when a "next" command arrives while it is this side's turn;
+    a "next" that comes when it is not, is meant for the other side and is dropped."""
+    if control is not None:
+        control.setblocking(False)
     mine = [i for i in range(len(messages)) if (i % 2 == 0) == (name == "A")]
     peer_total = len(messages) - len(mine)
     queue = list(mine)
@@ -145,7 +218,9 @@ def play(host: UdpHost, name: str, messages: list[str], send, timeout_ms: float,
         # Message i may go once every peer message before it is over (delivered or failed).
         # Limit: a message the peer's sender gave up on never arrives here; then this side
         # waits until --timeout.
-        if queue and peer_messages_done(host) >= sum(1 for j in range(queue[0]) if j not in mine):
+        asked = _nexts(control) if step else 0
+        ready = bool(queue) and peer_messages_done(host) >= sum(1 for j in range(queue[0]) if j not in mine)
+        if ready and (not step or asked):
             send(messages[queue.pop(0)])
         host.step(20.0)
     host.last_rx = host.clock()
