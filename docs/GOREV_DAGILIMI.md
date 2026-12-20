@@ -216,6 +216,16 @@ Sorumluluk: eksik metnin tahmini, doğrulanması, deney verisi ve sonuçların y
 
 Bu iş, Sionna A'ya eklendiği için A'dan B'ye kaydırıldı (onaylandı).
 
+**Tasarım (20 Aralık 2026, Melik):**
+- **Ekran (karar, 20 Aralık 2026):** önce terminal, sonra tarayıcı. Bu tasarım terminal sürümünü kapsar; tarayıcı sürümü ayrı iş.
+- **Üç süreç** (`src/cart/udp/`): agent A ↔ proxy ↔ agent B. Proxy her paketi Alperen'in kayıp modelleriyle (`IndependentLoss`, `GilbertElliott`) düşürür ya da RTT/2 + çerçeve süresi bekletip iletir; her paketi bir çerçeve sayar ve kendi penceresine "geçti/düştü" yazar.
+- **Agent:** Alperen'in `Endpoint`'ini gerçek saatle tek bir `select` döngüsünde çalıştırır (thread yok). LM çağrısı döngüyü bekletir; gelen paketler bu sırada socket'te bekler, süre gerçek model süresidir.
+- **Çalışma biçimleri:** senaryo (B2'den bir IoT konuşması; A tek, B çift numaralı mesajları, karşıdan gelen teslim edilince kendi sırasındakini gönderir) ve elle (terminale yazılan satır).
+- **LM:** `--lm real` (ModernBERT, Mac'te MPS, B4 cache'iyle) ya da `--lm none` (LM kapalı, yalnızca yeniden gönderim). Sahte LM süreçler arasında kullanılamaz: hem sahte tokenizer'ın numaraları süreçten sürece değişir hem sahte LM orijinal mesajı bilmek zorundadır. Bu yüzden iki biçimde de B3'ün tokenizer'ı kullanılır.
+- **Ekran:** teslim edilen mesaj yazılır, LM ile kurtarılan token'lar yeşil (ANSI, ek kütüphane yok). Altında süre, kurtarılan blok, yeniden istenen paket ve "beklemeden" bilgisi. Sürücü kurtarılan yerleri `Recover` olayından bilir; yeniden istenenleri çekirdek yalnızca sayı olarak verdiği için sayı gösterilir.
+- **Portlar:** A 9001, proxy 9000 (A tarafı) ve 9002 (B tarafı), B 9003; komuttan değişir.
+- **Bitti sayılır:** üç ayrı süreç başlatan bir test, bir IoT konuşmasını kayıplı link üzerinden sonuna kadar oynatır.
+
 ### B'nin rapor bölümleri
 LM ile kurtarma, veri seti, deney sonuçları ve tartışma.
 
