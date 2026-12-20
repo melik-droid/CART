@@ -155,6 +155,7 @@ function render() {
         const final = s.recover.final[Number(pos)];
         chips.append(el("span", "chip fix", `model "${guess.trim()}" dedi → yedek düzeltti: "${final.trim()}"`));
       }
+      if (s.recover.more_fixes > 0) chips.append(el("span", "chip fix", `+${s.recover.more_fixes} kelime daha düzeltildi`));
     }
     chips.append(el("span", "chip ok", "✓ hash tuttu, teslim edildi"));
     chips.append(el("span", "chip" + (s.deliver.requests > 0 ? " req" : ""),

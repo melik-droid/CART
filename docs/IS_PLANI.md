@@ -44,7 +44,7 @@ Durumlar: ⬜ başlamadı · 🔄 sürüyor · ✅ bitti · ⛔ bekliyor
 | 4 | B5. Aday arama ve digest kontrolü | B4 | ✅ |
 | 5 | B2. Mesaj veri seti | B3 | ✅ |
 | 6 | B8. UDP sürücüsü ve demo (terminal) | A3 | ✅ |
-| 6b | B8b. Demonun tarayıcı ekranı | B8 | ⬜ |
+| 6b | B8b. Demonun tarayıcı ekranı | B8 | ✅ |
 | 7 | B7. Analiz ve grafik kodu | A5 | ✅ |
 
 ### Melik'in işleri için notlar
@@ -53,7 +53,6 @@ Alperen'in bitirdiği işlerden çıkan ve bu işleri etkileyen bilgiler. İş b
 
 | İş | Not |
 |---|---|
-| B8 | Demo için hazır örnek: yarısı eksik bir mesaj ve tamamlanmış hali, [SUNUM.md](SUNUM.md) 3. bölüm. |
 | B4, B5 | CART + FEC, `MaskedLM.predict` ve `LMRecoverer`'ı değiştirmeden kullanıyor: `ParityRecoverer` (`src/cart/baselines/solver.py`) `LMRecoverer`'dan türer ve `solve` ekler. `interface.py` değişmedi. `predict` veya `LMRecoverer.__init__` değişirse `tests/test_hybrid.py` koşulmalı. |
 | B8 | CART + FEC için sürücüde tek ek iş var: `Recover` olayında `equations` doluysa `recover(...)` yerine `recoverer.solve(action.equations, action.history)` çağrılır. Örnek: `src/cart/sim/session.py`. Yalnızca digest'li CART kullanılacaksa hiçbir şey değişmez. |
 
@@ -90,6 +89,7 @@ En yeni kayıt en üstte.
 |---|---|---|
 | 20 Aralık 2026 | Alperen | A7 bitti: CART + FEC, gerçek modelle ölçüldü ([DENEY_4.md](deneyler/DENEY_4.md)). Uzun mesajda %10 ve üstü kayıpta aynı yedekli FEC'ten hızlı (%10'da 505 ve 535 ms); kısa ve ilk mesajlarda kazanç yok. A7, A6'nın önüne alındı; A6 (Sionna) zorunlu ve sırada. |
 | 19 Aralık 2026 | Alperen | A4 bitti: 8 rakip `src/cart/baselines/` içinde. Sahte LM ile ilk karşılaştırma: CART %5 ve üstü kayıpta TCP tarzından hızlı, FEC'ten yavaş. |
+| 20 Aralık 2026 | Melik | B8b bitti: demonun tarayıcı ekranı (`cart.udp.web`), seçilmiş kayıp, "Sonraki mesaj" düğmesi, boşluklu ve tamamlanan metin, modelin düzeltilen tahminleri. Mac'te gerçek modelle denendi. |
 | 20 Aralık 2026 | Melik | B7'ye CART + FEC eklendi: ana yöntem `cart-fec`, eşleştirme grafikleri (8, 9). Colab T4'te `tune` mesajlarıyla gerçek modelli ön veri (`data/b7/onsonuc_tune.csv.gz`). Bu kısa mesajlarda CART + FEC ile rakibi arasındaki farklar, düşük kayıptaki yaklaşık 3 ms'lik hash maliyeti dışında, gürültü içinde; DENEY_4'ün kısa mesaj sonucuyla (5. bölüm) uyumlu. |
 | 20 Aralık 2026 | Melik | Karar (Alperen ve Melik): projenin ana yöntemi CART + FEC; digest'li CART ilk sürüm olarak kalır (`KARARLAR.md` 11. bölüm). |
 | 20 Aralık 2026 | Melik | B8 (terminal) bitti: `src/cart/udp/`, iki agent ve kayıp ekleyen proxy ayrı süreçlerde UDP üzerinden konuşuyor; B2'deki bir konuşma `--script` ile oynatılıyor, LM'in kurtardığı token'lar yeşil. Tarayıcı ekranı (B8b) sonraya kaldı. Mac'te model süresi torch kurulu olmadığı için ölçülmedi. |

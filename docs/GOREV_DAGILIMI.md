@@ -265,6 +265,8 @@ Bu iş, Sionna A'ya eklendiği için A'dan B'ye kaydırıldı (onaylandı).
 - **Mimari:** yeni `cart.udp.web` süreci: Python standart kütüphanesiyle HTTP sunucusu, sayfaya olayları Server-Sent Events ile iter, düğmeler POST ile gelir. Agent'lar ve proxy olaylarını bu sürece JSON datagram olarak yollar (`--viewer PORT`); "sonraki mesaj" ve kayıp kipi komutları aynı yoldan agent'lara ve proxy'ye gider. Ek kütüphane yok.
 - **Modelin ilk tahmini:** `solve`'dan sonra sürücü aynı girdiyle `lm.predict` çağırır (B4 cache'inden gelir, model yeniden çalışmaz) ve en olası token'ı son metinle karşılaştırır; farklı olanlar "model X dedi, yedek Y'ye düzeltti" olarak gösterilir.
 - **Sınır:** yedeğin tek başına çözdüğü tek kayıpta `Recover` olmadığı için boşluklu metin gösterilemez; şeritte düşen paket ve "yedek tamamladı" yazar.
+- **Sonuç (20 Aralık 2026):** dört süreç (web, proxy `--mode selected`, iki agent `--lm real --step`) Mac'te `iot-03` konuşmasıyla çalıştırıldı; sayfa tarayıcıda açıldı. B'ye giden mesajlarda 2 paket düştü, model ve yedek 153-179 ms'de yeniden istemeden tamamladı; A'ya giden kısa mesajlarda aynı kayıp yeniden istemeye yol açtı (900-950 ms). Sayfa boşluklu metni, tamamlanan metni ve modelin düzeltilen tahminlerini (ör. "reading" → "meter", en fazla 3 kelime ve kalan sayısı) gösterdi; sonradan açılan sayfa konuşmanın tamamını aldı. Gösterimdir, ölçüm değildir.
+- **Komutlar:** `python -m cart.udp.web`; `python -m cart.udp.proxy --mode selected --viewer 9100 --control 9102`; `python -m cart.udp.agent B --lm real --cache lm.sqlite --script iot-03 --step --viewer 9100 --control 9103`; aynısı A için `--control 9101`; sonra `http://127.0.0.1:8080/`.
 
 ### B'nin rapor bölümleri
 LM ile kurtarma, veri seti, deney sonuçları ve tartışma.

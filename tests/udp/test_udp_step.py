@@ -83,6 +83,33 @@ def test_recover_view_shows_gaps_and_model_guess():
 
     tokens = [None if i == 1 else t for i, t in enumerate(ids)]
     action = Recover(0, tokens, {0: [1]}, {}, [], equations="eq")
-    view = recover_view(tok, Rec(), action, {0: Result([ids[1]], 12.0, 1.0)})
+    view = recover_view(tok, Rec(), action, {0: Result([ids[1]], 12.0, 1.0)}, ids)
     assert view["segments"][1] is None and "".join(view["final"]) == tok.decode(ids)
     assert view["guess"] == {"1": " newspaper"} and view["ms"] == 12.0
+
+
+def test_recover_view_uses_delivered_text_and_shows_at_most_three_word_fixes():
+    from cart.core.events import Recover
+    from cart.interface import Result
+    from cart.recovery.lm import Prediction
+    from cart.udp.agent import recover_view
+
+    tok = ModernBertTokenizer()
+    ids = [t for t, _ in tok.tokenize_message("we will gather data on the current real estate market, quickly")]
+    missing = [1, 2, 3, 5, 6, 7]
+    wrong = tok.tokenize_message(" banana")[0][0]
+
+    class LM:
+        def predict(self, tokens, positions, history):
+            return Prediction([{wrong: -0.1, ids[p]: -0.5} for p in positions], 5.0)
+
+    class Rec:
+        lm = LM()
+
+    tokens = [None if i in missing else t for i, t in enumerate(ids)]
+    # solve returns the packet as sent: more tokens than missing positions, in its own order
+    junk = Result([7, 7, 7, 7, 7, 7, 7, 7, 7], 12.0, 1.0)
+    view = recover_view(tok, Rec(), Recover(0, tokens, {0: missing}, {}, [], equations="eq"), {0: junk}, ids)
+    assert "".join(view["final"]) == tok.decode(ids)
+    assert len(view["guess"]) == 3 and set(view["guess"].values()) == {" banana"}
+    assert view["more_fixes"] == len(missing) - 3

@@ -101,6 +101,7 @@ def main(argv: Sequence[str] | None = None) -> None:
             print(f"← [{name}] mesaj {e.message_no} teslim alındı:")
             print("   " + render(tok, e.tokens, filled, color=not a.no_color))
             print("   " + summary_line(e, now - first, e.stats.blocks_recovered), flush=True)
+            delivered[e.message_no] = list(e.tokens)
             report.emit("deliver", msg=e.message_no, text=e.text, segments=segments(tok, e.tokens),
                         recovered=sorted(filled), ms=now - first, requests=e.stats.requests,
                         requested_packets=e.stats.requested_packets)
@@ -111,9 +112,12 @@ def main(argv: Sequence[str] | None = None) -> None:
             print(f"✗ [{name}] mesaj {e.message_no} {'gönderilemedi' if e.sending else 'alınamadı'}", flush=True)
             report.emit("failed", msg=e.message_no, sending=e.sending)
 
+    delivered: dict[int, list[int]] = {}
+
     def on_recover(action, results) -> None:
         if report.viewer:
-            report.emit("recover", msg=action.message_no, **recover_view(tok, recoverer, action, results))
+            view = recover_view(tok, recoverer, action, results, delivered.get(action.message_no))
+            report.emit("recover", msg=action.message_no, **view)
 
     host = UdpHost(endpoint, sock, (ADDR, proxy), recoverer, on_event=on_event, on_recover=on_recover)
 
@@ -132,16 +136,25 @@ def main(argv: Sequence[str] | None = None) -> None:
         interactive(host, name, send)
 
 
-def recover_view(tokenizer, recoverer, action, results) -> dict:
+MAX_FIXES = 3  # corrections shown on screen; the rest is counted
+
+
+def recover_view(tokenizer, recoverer, action, results, delivered: list[int] | None = None) -> dict:
     """What the browser view shows for one recovery: the text with gaps, the filled text, and
-    where the model's first guess differed from what the parity packets settled on."""
+    where the model's first guess differed from what the parity packets settled on.
+
+    delivered: the message as delivered, if it was. Preferred over the results, because with
+    CART + FEC a result holds the whole packet as sent, not just the missing positions."""
     from .display import segments
 
-    final = list(action.tokens)
-    for packet, result in results.items():
-        if result.tokens is not None:
-            for p, t in zip(action.missing[packet], result.tokens):
-                final[p] = t
+    if delivered is not None and len(delivered) == len(action.tokens):
+        final = list(delivered)
+    else:
+        final = list(action.tokens)
+        for packet, result in results.items():
+            if result.tokens is not None and action.equations is None:
+                for p, t in zip(action.missing[packet], result.tokens):
+                    final[p] = t
     if None in final:  # not everything found: show known tokens one by one
         texts = [None if t is None else tokenizer.decode([t]) for t in final]
     else:
@@ -151,15 +164,21 @@ def recover_view(tokenizer, recoverer, action, results) -> dict:
         "final": texts,
         "ms": max((r.elapsed_ms for r in results.values()), default=0.0),
         "guess": {},
+        "more_fixes": 0,
     }
     lm = getattr(recoverer, "lm", None)
     if action.equations is not None and lm is not None:
         positions = [i for i, t in enumerate(action.tokens) if t is None]
         prediction = lm.predict(action.tokens, positions, action.history)  # usually a cache hit
+        fixes = []
         for p, cands in zip(positions, prediction.candidates):
             top = max(cands, key=cands.get)
             if final[p] is not None and top != final[p]:
-                view["guess"][str(p)] = tokenizer.decode([top])
+                guess, right = tokenizer.decode([top]), tokenizer.decode([final[p]])
+                if guess.strip().isalpha() and right.strip().isalpha():  # words, not punctuation
+                    fixes.append((p, guess))
+        view["guess"] = {str(p): g for p, g in fixes[:MAX_FIXES]}
+        view["more_fixes"] = max(0, len(fixes) - MAX_FIXES)
     return view
 
 

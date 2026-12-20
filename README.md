@@ -52,3 +52,5 @@ Demo (üç terminalde, UDP üzerinden; ayrıntı `docs/GOREV_DAGILIMI.md` B8):
 .venv/bin/python -m cart.udp.agent B --lm none --script iot-00
 .venv/bin/python -m cart.udp.agent A --lm none --script iot-00   # CART + FEC varsayılan; gerçek LM: --lm real --cache lm.sqlite (iki agent aynı --method ve --lm ile)
 ```
+
+Tarayıcı ekranıyla sunum demosu (ayrıntı `docs/GOREV_DAGILIMI.md` B8b): `python -m cart.udp.web`, proxy'ye `--mode selected --viewer 9100 --control 9102`, agent'lara `--step --viewer 9100 --control 9101` (A) ve `9103` (B) eklenir; sayfa `http://127.0.0.1:8080/`.
