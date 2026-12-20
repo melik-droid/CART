@@ -89,6 +89,27 @@ Sorumluluk: eksik metnin tahmini, doğrulanması, deney verisi ve sonuçların y
 - Eşik ayarı ve son deney için ayrı bölümler.
 - **Bitti sayılır:** iki bölüm ayrılmış, mesaj uzunluğu ve exact alan oranı raporlanmış.
 
+**Tasarım (19 Aralık 2026, Melik):**
+- **Kaynak (karar, 19 Aralık 2026: karışık):**
+  - `camel`: CAMEL AI Society'den 60 konuşmanın ilk 12 mesajı (720 mesaj). En az 12 mesajlı konuşmalar `Random(476)` ile seçilir; yalnızca ASCII, boşluklar teke indirilir (deney 2'deki işlem).
+  - `iot`: uydu IoT senaryosunda iki agent arasında 20 konuşma × 12 mesaj (240 mesaj). Bu oturumda Claude yazar (karar: hazır setteki JSON'lu konuşmalar çok kısa). Mesajlar 40-150 kelime, JSON alanları ve exact değerler (ID, zaman, ölçüm) içerir. Raporda "LLM ile yazıldı" diye belirtilir, sonuçları ayrı gösterilir.
+- **Neden Hermes değil?** Hermes function calling'de 11+ mesajlı konuşma yalnızca 153 tane ve mesajlar ortanca 11 kelime. Bu kadar kısa mesaj tek pakete sığar; digest başka pakette taşındığı için tek paketlik mesajda CART'ın kurtaracağı bir şey yoktur.
+- **Bölümler:** konuşma düzeyinde, her grupta üçte biri `tune` (B6), üçte ikisi `final`. Bir konuşmanın mesajları tek bölümdedir.
+- **Dosyalar:** `data/b2/iot.jsonl` (elle yazılan), `data/b2/conversations.jsonl` (her satır bir konuşma: `id`, `src`, `split`, `messages`). `src/cart/recovery/dataset.py` içindeki `load_messages(path, split)`, Alperen'in `Message` biçimini üretir: konuşmanın i. mesajı, önceki mesajlar geçmiş olarak verilerek ayrı bir mesajdır; ilk mesaj da dahil.
+- **Uzunluk süzülmez;** tek pakete sığan mesaj oranı raporlanır.
+- **Ölçüm (19 Aralık 2026):** `python -m cart.recovery.dataset data/b2/conversations.jsonl` (B3 tokenizer'ı, Alperen'in paket düzeni). Metin paketi: exact olmayan token'ların paketleri.
+
+  | Grup | Bölüm | Konuşma | Mesaj | Kelime (ortanca) | Token (ortanca) | Metin paketi (ortanca) | Exact token oranı | Tek pakete sığan mesaj |
+  |---|---|---|---|---|---|---|---|---|
+  | camel | tune | 20 | 240 | 35 | 47 | 2 | %2,2 | %17,9 |
+  | camel | final | 40 | 480 | 38,5 | 48,5 | 2 | %2,5 | %17,9 |
+  | iot | tune | 7 | 84 | 55 | 83 | 3 | %24,6 | %0 |
+  | iot | final | 13 | 156 | 53 | 87,5 | 3 | %25,4 | %0 |
+
+  - CAMEL mesajları tasarımda tahmin edilenden kısa çıktı (100 yerine ortanca 37 kelime; bölümlerde 35 ve 38,5): deney 2'de 100-200 kelimelik mesajlar süzülmüştü, burada konuşmanın tamamı alındı. CAMEL mesajlarının %18'i tek pakete sığar ve CART'la kurtarılamaz; bunlar sonuçlarda ayrı gösterilmeli.
+  - IoT mesajları 40-76 kelime ve exact oranı yüksek (%25): ID, zaman ve ölçüm değerleri. Bu, exact paketlerin maliyetini ölçmek için iyi bir zor durum.
+  - Aynı komutla iki kez kurulan dosya birebir aynı.
+
 ### B3. Exact alan tespiti
 - Şüpheli durumda alan exact sayılır: fazladan koruma yalnızca verim kaybettirir.
 - A'nın packetizer'ı bu fonksiyonu gönderici tarafında çağırır.
@@ -114,11 +135,60 @@ Sorumluluk: eksik metnin tahmini, doğrulanması, deney verisi ve sonuçların y
 - Aynı girdinin sonucu saklanır, deneyler tekrar koşulduğunda model yeniden çalışmaz.
 - **Bitti sayılır:** ön deneydeki isabet oranları bu modülle de elde edilir.
 
+**Tasarım (19 Aralık 2026, Melik):**
+- **B4 ile B5'in sınırı:** B4 yalnızca tahmin yapar. Arama, digest kontrolü ve "kurtarılanı yerine koy, modeli yeniden çalıştır" döngüsü B5'tedir; `recover` B5'te yazılır. Böylece B4 tek başına test edilir ve ölçülür.
+- **Arayüz** (`src/cart/recovery/lm.py`, B'nin içinde; ortak arayüz değişmez):
+  ```python
+  MaskedLM(cache_path=None, top_k=100, history_tokens=250, device=None)
+  predict(tokens, positions, history) -> Prediction
+  # tokens: mesajın bütün token'ları, tahmin edilecek yerlerde None
+  # positions: tahmin edilecek yerler; tokens içindeki her None burada olmalı
+  # history: önceki doğrulanmış mesajlar (metin), eskiden yeniye
+  # Prediction: candidates (positions sırasıyla her yer için {token: log olasılık}, en iyi top_k), elapsed_ms
+  ```
+- **Modele giden girdi:** `[CLS]` + geçmiş + mesaj + `[SEP]`. Geçmiş, mesajlar B3'ün tokenizer'ıyla bölünüp `[SEP]` ile birleştirilerek kurulur; en yeniden geriye doğru `history_tokens` kadarı alınır. Model sınırı (8.192 token) aşılırsa önce geçmiş kısalır. Tahmin edilecek yerlere `[MASK]` konur, hepsi tek çalıştırmada tahmin edilir.
+- **Adaylar:** özel token'lar (`[MASK]`, `[SEP]` ve benzerleri) hiç aday olmaz, çünkü tokenizer metinden özel token üretmez (B3).
+- **Süre (karar, 19 Aralık 2026):** model ilk çalıştığında gerçek süre ölçülür ve sonuçla birlikte cache'e yazılır; aynı girdi yeniden gelince saklanan süre kullanılır. Ölçülen kısım: modelin çalışması ve aday seçimi (GPU'da bitmesi beklenerek). Model yükleme ve ilk ısınma çalıştırması sayılmaz. Süre makineye bağlıdır; raporda ölçülen makine yazılır.
+- **Cache:** diskte tek SQLite dosyası (`cache_path`; verilmezse yalnızca bellekte). Anahtar: model adı, `top_k`, modele giden token'lar ve maskeli yerler. Dosya git'e girmez. Colab'da üretilen dosya Mac'te de kullanılabilir. Her sonucun yanında ölçüldüğü makine (GPU adı, `mps` veya `cpu`) da saklanır; `eval_lm` makine başına sayıyı yazar, böylece farklı makinelerin süreleri fark edilmeden karışmaz.
+- **Donanım:** CUDA, yoksa MPS (Mac), yoksa CPU. CUDA'da fp16, diğerlerinde fp32.
+- **Görev tanımı ve isimler:** şimdilik yok. Gerekirse geçmişin başına bir mesaj olarak eklenir, ayrı kod gerekmez.
+- **Test:** girdinin kurulması, geçmişin kırpılması, cache (aynı girdide modelin ikinci kez çalışmadığı ve saklanan sürenin döndüğü) sahte bir modelle, torch olmadan test edilir. Gerçek modelle olan test, torch ve model yoksa atlanır.
+- **"Bitti sayılır" ölçümü:** Colab T4'te, üçüncü deneyin verisi ve dağıtımıyla (8 token, tek kayıp ve art arda 3 kayıp, 250 token geçmiş) doğru cevabın 3.000 denemeye kadar bulunduğu blok oranı hesaplanır. Deney 3'teki %97 ve %96'dan en fazla 2 puan farklıysa tamam sayılır. Geçmiş artık kelime kelime değil mesaj olarak bölündüğü için küçük fark beklenir. Model süresi de raporlanır.
+- **Ölçüm (19 Aralık 2026, Colab T4):** `python -m cart.recovery.eval_lm`, deney 3'ün 450 mesajı ve aynı kayıplarla. 3.000 denemeye kadar bulunan blok oranı: tek kayıpta %96,4 (deney 3'te %96,9), art arda 3 kayıpta %96,1 (%96,2); 3 bloğun hepsinin kurtarıldığı mesaj %90,7 (%91,1). Model süresi medyanı 27-28 ms. Aynı komut ikinci kez koşunca sonuçlar cache'ten birebir aynı geldi (41 s yerine 4 s). Kod: `src/cart/recovery/lm.py`, `eval_lm.py`.
+
 ### B5. Aday arama ve digest kontrolü
 - Aday kombinasyonları olasılık sırasıyla denenir, deneme sayısına üst sınır konur (başlangıç 3.000).
 - Tarama süresi ölçülür ve `T_LM`'e eklenir.
 - Digest tutarsa metin kabul edilir, tutmazsa `None` döner.
 - **Bitti sayılır:** yanlış kabul oranı ölçülmüş ve beklenen değerle karşılaştırılmış.
+
+**Tasarım (19 Aralık 2026, Melik):**
+- **Dosya:** `src/cart/recovery/recoverer.py`. `LMRecoverer(lm, max_tries=3000, max_passes=4, try_ms=...)`, `interface.Recoverer`'ı uygular; ortak arayüz değişmez.
+- **Akış:** digest'i olmayan blok denenmez, `None` döner. Bütün eksik yerler için `lm.predict` bir kez çalışır. Her blok için (blok numarası sırasıyla) kombinasyonlar en olasıdan başlayarak denenir ve `interface.packet_digest` ile kontrol edilir, blok başına en fazla 3.000 deneme. Bulunanlar yerine konur, kalanlar için model yeniden çalışır; en fazla 4 tur, bir turda hiçbiri bulunmazsa durur.
+- **Süre (karar, 19 Aralık 2026):** arama süresi ölçülmez, deneme sayısı × sabit maliyet (`try_ms`) olarak hesaplanır; böylece tekrar koşunca aynı sonuç çıkar. `try_ms` Colab'da bir kez ölçülür, ölçüldüğü makine kodda yazılır. Bir bloğun `elapsed_ms` değeri çağrının başından o blok bulunana kadar birikir: geçen turların model süreleri ve aramaları, bu turun model süresi ve o bloğa kadarki aramalar. Bulunamayan blok çağrının toplam süresini alır.
+- **Confidence:** kabul edilen kombinasyonun olasılığı (log olasılıklar toplamının üssü); bulunamazsa 0. B6 bunu kullanır.
+- **Simülatöre bağlama:** `lm_recovery(lm)` Alperen'in deney koşucusundaki `Recovery`'yi üretir; Alperen'in dosyası değişmez.
+- **Ölçüm 1, gerçek akış (Colab):** deney 2'nin mesajları B3 tokenizer'ıyla bölünür, Alperen'in paket düzeniyle (pakette 3 blok) 1 ve 2 metin paketi kaybedilir. Digest'i de kaybolan bloklar ayrı sayılır. Kurtarılan blok, bütün blokları kurtarılan mesaj ve süre raporlanır. Bu, iki paket (6 blok) kaybının ilk ölçümüdür.
+- **Ölçüm 2, yanlış kabul:** digest bilerek 1 ve 2 byte'a kısaltılır. Ölçülen yanlış kabul sayısı, denenen yanlış kombinasyon sayısından hesaplanan beklenen sayıyla (`1 - (1 - 2^-8k)^n`) karşılaştırılır. Tutarsa 4 byte için hesaplanan oran raporlanır.
+- **Ölçüm (19 Aralık 2026, Colab T4):** `python -m cart.recovery.eval_recover`, deney 2'nin 450 mesajı, B3 tokenizer'ı ve Alperen'in paket düzeni (pakette 3 blok), 250 token geçmiş.
+
+  | Kayıp | Digest'i gelen bloklardan kurtarılan | Digest'i de kaybolan blok | Bütün blokları kurtarılan mesaj | `elapsed_ms` medyan / en büyük |
+  |---|---|---|---|---|
+  | 1 metin paketi (3 blok) | %96,7 (1.278 bloktan) | %0 | %92,9 | 30 / 255 ms |
+  | 2 metin paketi (6 blok) | %94,5 (2.074 bloktan) | %20,0 | %60,2 | 34 / 520 ms |
+
+  - 2 pakette mesajların düşük çıkmasının ana sebebi digest kaybı: digest yarım mesaj uzakta taşındığı için kısa mesajlarda iki kayıp sık sık bir bloğu ve digest'ini birlikte götürüyor. Bu A'nın tasarımını ilgilendirir (digest mesafesi), Alperen'e iletilecek.
+  - Süreler `try_ms = 0,0137` ile hesaplandı; ölçülen değer 0,0091 (Colab T4 CPU; Mac'te 0,0034), yani gerçek süreler biraz daha kısa.
+  - **Yanlış kabul:** 4 byte'ta 3.352 blokta 0. Formülün kontrolü için digest kısaltıldı; ilk turdaki yanlış kabuller, gerçeğin önünde sıralanan yanlış kombinasyon sayısından hesaplanan beklenen değerle karşılaştırıldı:
+
+    | Digest | 1 paket: ölçülen / beklenen | 2 paket: ölçülen / beklenen |
+    |---|---|---|
+    | 2 byte | 2 / 3,3 | 11 / 10,0 |
+    | 1 byte | 148 / 145,8 | 392 / 395,7 |
+
+    Hepsi beklenen değerin 1 standart sapması içinde. Formül tuttuğu için 4 byte'ta yanlış kabul tur başına en fazla 3.000 / 2³² ≈ %0,00007, bir blok 4 tura kadar arandığı için blok başına en fazla 4 × 3.000 / 2³² ≈ %0,00028 (hesap); mesaj hash'i bunları da yakalar.
+  - İlk koşuda beklenen değer, kısaltılmış aramanın kendi deneme sayısından hesaplanmıştı ve 1 byte'ta düşük çıktı (148'e karşı 93). Sebep: arama ilk yanlış kabulde durduğu için deneme sayısı kısalıyor. Hesap 4 byte'lık koşunun deneme sayısına bağlanınca düzeldi.
+  - Kod: `src/cart/recovery/` (`recoverer.py`, `eval_recover.py`).
 
 ### B6. Confidence eşiği
 - Hangi confidence altında LM sonucunun hiç denenmeyeceği veriyle belirlenir.
