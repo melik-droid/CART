@@ -1,0 +1,63 @@
+% Alperen.
+\section{Packet Formats}
+\label{sec:packets}
+
+Every packet fits into one 85-byte link frame. All numbers are sent in network byte order.
+
+\subsection{\cartfec}
+
+\begin{table}[t]
+  \caption{Data packet of \cartfec{} (at most 85 bytes)}
+  \label{tab:header}
+  \centering
+  \begin{tabular}{@{}lrl@{}}
+    \toprule
+    Field & Bytes & Purpose \\
+    \midrule
+    Message number & 2 & which message it belongs to \\
+    Type and flags & 1 & data, NACK or ACK; answer request \\
+    Packet number & 1 & which packet; parity comes last \\
+    Total tokens & 2 & message length \\
+    Parity packets & 1 & number of parity packets \\
+    \midrule
+    Token numbers or parity & $\leq 78$ & up to 39 tokens of 2 bytes \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:header} shows the format. The seven header bytes are enough to compute the complete
+layout of the message, so nothing else has to be signalled. NACK and ACK packets consist of the first
+three bytes; a NACK continues with one byte per requested packet.
+
+A message of $n$ tokens is followed by the four tokens' worth of its hash and occupies
+$D = \lceil (n+4)/39 \rceil$ data packets of $S = \lceil (n+4)/D \rceil$ slots. The token at position
+$i$ of this sequence goes to data packet $d = i \bmod D$, so each packet holds every $D$-th token of
+the text. If all packets used the same order, slot $j$ of the code would cover $D$ \emph{neighbouring}
+tokens, and a guess would be checked against tokens from the same gap. We therefore rotate each packet
+by a different amount: with packets numbered from zero, slot $j$ of packet $d$ holds position
+\begin{equation}
+  i = d + D \left[ \left( j + \left\lfloor d S / D \right\rfloor \right) \bmod S \right].
+  \label{eq:layout}
+\end{equation}
+The tokens that one equation ties together are then about $n/D$ positions apart in the text. Both
+sides compute~\eqref{eq:layout} from the header.
+
+The number of parity packets is a parameter. We use three settings: about as many bytes as the digests
+of \cartdigest{} would need but at least one packet, always two packets, and as many packets as it
+takes to send the same number of frames as \cartdigest{}.
+
+\subsection{\cartdigest}
+
+A text packet has a nine-byte header, which additionally gives the number of exact packets and exact
+tokens, and carries three blocks of up to eight tokens. With the digests it takes 69 bytes, or 77
+bytes if it also carries the message hash. Three rules keep one loss from causing a second one:
+\begin{itemize}
+  \item A packet carries the digests of blocks that travel in a distant packet, so a burst rarely
+  removes a block together with its digest.
+  \item Blocks are sent in a wide-stride order. The stride is coprime to the number of blocks and
+  keeps any five consecutively sent blocks as far apart in the text as possible.
+  \item The message hash is carried by two packets that are far apart.
+\end{itemize}
+Exact tokens are sent in packets of their own, together with their positions, once at the beginning
+and once at the end of the message. Without them, the positions of the other tokens would be unknown
+and no recovery could start.
