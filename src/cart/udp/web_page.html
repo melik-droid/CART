@@ -166,6 +166,8 @@ function render() {
 }
 
 const source = new EventSource("/events");
+// The server replays every event on (re)connect: start from a clean state each time.
+source.onopen = () => { messages.clear(); current = null; sentCount = 0; };
 source.onmessage = (m) => { handle(JSON.parse(m.data)); render(); };
 source.onerror = () => { $("info").textContent = "bağlantı koptu, yeniden deneniyor…"; };
 const post = (body) => fetch("/control", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });

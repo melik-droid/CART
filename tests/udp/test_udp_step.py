@@ -113,3 +113,38 @@ def test_recover_view_uses_delivered_text_and_shows_at_most_three_word_fixes():
     assert "".join(view["final"]) == tok.decode(ids)
     assert len(view["guess"]) == 3 and set(view["guess"].values()) == {" banana"}
     assert view["more_fixes"] == len(missing) - 3
+
+
+def test_step_mode_waits_for_the_presenter_beyond_the_timeout():
+    tok = ModernBertTokenizer()
+    a_sock, pa, pb, b_sock, ca = udp(), udp(), udp(), udp(), udp()
+    timing = Timing(rtt_ms=RTT, frame_ms=1.0, recover_ms=0.0)
+    a = UdpHost(make_endpoint("cart-fec", tok, timing, model=False), a_sock, pa.getsockname())
+    done = []
+
+    def run():
+        try:
+            play(a, "A", ["only message here for the test"], lambda t: a.send(t), 300.0, 50.0, control=ca, step=True)
+        except SystemExit as e:
+            done.append(e)
+
+    t = threading.Thread(target=run, daemon=True)
+    t.start()
+    t.join(timeout=1.0)  # three times the timeout, nobody pressed "next"
+    assert t.is_alive() and not done
+
+
+def test_broken_view_does_not_stop_the_agent():
+    from cart.core.events import Recover
+    from cart.interface import Result
+    from cart.udp.agent import safe_recover_view
+
+    class Broken:
+        class lm:
+            @staticmethod
+            def predict(*args):
+                raise RuntimeError("boom")
+
+    view = safe_recover_view(ModernBertTokenizer(), Broken(), Recover(0, [None], {0: [0]}, {}, [], equations="eq"),
+                             {0: Result([5], 1.0, 1.0)}, [5])
+    assert view is None

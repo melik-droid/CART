@@ -72,6 +72,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     p.add_argument("--control", type=int, help="UDP port for commands from the browser view")
     p.add_argument("--step", action="store_true", help="send each scripted message on the view's 'next' button")
     a = p.parse_args(argv)
+    if a.step and not a.control:
+        p.error("--step needs --control, the port the browser view sends 'next' to")
     port = a.port or (9001 if a.name == "A" else 9003)
     proxy = a.proxy or (9000 if a.name == "A" else 9002)
 
@@ -116,8 +118,9 @@ def main(argv: Sequence[str] | None = None) -> None:
 
     def on_recover(action, results) -> None:
         if report.viewer:
-            view = recover_view(tok, recoverer, action, results, delivered.get(action.message_no))
-            report.emit("recover", msg=action.message_no, **view)
+            view = safe_recover_view(tok, recoverer, action, results, delivered.get(action.message_no))
+            if view is not None:
+                report.emit("recover", msg=action.message_no, **view)
 
     host = UdpHost(endpoint, sock, (ADDR, proxy), recoverer, on_event=on_event, on_recover=on_recover)
 
@@ -182,6 +185,14 @@ def recover_view(tokenizer, recoverer, action, results, delivered: list[int] | N
     return view
 
 
+def safe_recover_view(tokenizer, recoverer, action, results, delivered=None) -> dict | None:
+    """recover_view for the browser only: an error in it must never stop the protocol."""
+    try:
+        return recover_view(tokenizer, recoverer, action, results, delivered)
+    except Exception:  # noqa: BLE001 - the view is optional
+        return None
+
+
 def _count(host: UdpHost, kind) -> int:
     return sum(isinstance(e, kind) for _, e in host.events)
 
@@ -239,6 +250,8 @@ def play(host: UdpHost, name: str, messages: list[str], send, timeout_ms: float,
         # waits until --timeout.
         asked = _nexts(control) if step else 0
         ready = bool(queue) and peer_messages_done(host) >= sum(1 for j in range(queue[0]) if j not in mine)
+        if step and ready and not asked:
+            end = host.clock() + timeout_ms  # waiting for the presenter is not a failure
         if ready and (not step or asked):
             send(messages[queue.pop(0)])
         host.step(20.0)

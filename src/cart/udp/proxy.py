@@ -24,15 +24,16 @@ class Channel:
         self.slots = 0
         self._free_at = 0.0  # when the transmitter is free again
 
-    def admit(self, now: float) -> float | None:
+    def admit(self, now: float, lost: bool | None = None) -> float | None:
         """Delivery time of a packet handed over at `now`, or None if it is lost.
 
-        A lost packet still uses its frame, as on a real link."""
+        A lost packet still uses its frame, as on a real link. `lost` overrides the loss model
+        (the selected demo mode decides itself)."""
         sent = max(now, self._free_at) + self.frame_ms
         self._free_at = sent
         slot = self.slots
         self.slots += 1
-        if self.loss.lost(slot):
+        if (self.loss.lost(slot) if lost is None else lost):
             return None
         return sent + self.rtt_ms / 2
 
@@ -157,10 +158,17 @@ class Proxy:
                 if self.reporter:
                     self.reporter.emit("mode", loss=self.mode)
 
-    def _admit(self, channel: Channel, data: bytes, sock, addr, label: str) -> None:
-        at = channel.admit(self.clock())  # a dropped packet still takes its frame
+    def delivery(self, channel: Channel, label: str, data: bytes) -> float | None:
+        """When the packet arrives, or None if dropped. In selected mode only the chosen packets
+        are lost, never by chance; in random mode the loss model decides. Both modes record what
+        was seen, so a switch to selected mode does not drop a retransmission."""
+        chosen = self.selected.decide(label, data) if self.selected is not None else False
         if self.mode == "selected" and self.selected is not None:
-            at = None if self.selected.decide(label, data) else at
+            return channel.admit(self.clock(), lost=chosen)
+        return channel.admit(self.clock())
+
+    def _admit(self, channel: Channel, data: bytes, sock, addr, label: str) -> None:
+        at = self.delivery(channel, label, data)
         slot = channel.slots - 1
         if self.reporter:
             info = describe(data)

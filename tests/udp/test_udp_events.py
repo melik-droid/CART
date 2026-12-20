@@ -51,3 +51,30 @@ def test_selected_drop_only_first_sight():
     assert sel.decide("B→A", packets[1])  # the other direction is separate
     ack = encode_control(ControlPacket(0, PacketType.ACK))
     assert not sel.decide("A→B", ack) and not sel.decide("A→B", b"\x00")
+
+
+def _udp():
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    s.bind(("127.0.0.1", 0))
+    return s
+
+
+def test_selected_mode_ignores_the_random_loss_model():
+    from cart.udp.proxy import Proxy
+
+    class AllLost:
+        def lost(self, slot):
+            return True
+
+    tok = ModernBertTokenizer()
+    _, actions = make_endpoint("cart-fec", tok, Timing(), model=False).send(TEXT, 0.0)
+    packets = [a.data for a in actions if isinstance(a, Send)]
+    a, b, pa, pb = _udp(), _udp(), _udp(), _udp()
+    everything_lost = AllLost()
+    proxy = Proxy(pa, pb, a.getsockname(), b.getsockname(), everything_lost, everything_lost, 600.0, 26.0,
+                  log=lambda s: None, selected=SelectedLoss({1, 2}), mode="selected")
+    first = [proxy.delivery(proxy.ab, "A→B", p) is None for p in packets]
+    assert [decode(p).header.packet_no for p, d in zip(packets, first) if d] == [1, 2]
+    assert all(proxy.delivery(proxy.ab, "A→B", p) is not None for p in packets)  # resent: all pass
+    ack = encode_control(ControlPacket(0, PacketType.ACK))
+    assert proxy.delivery(proxy.ba, "B→A", ack) is not None
