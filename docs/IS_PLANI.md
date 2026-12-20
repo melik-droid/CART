@@ -12,40 +12,22 @@ Projenin nerede olduğunu ve işlerin sırasını gösteren tek yer burasıdır.
 
 Durumlar: ⬜ başlamadı · 🔄 sürüyor · ✅ bitti · ⛔ bekliyor
 
-## Başlamadan önce (birlikte)
-
-| Sıra | İş | Durum |
-|---|---|---|
-| 1 | Rolleri paylaşmak | ✅ |
-| 2 | `recover` arayüzü | ✅ |
-| 3 | Paket içeriği: token numarası | ✅ |
-| 4 | Teslim ve bonus koşullarını öğrenmek (`KARARLAR.md` 14. bölüm) | ✅ |
-
 ## Alperen (A)
 
 | Sıra | İş | Ne gerekir? | Durum |
 |---|---|---|---|
-| 1 | Kod iskeleti: klasörler, testler, bağımlılıklar | | ✅ |
-| 2 | A1. Simülatör | Kod iskeleti | ✅ |
-| 3 | A2. Packetizer ve paket formatı | Kod iskeleti | ✅ |
-| 4 | A3. Gönderici ve alıcı mantığı (sahte `recover` ile) | A1, A2 | ✅ |
-| 5 | A5. Ölçüm kaydı | A3 | ✅ |
-| 6 | A4. Rakipler: TCP tarzı, FEC, tek büyük paket | A3 | ✅ |
-| 7 | A7. CART + FEC | A4 | ✅ |
-| 8 | A6. Sionna kayıp listeleri. **Zorunlu, kesilemez:** 30 puanlık bonusun parçası | A1 | ✅ |
+| 1 | A8. Sionna listelerinin kanal adı: grafik kodu `sionna` ile başlayan adları tanıyor, listeler `robust_` ve `fast_` ile başlıyor | | ⬜ |
+| 2 | A9. Rapor iskeleti (IEEE LaTeX) ve A'nın rapor bölümleri | | ⬜ |
+| 3 | A10. Kısa literatür taraması: tahmini FEC ile birleştiren çalışmalar; 85 B'nin 3GPP metninden kontrolü | | ⬜ |
+| 4 | A11. Slaytların ilk taslağı | Sunumun hikâyesi | ⬜ |
 
 ## Melik (B)
 
 | Sıra | İş | Ne gerekir? | Durum |
 |---|---|---|---|
-| 1 | B1c. Daha büyük paketlerin ölçümü: 8, 16, 24 token | | ✅ |
-| 2 | B3. Exact alan tespiti | | ✅ |
-| 3 | B4. LM modülü | | ✅ |
-| 4 | B5. Aday arama ve digest kontrolü | B4 | ✅ |
-| 5 | B2. Mesaj veri seti | B3 | ✅ |
-| 6 | B8. UDP sürücüsü ve demo (terminal) | A3 | ✅ |
-| 6b | B8b. Demonun tarayıcı ekranı | B8 | ✅ |
-| 7 | B7. Analiz ve grafik kodu | A5 | ✅ |
+| 1 | B9. Ana deney, 2. kısım: Sionna kayıplarıyla (DENEY_6) | A8 | ⬜ |
+| 2 | B10. B'nin rapor bölümleri. LM ve veri seti bölümleri hemen yazılabilir, sonuçlar B9'u bekler | A9 (iskelet), B9 (sonuçlar) | ⬜ |
+| 3 | B11. Demonun sunum bilgisayarında denenmesi ve yedek ekran kaydı | | ⬜ |
 
 ### Melik'in işleri için notlar
 
@@ -53,41 +35,35 @@ Alperen'in bitirdiği işlerden çıkan ve bu işleri etkileyen bilgiler. İş b
 
 | İş | Not |
 |---|---|
-| B7 | Başlayabilir. Veri her mesaja bir satırlık CSV; sütunların anlamı `src/cart/sim/experiment.py` içindeki `Record` sınıfında. Örnek dosya: `python -m cart.sim.experiment ornek.csv`. `recovery` sütunu `fake` ile başlayan satırlar sonuç sayılmaz. |
-| B7 | Yöntem adları (`method` sütunu): `cart`, `tcp-small`, `tcp-full`, `one-packet`, `xor-small`, `xor-full`, `rs-small`, `rs-full`, `rs-equal`. Anlamları `src/cart/baselines/methods.py` içinde. |
-| B7 | Sionna kayıplarıyla koşulan satırlarda `channel` sütunu liste adıdır, örneğin `robust_rural_3kmh_-2dB` (hat, ortam, hız, sinyal seviyesi). Sinyal seviyesi ayrı sütun değil, addan okunur. Veri hızı listeye göre değişir (`rate_bps` 26.000 veya 10.000); iki hattın süreleri aynı grafikte ortalanmamalı. Listeler [data/README.md](../data/README.md) içinde anlatılıyor. |
-| B8 | Demo için hazır örnek: yarısı eksik bir mesaj ve tamamlanmış hali, [SUNUM.md](SUNUM.md) 3. bölüm. |
-| B7 | A7 ile gelen yöntemler: `cart-fec`, `cart-fec-2`, `cart-fec-equal`. Aynı yedek sayılı rakipleri sırasıyla `rs-full`, `rs-2`, `rs-equal`; grafiklerde bu çiftler yan yana gösterilmeli. Gerçek modelli örnek veri: `docs/deneyler/deney_4/satirlar.csv.gz`. |
-| B4, B5 | CART + FEC, `MaskedLM.predict` ve `LMRecoverer`'ı değiştirmeden kullanıyor: `ParityRecoverer` (`src/cart/baselines/solver.py`) `LMRecoverer`'dan türer ve `solve` ekler. `interface.py` değişmedi. `predict` veya `LMRecoverer.__init__` değişirse `tests/test_hybrid.py` koşulmalı. |
-| B8 | CART + FEC için sürücüde tek ek iş var: `Recover` olayında `equations` doluysa `recover(...)` yerine `recoverer.solve(action.equations, action.history)` çağrılır. Örnek: `src/cart/sim/session.py`. Yalnızca digest'li CART kullanılacaksa hiçbir şey değişmez. |
+| B9 | Ana sonuçlar 10 kbps (`robust`) listeleriyle, 26 kbps (`fast`) iyi sinyal örneği olarak ([KARARLAR.md](KARARLAR.md) 8. bölüm). `channel, link = load_trace(yol)` (`cart.sim.satellite`) kanalı ve hattı birlikte verir, ikisi de `run(...)`'a geçirilmeli; liste başka hızla kullanılmaz. |
+| B9 | `channel` sütunu liste adıdır: hat, ortam, hız, sinyal seviyesi. Grafikler sinyal seviyesini veya kayıp oranını eksene almalı; iki hattın süreleri aynı grafikte ortalanmamalı. Grafik kodu (`stats.synthetic`) `sionna` ile başlayan satırları şu an bütün grafiklerden çıkarıyor, Sionna için ayrı grafik gerekir. |
+| B9 | İlk bakış (DENEY_4'ün mesajlarıyla, tek seed): CART + FEC 5 listenin 1'inde belirgin hızlı, beşinde de daha az mesaj yeniden istiyor ([DENEY_7.md](deneyler/DENEY_7.md) 5. bölüm). `waited` oranı da raporlanmalı. %27 ve üstü kayıpta bazı mesajlar hiç ulaşmıyor; teslim oranı ayrıca yazılmalı. |
+| B4, B5 | `MaskedLM.predict` veya `LMRecoverer.__init__` değişirse `tests/test_hybrid.py` koşulmalı: CART + FEC ikisini de kullanıyor. |
 
 ## Buluşma noktaları (birlikte)
 
 | Sıra | İş | Ne gerekir? | Durum |
 |---|---|---|---|
 | 1 | **Sunumun hikâyesi:** problem, fikir, gelecek vizyonu ve slayt sırası. Notlar hazır: [SUNUM.md](SUNUM.md) | | ⬜ |
-| 2 | **Entegrasyon:** sahte `recover` yerine gerçeği takılır, CART uçtan uca çalışır | A3, B5 | ✅ |
-| 3 | **Ana deneyler:** CART, rakipler ve CART + FEC; sonuç grafikleri. 1. kısım varsayımsal kanallar (DENEY_5), 2. kısım Sionna (DENEY_6, A6 bekleniyor) | Entegrasyon, A4-A7, B2, B7 | 🔄 |
-| 4 | **Rapor:** Overleaf'te, IEEE LaTeX formatında | Ana deneyler | ⬜ |
-| 5 | **Sunumun son hali ve prova** (25 dakika, demo dahil) | Ana deneyler, B8 | ⬜ |
-| 6 | **MS Teams'e yükleme:** sunum, belgeler, kod | Hepsi | ⬜ |
+| 2 | **Ana deneyler:** 1. kısım bitti ([DENEY_5.md](deneyler/DENEY_5.md)), 2. kısım B9 | B9 | 🔄 |
+| 3 | **Rapor:** giriş, sonuç ve son okuma birlikte; Overleaf'te, IEEE LaTeX formatında | A9, A10, B10 | ⬜ |
+| 4 | **Sunumun son hali ve prova** (25 dakika, demo dahil). `SUNUM.md` içindeki ön sayılar ana deneylerinkiyle değiştirilir | A11, B9, B11 | ⬜ |
+| 5 | **MS Teams'e yükleme:** sunum, belgeler, kod | Hepsi | ⬜ |
 
 **Zaman kalırsa:** B6 confidence eşiği, uyarlamalı akış.
 
 ## Biten işler
 
-- Proposal ve tasarım kararları
-- B1. Ön deney: model, paket boyutu, geçmiş (Melik)
-- B1b. İkinci deney: çoklu kayıp, burst, gönderme sırası, token dağıtımı (Alperen)
+- **Birlikte:** proposal, tasarım kararları, roller, `recover` arayüzü, paket içeriği, teslim ve bonus koşulları, entegrasyon (gerçek LM ile uçtan uca).
+- **Alperen:** kod iskeleti, A1 simülatör, A2 paket formatı, A3 gönderici ve alıcı, A4 rakipler, A5 ölçüm kaydı, A6 Sionna kayıp listeleri, A7 CART + FEC, B1b ikinci deney.
+- **Melik:** B1 ön deney, B1c paket boyutu, B2 veri seti, B3 exact alanlar, B4 LM modülü, B5 aday arama, B7 grafik kodu, B8 ve B8b demo, ana deneyin 1. kısmı.
 
 ## Açık sorular
 
 Cevaplanınca buradan silinir; sonuç bir kararsa `KARARLAR.md` dosyasına yazılır.
 
-- **Projenin ana yöntemi CART + FEC mi olsun?** Digest'li CART %20'ye kadar bağımsız kayıpta FEC'ten yavaş, yalnızca %30 burst'te 1 yedekli FEC'i belirgin geçiyor; CART + FEC uzun mesajda ve %10 üstü bağımsız kayıpta FEC'ten hızlı ([DENEY_4.md](deneyler/DENEY_4.md)). Sionna kayıplarında ise 5 listenin yalnızca 1'inde belirgin hızlı, ama hepsinde daha az mesaj yeniden istiyor ([DENEY_7.md](deneyler/DENEY_7.md) 5. bölüm). Öneri (Alperen'in ajanı): evet; digest'li CART ilk sürüm olarak raporda ve karşılaştırmalarda kalsın. Alperen ve Melik birlikte karar verecek.
-- **Ana deneyler hangi hatla yapılsın?** Karardaki 26 kbps, 3GPP'nin GEO sinyal seviyelerinde (-10,5 ile -2,2 dB) çalışmıyor; 10 kbps'lik, 4 tekrarlı hat üst kısmında çalışıyor ([DENEY_7.md](deneyler/DENEY_7.md) 3. bölüm). Öneri (Alperen'in ajanı): ana sonuçlar 10 kbps (`robust`) listeleriyle, 26 kbps iyi sinyal örneği olarak ikinci sırada. Alperen ve Melik birlikte karar verecek.
-- Uydu çerçeve boyutu (85 B): 680 bit, srsRAN kodunun TS 36.213'ten (v13.2.0) aktardığı NB-IoT uplink ve downlink blok boyutları arasında var. Standardın kendi metninden henüz bakılmadı.
-- Uydu çerçeve boyutu (85 B): 680 bit, srsRAN kodunun TS 36.213 Tablo 16.5.1.2-2'den (v13.2.0) aktardığı NB-IoT uplink blok boyutları arasında var. Standardın kendi metninden henüz bakılmadı.
+- **Uydu çerçeve boyutu (85 B):** 680 bit, srsRAN kodunun TS 36.213'ten (v13.2.0) aktardığı NB-IoT uplink ve downlink blok boyutları arasında var. Standardın kendi metninden henüz bakılmadı (A10).
+- **`data/b2/iot.jsonl` hangi lisansla paylaşılacak?** Depoda lisans dosyası yok ([data/README.md](../data/README.md)). Alperen ve Melik birlikte karar verecek.
 
 ## Günlük
 
@@ -95,7 +71,8 @@ En yeni kayıt en üstte.
 
 | Tarih | Kim | Ne oldu? |
 |---|---|---|
-| 20 Aralık 2026 | Alperen | A6 bitti: Sionna 2 ve OpenNTN ile 29 uydu kayıp listesi (`data/sionna/`), simülatör `load_trace` ile okuyor ([DENEY_7.md](deneyler/DENEY_7.md)). Kayıplar art arda geliyor; 26 kbps GEO sinyal seviyesinde çalışmıyor. A'nın tek başına yapacağı iş kalmadı. |
+| 20 Aralık 2026 | Alperen | Karar: ana deneyin 2. kısmı 10 kbps hattıyla yapılır, 26 kbps iyi sinyal örneği olur (`KARARLAR.md` 8. bölüm). Kalan işler bölüşüldü: A8-A11 ve B9-B11. |
+| 20 Aralık 2026 | Alperen | A6 bitti: Sionna 2 ve OpenNTN ile 29 uydu kayıp listesi (`data/sionna/`), simülatör `load_trace` ile okuyor ([DENEY_7.md](deneyler/DENEY_7.md)). Kayıplar art arda geliyor; 26 kbps GEO sinyal seviyesinde çalışmıyor. |
 | 20 Aralık 2026 | Melik | Ana deney 1. kısım ([DENEY_5](deneyler/DENEY_5.md)): görülmemiş 1.086 mesaj, gerçek model, 3 tohum. Uzun mesajlarda %10 kayıpta `cart-fec` 498 ms, aynı yedekli `rs-full` 547 ms (eşli −49 ± 12 ms), %20'de −158 ms; kısa mesajlarda fark yok. 2. kısım (Sionna, DENEY_6) A6'yı bekliyor. |
 | 20 Aralık 2026 | Melik | B8b bitti: demonun tarayıcı ekranı (`cart.udp.web`), seçilmiş kayıp, "Sonraki mesaj" düğmesi, boşluklu ve tamamlanan metin, modelin düzeltilen tahminleri. Mac'te gerçek modelle denendi. |
 | 20 Aralık 2026 | Melik | B7'ye CART + FEC eklendi: ana yöntem `cart-fec`, eşleştirme grafikleri (8, 9). Colab T4'te `tune` mesajlarıyla gerçek modelli ön veri (`data/b7/onsonuc_tune.csv.gz`). Bu kısa mesajlarda CART + FEC ile rakibi arasındaki farklar, düşük kayıptaki yaklaşık 3 ms'lik hash maliyeti dışında, gürültü içinde; DENEY_4'ün kısa mesaj sonucuyla (5. bölüm) uyumlu. |
