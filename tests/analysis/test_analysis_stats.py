@@ -63,3 +63,30 @@ def test_mean_matches_experiment_summary():
     for row in summary(rs):
         rate = 0.05 if row["channel"] == "iid-0.05" else 0.1
         assert math.isclose(mine[rate], row["mean_ms"])
+
+
+def test_several_recoveries_for_one_method_are_refused(tmp_path):
+    path = tmp_path / "r.csv"
+    write_csv(path, [rec(recovery="modernbert-large"), rec(recovery="modernbert-base")])
+    with pytest.raises(ValueError):
+        load(path)
+
+
+def test_trace_channels_are_not_synthetic_loss():
+    from cart.analysis.stats import synthetic
+
+    rs = [rec(channel="iid-0.1"), rec(channel="sionna-snr3", loss_rate=0.083), rec(channel="trace-a")]
+    assert [r.channel for r in synthetic(rs)] == ["iid-0.1"]
+
+
+def test_gain_cells_with_undelivered_messages_are_flagged():
+    from cart.analysis.stats import incomplete_cells
+
+    rs = [rec("cart", 0.1, 0, 600), rec("rs-full", 0.1, 0, 500), rec("rs-full", 0.1, 0, delivered=False),
+          rec("cart", 0.05, 0, 400), rec("rs-full", 0.05, 0, 300)]
+    assert incomplete_cells(rs) == {(0.1, 0.0)}
+
+
+def test_recovery_interval_is_wilson():
+    (p,) = recovery_by_history([rec(history=8, source="camel", blocks_tried=3, blocks_recovered=3)])["camel"]
+    assert p.mean == 1.0 and p.high == 1.0 and math.isclose(p.low, 3 / (3 + 1.96**2))

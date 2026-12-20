@@ -60,8 +60,13 @@ def _lines(ax, series: dict[str, list[stats.Point]], scale: float = 1.0) -> None
     for method in sorted(series, key=lambda m: (m != CART, m)):
         pts = [p for p in series[method] if p.mean == p.mean]  # skip nan
         if pts:
-            ax.errorbar([p.x * scale for p in pts], [p.mean for p in pts], yerr=[p.half for p in pts],
+            ax.errorbar([p.x * scale for p in pts], [p.mean for p in pts],
+                        yerr=[[p.mean - p.low for p in pts], [p.high - p.mean for p in pts]],
                         label=method, marker="o", capsize=3, **style[method])
+            for p in pts:
+                if p.delivered < 1:  # the mean covers only the delivered messages
+                    ax.annotate(f"teslim %{p.delivered * 100:.0f}", (p.x * scale, p.mean), fontsize=6,
+                                xytext=(3, 3), textcoords="offset points", color=style[method]["color"])
     ax.grid(alpha=0.3)
     ax.legend(fontsize=8)
 
@@ -154,7 +159,9 @@ def fig_cdf(records, out, fake, loss):
 
 
 def fig_gain_map(records, out, fake, loss):
-    cells = stats.gain_map(records, CART, **_main_link(records))
+    link = _main_link(records)
+    cells = stats.gain_map(records, CART, **link)
+    partial = stats.incomplete_cells(records, CART, **link)
     if not cells:
         return "no (loss, burst) cell with both cart and a rival"
     plt = _plt()
@@ -167,12 +174,13 @@ def fig_gain_map(records, out, fake, loss):
     for i, bu in enumerate(bursts):
         for j, lr in enumerate(losses):
             if (lr, bu) in cells:
-                ax.text(j, i, f"{cells[(lr, bu)]:+.0f}", ha="center", va="center", fontsize=9)
+                mark = "*" if (lr, bu) in partial else ""
+                ax.text(j, i, f"{cells[(lr, bu)]:+.0f}{mark}", ha="center", va="center", fontsize=9)
     ax.set_xticks(range(len(losses)), [f"%{lr * 100:g}" for lr in losses])
     ax.set_yticks(range(len(bursts)), [f"{bu:g}" for bu in bursts])
     ax.set_xlabel("Kayıp oranı")
     ax.set_ylabel("Ortalama burst (0: bağımsız)")
-    fig.colorbar(im, ax=ax, label="CART - en iyi rakip (ms); negatif: CART hızlı")
+    fig.colorbar(im, ax=ax, label="CART - en iyi rakip (ms); negatif: CART hızlı; *: teslim edilmeyen mesaj var")
     _title(ax, "Kazanç haritası", fake)
     _save(fig, out, "6_gain_map")
 
@@ -185,7 +193,8 @@ def fig_recovery_vs_history(records, out, fake, loss):
     fig, ax = plt.subplots(figsize=(6, 4))
     for i, source in enumerate(sorted(series)):
         pts = series[source]
-        ax.errorbar([p.x for p in pts], [p.mean for p in pts], yerr=[p.half for p in pts],
+        ax.errorbar([p.x for p in pts], [p.mean for p in pts],
+                    yerr=[[p.mean - p.low for p in pts], [p.high - p.mean for p in pts]],
                     label=source, marker="o", capsize=3, color=_PALETTE[i])
     ax.set_xlabel("Geçmiş mesaj sayısı")
     ax.set_ylabel("Kurtarılan blok oranı")
@@ -213,8 +222,11 @@ def make_all(
     """Draw every figure; returns name -> None if written, or the reason it was skipped."""
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
+    stats.check_single_recovery(records)
     if methods:
         records = [r for r in records if r.method in methods]
+    # Trace channels (A6) would pass for independent loss in every loss-axis figure.
+    records = stats.synthetic(records)
     return {name: draw(records, out, fake, loss) for name, draw in FIGURES}
 
 

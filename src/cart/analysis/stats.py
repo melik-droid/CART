@@ -21,6 +21,8 @@ class Point:
     half: float  # 95% confidence half width
     n: int  # messages (or blocks, for recovery) in the group
     delivered: float  # share delivered
+    low: float = math.nan  # lower and upper end of the 95% interval
+    high: float = math.nan
 
 
 def is_fake(records: Iterable[Record]) -> bool:
@@ -33,7 +35,27 @@ def load(path: str | Path, allow_fake: bool = False) -> list[Record]:
         records = [r for r in records if not r.recovery.startswith("fake")]
     if not records:
         raise ValueError(f"{path}: no rows left" + ("" if allow_fake else " (fake-LM rows need --allow-fake)"))
+    check_single_recovery(records)
     return records
+
+
+def check_single_recovery(records: Iterable[Record]) -> None:
+    """One language model per method: two would be averaged into one line without notice."""
+    seen: dict[str, set[str]] = {}
+    for r in records:
+        seen.setdefault(r.method, set()).add(r.recovery)
+    mixed = {m: sorted(v) for m, v in seen.items() if len(v) > 1}
+    if mixed:
+        raise ValueError(f"several recovery values for one method, split the CSV first: {mixed}")
+
+
+TRACE_PREFIXES = ("sionna", "trace")
+
+
+def synthetic(records: Iterable[Record]) -> list[Record]:
+    """Rows of generated loss (independent or burst). Trace channels (A6, named sionna-* or
+    trace-*) record their average as loss_rate and burst 0, so they would pass for independent loss."""
+    return [r for r in records if not r.channel.startswith(TRACE_PREFIXES)]
 
 
 def mean_ci(values: Sequence[float]) -> tuple[float, float]:
@@ -58,7 +80,8 @@ def _points(records: Iterable[Record], x: str, value: Callable[[Record], float],
         for xv in sorted(by_x):
             group = by_x[xv]
             mean, half = mean_ci([value(r) for r in group if r.delivered or not delivered_only])
-            pts.append(Point(xv, mean, half, len(group), sum(r.delivered for r in group) / len(group)))
+            share = sum(r.delivered for r in group) / len(group)
+            pts.append(Point(xv, mean, half, len(group), share, mean - half, mean + half))
         out[method] = pts
     return out
 
@@ -108,8 +131,31 @@ def gain_map(
     return out
 
 
+def incomplete_cells(
+    records: Iterable[Record], cart: str = "cart", rivals: Sequence[str] | None = None, **fixed
+) -> set[tuple[float, float]]:
+    """(loss_rate, burst) cells where a compared method failed to deliver some message: there the
+    gain map compares means over different sets of messages."""
+    return {
+        (r.loss_rate, r.burst)
+        for r in select(records, **fixed)
+        if not r.delivered and (r.method == cart or rivals is None or r.method in rivals)
+    }
+
+
+def wilson(got: int, tried: int, z: float = 1.96) -> tuple[float, float]:
+    """95% Wilson interval of a proportion; unlike p +- z*sqrt(p(1-p)/n) it is not zero wide at 0 or 1."""
+    p = got / tried
+    centre = (p + z * z / (2 * tried)) / (1 + z * z / tried)
+    half = z * math.sqrt(p * (1 - p) / tried + z * z / (4 * tried * tried)) / (1 + z * z / tried)
+    return max(0.0, centre - half), min(1.0, centre + half)
+
+
 def recovery_by_history(records: Iterable[Record], method: str = "cart") -> dict[str, list[Point]]:
-    """Per source: share of tried blocks recovered, by number of earlier messages (binomial CI)."""
+    """Per source: share of tried blocks recovered, by number of earlier messages.
+
+    The interval is Wilson's over blocks. Blocks of one message are not independent, so the real
+    uncertainty is somewhat wider."""
     groups: dict[str, dict[int, list[int]]] = {}
     for r in records:
         if r.method == method and r.blocks_tried > 0:
@@ -121,7 +167,7 @@ def recovery_by_history(records: Iterable[Record], method: str = "cart") -> dict
         pts = []
         for h in sorted(by_h):
             got, tried = by_h[h]
-            p = got / tried
-            pts.append(Point(h, p, 1.96 * math.sqrt(p * (1 - p) / tried), tried, 1.0))
+            low, high = wilson(got, tried)
+            pts.append(Point(h, got / tried, (high - low) / 2, tried, 1.0, low, high))
         out[source] = pts
     return out
