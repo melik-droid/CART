@@ -42,6 +42,7 @@ class UdpHost:
         self.events: list[tuple[float, Action]] = []
         self.recovered: dict[int, set[int]] = {}  # message_no -> token positions the LM filled
         self.first_seen: dict[int, float] = {}  # message_no -> arrival of its first data packet
+        self.last_rx = clock()  # when the last datagram came in
         self.sock.setblocking(False)
 
     def send(self, text: str) -> int:
@@ -63,6 +64,7 @@ class UdpHost:
                 except (BlockingIOError, InterruptedError):
                     break
                 now = self.clock()
+                self.last_rx = now
                 try:
                     packet = decode(data)
                     if isinstance(packet, DataPacket):

@@ -26,17 +26,18 @@ def test_three_processes_play_conversation():
               "--loss", "0.1", "--rtt", "100", "--seed", "1"],
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
     )
-    agent = ["--lm", "none", "--script", "iot-00", "--limit", "4", *common]
+    agent = ["--lm", "none", "--script", "iot-00", *common]
     try:
         bp = subprocess.Popen(py + ["cart.udp.agent", "B", "--port", str(b), "--proxy", str(pb), *agent],
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         ap = subprocess.Popen(py + ["cart.udp.agent", "A", "--port", str(a), "--proxy", str(pa), *agent],
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-        out_a, _ = ap.communicate(timeout=60)
-        out_b, _ = bp.communicate(timeout=60)
+        out_a, _ = ap.communicate(timeout=120)
+        out_b, _ = bp.communicate(timeout=120)
     finally:
         proxy.kill()
         proxy.communicate()
     assert ap.returncode == 0, out_a
     assert bp.returncode == 0, out_b
-    assert out_a.count("teslim") == 2 and out_b.count("teslim") == 2, (out_a, out_b)
+    assert out_a.count("teslim") == 6 and out_b.count("teslim") == 6, (out_a, out_b)
+    assert "gönderilemedi" not in out_a + out_b and "alınamadı" not in out_a + out_b
