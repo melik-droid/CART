@@ -323,6 +323,10 @@ class Reassembly:
                 missing[block] = at
         return tokens, missing, {b: self.digests[b] for b in missing if b in self.digests}
 
+    def equations(self) -> None:
+        """CART checks its guesses with digests, not with parity."""
+        return None
+
     def fill(self, block: int, ids: Sequence[int]) -> bool:
         """Put a recovered block in place; False if it does not match its digest."""
         if len(ids) != len(self.layout.tokens_of(block)):

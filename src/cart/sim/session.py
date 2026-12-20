@@ -1,18 +1,22 @@
 """Simulator driver: carries out an endpoint's actions on the virtual clock."""
 from __future__ import annotations
 
+from typing import Any
+
 from ..core.endpoint import Endpoint
 from ..core.events import Action, Recover, Send
-from ..interface import Recoverer
 from .clock import Simulator, Timer
 from .link import Link, LinkConfig
 from .loss import LossModel
 
 
 class SimHost:
-    """Runs one endpoint. Everything but Send and Recover is kept in `events` with its time."""
+    """Runs one endpoint. Everything but Send and Recover is kept in `events` with its time.
 
-    def __init__(self, sim: Simulator, endpoint: Endpoint, recoverer: Recoverer | None = None) -> None:
+    recoverer: a cart.interface.Recoverer; with CART + FEC one that also has `solve`.
+    """
+
+    def __init__(self, sim: Simulator, endpoint: Endpoint, recoverer: Any = None) -> None:
         self.sim = sim
         self.endpoint = endpoint
         self.recoverer = recoverer
@@ -35,9 +39,12 @@ class SimHost:
                 self.link.send(action.data)
             elif isinstance(action, Recover):
                 assert self.recoverer is not None, "this policy needs a recoverer"
-                results = self.recoverer.recover(
-                    action.tokens, action.missing, action.history, action.digests
-                )
+                if action.equations is not None:
+                    results = self.recoverer.solve(action.equations, action.history)
+                else:
+                    results = self.recoverer.recover(
+                        action.tokens, action.missing, action.history, action.digests
+                    )
                 elapsed = max((r.elapsed_ms for r in results.values()), default=0.0)
                 self.sim.after(elapsed, self._recovered, action.message_no, results)
             else:

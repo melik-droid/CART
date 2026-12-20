@@ -31,8 +31,8 @@ Durumlar: ⬜ başlamadı · 🔄 sürüyor · ✅ bitti · ⛔ bekliyor
 | 4 | A3. Gönderici ve alıcı mantığı (sahte `recover` ile) | A1, A2 | ✅ |
 | 5 | A5. Ölçüm kaydı | A3 | ✅ |
 | 6 | A4. Rakipler: TCP tarzı, FEC, tek büyük paket | A3 | ✅ |
-| 7 | A6. Sionna kayıp listeleri (30 puanın parçası) | A1 | ⬜ |
-| 8 | A7. CART + FEC | A4 | ⬜ |
+| 7 | A7. CART + FEC | A4 | ✅ |
+| 8 | A6. Sionna kayıp listeleri. **Zorunlu, kesilemez:** 30 puanlık bonusun parçası | A1 | ⬜ |
 
 ## Melik (B)
 
@@ -53,13 +53,16 @@ Alperen'in bitirdiği işlerden çıkan ve bu işleri etkileyen bilgiler. İş b
 
 | İş | Not |
 |---|---|
-| B4, B5 | Sahte LM ile ilk karşılaştırmada CART, dolu çerçeveli FEC'ten yavaş çıktı; model kusursuz olsa da `rs-equal` önde (`KARARLAR.md` 7. bölüm). LM, FEC'in üstüne de konabilir (A7); `recover` arayüzü değişmez. |
+| B8 | Demo için hazır örnek: yarısı eksik bir mesaj ve tamamlanmış hali, [SUNUM.md](SUNUM.md) 3. bölüm. |
+| B7 | A7 ile gelen yöntemler: `cart-fec`, `cart-fec-2`, `cart-fec-equal`. Aynı yedek sayılı rakipleri sırasıyla `rs-full`, `rs-2`, `rs-equal`; grafiklerde bu çiftler yan yana gösterilmeli. Gerçek modelli örnek veri: `docs/deneyler/deney_4/satirlar.csv.gz`. |
+| B4, B5 | CART + FEC, `MaskedLM.predict` ve `LMRecoverer`'ı değiştirmeden kullanıyor: `ParityRecoverer` (`src/cart/baselines/solver.py`) `LMRecoverer`'dan türer ve `solve` ekler. `interface.py` değişmedi. `predict` veya `LMRecoverer.__init__` değişirse `tests/test_hybrid.py` koşulmalı. |
+| B8 | CART + FEC için sürücüde tek ek iş var: `Recover` olayında `equations` doluysa `recover(...)` yerine `recoverer.solve(action.equations, action.history)` çağrılır. Örnek: `src/cart/sim/session.py`. Yalnızca digest'li CART kullanılacaksa hiçbir şey değişmez. |
 
 ## Buluşma noktaları (birlikte)
 
 | Sıra | İş | Ne gerekir? | Durum |
 |---|---|---|---|
-| 1 | **Sunumun hikâyesi:** problem, fikir, gelecek vizyonu ve slayt sırası | | ⬜ |
+| 1 | **Sunumun hikâyesi:** problem, fikir, gelecek vizyonu ve slayt sırası. Notlar hazır: [SUNUM.md](SUNUM.md) | | ⬜ |
 | 2 | **Entegrasyon:** sahte `recover` yerine gerçeği takılır, CART uçtan uca çalışır | A3, B5 | ⬜ |
 | 3 | **Ana deneyler:** CART, rakipler ve CART + FEC; sonuç grafikleri | Entegrasyon, A4-A7, B2, B7 | ⬜ |
 | 4 | **Rapor:** Overleaf'te, IEEE LaTeX formatında | Ana deneyler | ⬜ |
@@ -78,8 +81,8 @@ Alperen'in bitirdiği işlerden çıkan ve bu işleri etkileyen bilgiler. İş b
 
 Cevaplanınca buradan silinir; sonuç bir kararsa `KARARLAR.md` dosyasına yazılır.
 
-- **CART, FEC'in üstüne mi kurulsun?** Şu anki haliyle FEC'ten yavaş (`KARARLAR.md` 7. bölüm). Öneri: A7 öne alınsın; ilk kayıpları FEC, kalanını LM kurtarsın.
-- Uydu çerçeve boyutunun (85 B) 3GPP standardından doğrulanması.
+- **Projenin ana yöntemi CART + FEC mi olsun?** Digest'li CART her kanalda FEC'ten yavaş; CART + FEC uzun mesajda ve %10 üstü kayıpta FEC'ten hızlı ([DENEY_4.md](deneyler/DENEY_4.md)). Öneri (Alperen'in ajanı): evet; digest'li CART ilk sürüm olarak raporda ve karşılaştırmalarda kalsın. Alperen ve Melik birlikte karar verecek.
+- Uydu çerçeve boyutu (85 B): 680 bit, srsRAN kodunun TS 36.213 Tablo 16.5.1.2-2'den (v13.2.0) aktardığı NB-IoT uplink blok boyutları arasında var. Standardın kendi metninden henüz bakılmadı.
 
 ## Günlük
 
@@ -87,6 +90,7 @@ En yeni kayıt en üstte.
 
 | Tarih | Kim | Ne oldu? |
 |---|---|---|
+| 20 Aralık 2026 | Alperen | A7 bitti: CART + FEC, gerçek modelle ölçüldü ([DENEY_4.md](deneyler/DENEY_4.md)). Uzun mesajda %10 ve üstü kayıpta aynı yedekli FEC'ten hızlı (%10'da 505 ve 535 ms); kısa ve ilk mesajlarda kazanç yok. A7, A6'nın önüne alındı; A6 (Sionna) zorunlu ve sırada. |
 | 19 Aralık 2026 | Alperen | A4 bitti: 8 rakip `src/cart/baselines/` içinde. Sahte LM ile ilk karşılaştırma: CART %5 ve üstü kayıpta TCP tarzından hızlı, FEC'ten yavaş. |
 | 20 Aralık 2026 | Melik | B8 (terminal) bitti: `src/cart/udp/`, iki agent ve kayıp ekleyen proxy ayrı süreçlerde UDP üzerinden konuşuyor; B2'deki bir konuşma `--script` ile oynatılıyor, LM'in kurtardığı token'lar yeşil. Tarayıcı ekranı (B8b) sonraya kaldı. Mac'te model süresi torch kurulu olmadığı için ölçülmedi. |
 | 20 Aralık 2026 | Melik | B7 bitti: `src/cart/analysis/`, 7 grafik (süre-kayıp, süre-burst, süre-RTT, maliyet, CDF, kazanç haritası, geçmiş-kurtarma) tek komutla PDF ve PNG olarak üretiliyor. Şimdilik yalnızca sahte LM'li deneme verisiyle denendi. |
