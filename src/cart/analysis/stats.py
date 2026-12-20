@@ -148,7 +148,8 @@ def wilson(got: int, tried: int, z: float = 1.96) -> tuple[float, float]:
     p = got / tried
     centre = (p + z * z / (2 * tried)) / (1 + z * z / tried)
     half = z * math.sqrt(p * (1 - p) / tried + z * z / (4 * tried * tried)) / (1 + z * z / tried)
-    return max(0.0, centre - half), min(1.0, centre + half)
+    # Rounding can put p a hair outside the ends at 0 or 1; the interval always contains p.
+    return min(p, max(0.0, centre - half)), max(p, min(1.0, centre + half))
 
 
 def recovery_by_history(records: Iterable[Record], method: str = "cart") -> dict[str, list[Point]]:

@@ -90,3 +90,12 @@ def test_gain_cells_with_undelivered_messages_are_flagged():
 def test_recovery_interval_is_wilson():
     (p,) = recovery_by_history([rec(history=8, source="camel", blocks_tried=3, blocks_recovered=3)])["camel"]
     assert p.mean == 1.0 and p.high == 1.0 and math.isclose(p.low, 3 / (3 + 1.96**2))
+
+
+def test_wilson_interval_contains_the_proportion():
+    from cart.analysis.stats import wilson
+
+    for tried in range(1, 300):
+        for got in (0, tried // 2, tried):
+            low, high = wilson(got, tried)
+            assert low <= got / tried <= high, (got, tried, low, high)
