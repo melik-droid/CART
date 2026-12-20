@@ -1,0 +1,90 @@
+import json
+import socket
+import threading
+import time
+import urllib.request
+
+from cart.udp.web import Hub, WebServer
+
+
+def free_port(kind=socket.SOCK_DGRAM):
+    s = socket.socket(socket.AF_INET, kind)
+    s.bind(("127.0.0.1", 0))
+    port = s.getsockname()[1]
+    s.close()
+    return port
+
+
+def test_hub_since_and_wait():
+    hub = Hub()
+    hub.add({"a": 1})
+    hub.add({"a": 2})
+    assert len(hub.since(0)) == 2 and hub.wait(2, 0.05) == []
+    threading.Timer(0.05, hub.add, args=({"a": 3},)).start()
+    assert hub.wait(2, 2.0) == [{"a": 3}]
+
+
+def server(controls=None):
+    http, events = free_port(socket.SOCK_STREAM), free_port()
+    ws = WebServer(http, events, controls or {})
+    ws.start()
+    return ws, http, events
+
+
+def test_late_subscriber_gets_history():
+    ws, http, events = server()
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        for i in range(3):
+            s.sendto(json.dumps({"type": "sent", "msg": i}).encode(), ("127.0.0.1", events))
+        deadline = time.time() + 2
+        while len(ws.hub.since(0)) < 3 and time.time() < deadline:
+            time.sleep(0.02)
+        resp = urllib.request.urlopen(f"http://127.0.0.1:{http}/events", timeout=3)
+        got = []
+        while len(got) < 3:
+            line = resp.readline().decode()
+            if line.startswith("data:"):
+                got.append(json.loads(line[5:]))
+        assert [e["msg"] for e in got] == [0, 1, 2]
+        resp.close()
+    finally:
+        ws.stop()
+
+
+def test_control_is_forwarded():
+    socks = {}
+    for name in ("A", "B", "proxy"):
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.bind(("127.0.0.1", 0))
+        s.settimeout(2)
+        socks[name] = s
+    ws, http, _ = server({k: v.getsockname() for k, v in socks.items()})
+    try:
+        def post(body):
+            req = urllib.request.Request(f"http://127.0.0.1:{http}/control", data=json.dumps(body).encode(),
+                                         headers={"Content-Type": "application/json"}, method="POST")
+            urllib.request.urlopen(req, timeout=3).read()
+
+        post({"cmd": "next"})
+        assert json.loads(socks["A"].recv(1024))["cmd"] == "next"
+        assert json.loads(socks["B"].recv(1024))["cmd"] == "next"
+        post({"cmd": "loss", "mode": "random"})
+        assert json.loads(socks["proxy"].recv(1024)) == {"cmd": "loss", "mode": "random"}
+        socks["A"].settimeout(0.2)
+        try:
+            socks["A"].recv(1024)
+            raise AssertionError("loss command reached an agent")
+        except socket.timeout:
+            pass
+    finally:
+        ws.stop()
+
+
+def test_page_served():
+    ws, http, _ = server()
+    try:
+        page = urllib.request.urlopen(f"http://127.0.0.1:{http}/", timeout=3).read().decode()
+        assert "Sonraki mesaj" in page and "EventSource" in page and "innerHTML" not in page
+    finally:
+        ws.stop()

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>CART + FEC demo</title>
+<style>
+  :root { --ink:#1c1917; --mute:#78716c; --line:#e7e5e4; --bg:#fafaf9; --ok:#15803d; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family: ui-sans-serif, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1200px; margin: 0 auto; padding: 28px 32px; }
+  .link { display:flex; align-items:center; gap:18px; }
+  .agent { width:190px; background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 14px; }
+  .agent b { font-size:18px; } .agent div { color:var(--mute); font-size:13px; }
+  .agent.active { border-color:#a8a29e; box-shadow:0 0 0 3px #f5f5f4; }
+  .wire { flex:1; text-align:center; }
+  .wire .info { color:var(--mute); font-size:13px; margin-bottom:8px; }
+  .strip { display:flex; gap:8px; justify-content:center; min-height:34px; flex-wrap:wrap; }
+  .pkt { padding:6px 12px; border-radius:6px; background:#e7e5e4; font-size:15px; }
+  .pkt.dropped { background:#fecaca; color:#991b1b; }
+  .pkt.parity { background:#bfdbfe; color:#1e3a8a; }
+  .pkt.retry { outline:2px dashed #ea580c; }
+  .arrow { color:#a8a29e; margin-top:6px; letter-spacing:2px; }
+  .panel { margin-top:22px; background:#fff; border:1px solid var(--line); border-radius:14px; padding:20px 26px; }
+  .label { font-size:12px; letter-spacing:.07em; color:var(--mute); text-transform:uppercase; margin-top:14px; }
+  .label:first-child { margin-top:0; }
+  .text { font-family: Georgia, "Times New Roman", serif; font-size:27px; line-height:1.55; white-space:pre-wrap; min-height:42px; }
+  .text.gaps { color:#a8a29e; font-size:24px; }
+  .rec { color:var(--ok); font-weight:700; }
+  .chips { margin-top:14px; display:flex; gap:10px; flex-wrap:wrap; font-size:15px; }
+  .chip { padding:5px 12px; border-radius:999px; background:#f5f5f4; }
+  .chip.fix { background:#fef9c3; } .chip.ok { background:#dcfce7; } .chip.req { background:#ffedd5; }
+  .controls { margin-top:18px; display:flex; gap:12px; align-items:center; }
+  button { font-size:16px; padding:10px 18px; border-radius:10px; border:1px solid #d6d3d1; background:#fff; cursor:pointer; }
+  button.primary { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .count { margin-left:auto; color:var(--mute); font-size:14px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="link">
+    <div class="agent" id="agentA"><b>Agent A</b><div>saha istasyonu</div></div>
+    <div class="wire">
+      <div class="info" id="info">uydu hattı · bağlanıyor…</div>
+      <div class="strip" id="strip"></div>
+      <div class="arrow" id="arrow"></div>
+    </div>
+    <div class="agent" id="agentB"><b>Agent B</b><div>kontrol merkezi</div></div>
+  </div>
+
+  <section class="panel">
+    <div class="label" id="gapsLabel">Gelen</div>
+    <div class="text gaps" id="gaps"></div>
+    <div class="label">Tamamlanan</div>
+    <div class="text" id="done"></div>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <div class="controls">
+    <button class="primary" id="next">Sonraki mesaj ▶</button>
+    <button id="mode">Kayıp: …</button>
+    <span class="count" id="count"></span>
+  </div>
+</main>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const messages = new Map();     // "A→B:3" -> state
+let current = null;              // key of the message on screen
+let lossMode = "selected";
+const counters = { parity: 0, model: 0, request: 0, sent: 0 };
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function state(key) {
+  if (!messages.has(key)) messages.set(key, { packets: new Map(), parity: 0, recover: null, deliver: null, text: "" });
+  return messages.get(key);
+}
+function otherSide(src) { return src === "A" ? "B" : "A"; }
+
+function handle(e) {
+  if (e.type === "mode") { lossMode = e.loss; }
+  else if (e.type === "sent") {
+    current = `${e.src}→${otherSide(e.src)}:${e.msg}`;
+    state(current).text = e.text;
+    counters.sent += 1;
+  } else if (e.type === "packet" && e.kind === "data") {
+    const s = state(`${e.dir}:${e.msg}`);
+    s.parity = Math.max(s.parity, e.parity_packets || 0);
+    const p = s.packets.get(e.pkt) || { dropped: false, retry: false };
+    if (e.retry) p.retry = true; else p.dropped = e.dropped;
+    s.packets.set(e.pkt, p);
+  } else if (e.type === "recover") {
+    state(`${otherSide(e.src)}→${e.src}:${e.msg}`).recover = e;
+    counters.model += 1;
+  } else if (e.type === "deliver") {
+    const s = state(`${otherSide(e.src)}→${e.src}:${e.msg}`);
+    s.deliver = e;
+    const lost = [...s.packets.values()].some((p) => p.dropped);
+    if (e.requests > 0) counters.request += 1;
+    else if (lost && !s.recover) counters.parity += 1;
+  }
+}
+
+function render() {
+  $("mode").textContent = `Kayıp: ${lossMode === "selected" ? "seçilmiş" : "rastgele"} ⇄`;
+  $("count").textContent = `gönderilen ${counters.sent} · yedekle ${counters.parity} · modelle ${counters.model} · yeniden istenen ${counters.request}`;
+  if (!current) return;
+  const [dir] = current.split(":");
+  const s = state(current);
+  $("agentA").classList.toggle("active", dir.startsWith("A"));
+  $("agentB").classList.toggle("active", dir.startsWith("B"));
+  $("arrow").textContent = dir.startsWith("A") ? "──────────────▶" : "◀──────────────";
+  $("info").textContent = `uydu hattı · RTT 600 ms · 26 kbps · ${lossMode === "selected" ? "seçilmiş kayıp" : "rastgele kayıp"}`;
+
+  const strip = $("strip"); strip.replaceChildren();
+  const numbers = [...s.packets.keys()].sort((a, b) => a - b);
+  const last = numbers.length ? numbers[numbers.length - 1] : -1;
+  for (const n of numbers) {
+    const p = s.packets.get(n);
+    const isParity = s.parity > 0 && n > last - s.parity;
+    const cls = "pkt" + (p.dropped ? " dropped" : isParity ? " parity" : "") + (p.retry ? " retry" : "");
+    strip.append(el("span", cls, (isParity ? "yedek" : String(n + 1)) + (p.dropped ? " ✕" : "")));
+  }
+
+  const gaps = $("gaps"); gaps.replaceChildren();
+  const dropped = numbers.filter((n) => s.packets.get(n).dropped).length;
+  if (s.recover) {
+    $("gapsLabel").textContent = `Gelen (${dropped} paket eksik)`;
+    let text = "";
+    for (const seg of s.recover.segments) text += seg === null ? " ___" : seg;
+    gaps.textContent = text.replace(/(___\s*)+/g, "___ ").trim();
+  } else if (s.deliver) {
+    $("gapsLabel").textContent = "Gelen";
+    gaps.textContent = dropped === 0 ? "eksik yok" : s.deliver.requests > 0 ? `${dropped} paket eksik: yeniden istendi` : `${dropped} paket eksik: yedek paket tek başına tamamladı`;
+  } else {
+    $("gapsLabel").textContent = "Gelen";
+    gaps.textContent = "…";
+  }
+
+  const done = $("done"); done.replaceChildren();
+  const chips = $("chips"); chips.replaceChildren();
+  if (s.deliver) {
+    const rec = new Set(s.deliver.recovered);
+    s.deliver.segments.forEach((seg, i) => done.append(rec.has(i) ? el("span", "rec", seg) : document.createTextNode(seg)));
+    if (s.recover && s.recover.guess) {
+      for (const [pos, guess] of Object.entries(s.recover.guess)) {
+        const final = s.recover.final[Number(pos)];
+        chips.append(el("span", "chip fix", `model "${guess.trim()}" dedi → yedek düzeltti: "${final.trim()}"`));
+      }
+    }
+    chips.append(el("span", "chip ok", "✓ hash tuttu, teslim edildi"));
+    chips.append(el("span", "chip" + (s.deliver.requests > 0 ? " req" : ""),
+      `${Math.round(s.deliver.ms)} ms · ` + (s.deliver.requests > 0 ? "yeniden istendi" : "yeniden istemeden")));
+  } else {
+    done.textContent = "…";
+  }
+}
+
+const source = new EventSource("/events");
+source.onmessage = (m) => { handle(JSON.parse(m.data)); render(); };
+source.onerror = () => { $("info").textContent = "bağlantı koptu, yeniden deneniyor…"; };
+const post = (body) => fetch("/control", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+$("next").onclick = () => post({ cmd: "next" });
+$("mode").onclick = () => post({ cmd: "loss", mode: lossMode === "selected" ? "random" : "selected" });
+render();
+</script>
+</body>
+</html>
