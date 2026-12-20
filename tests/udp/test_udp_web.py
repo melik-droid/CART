@@ -121,3 +121,21 @@ def test_next_goes_only_to_the_side_whose_turn_it_is():
         assert got("B") and not got("A")
     finally:
         ws.stop()
+
+
+def test_failed_message_passes_the_turn():
+    ws, http, events = server({})
+    try:
+        out = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        out.sendto(json.dumps({"src": "B", "type": "failed", "msg": 0, "sending": False}).encode(), ("127.0.0.1", events))
+        deadline = time.time() + 2
+        while ws.turn != "B" and time.time() < deadline:
+            time.sleep(0.02)
+        assert ws.turn == "B"  # B gave up on A's message and answers next
+        out.sendto(json.dumps({"src": "B", "type": "failed", "msg": 1, "sending": True}).encode(), ("127.0.0.1", events))
+        deadline = time.time() + 2
+        while ws.turn != "A" and time.time() < deadline:
+            time.sleep(0.02)
+        assert ws.turn == "A"  # B gave up sending: A's turn
+    finally:
+        ws.stop()

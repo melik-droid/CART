@@ -185,11 +185,15 @@ def paired_diff(records: Iterable[Record], method: str, rival: str, **fixed) -> 
     a: dict[tuple[str, int], Record] = {}
     b: dict[tuple[str, int], Record] = {}
     for r in select(records, **fixed):
-        if r.method == method:
-            a[(r.message, r.seed)] = r
-        elif r.method == rival:
-            b[(r.message, r.seed)] = r
+        side = a if r.method == method else b if r.method == rival else None
+        if side is None:
+            continue
+        key = (r.message, r.seed)
+        if key in side:
+            raise ValueError(f"two {r.method} rows for {key}: fix every channel field (loss_rate, burst, rtt_ms ...)")
+        side[key] = r
     keys = a.keys() & b.keys()
     diffs = [a[k].time_ms - b[k].time_ms for k in keys if a[k].delivered and b[k].delivered]
     mean, half = mean_ci(diffs)
-    return mean, half, len(diffs), len(keys) - len(diffs)
+    one_sided = len(a.keys() ^ b.keys())
+    return mean, half, len(diffs), len(keys) - len(diffs) + one_sided

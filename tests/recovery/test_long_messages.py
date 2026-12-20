@@ -22,3 +22,14 @@ def test_load_long(tmp_path):
     p.write_text(json.dumps({"id": "long-agent-000", "src": "agent", "text": "hello", "history": ["a", "b"]}) + "\n")
     (m,) = load_long(p)
     assert m.id == "long-agent-000" and m.text == "hello" and m.history == ("a", "b") and m.source == "agent"
+
+
+def test_committed_long_messages_are_held_out():
+    from pathlib import Path
+
+    from cart.recovery.long_messages import seen_texts
+
+    root = Path(__file__).resolve().parents[2]
+    seen = seen_texts()
+    for m in load_long(root / "data" / "b2" / "uzun_final.jsonl"):
+        assert m.text not in seen and not set(m.history) & seen, m.id

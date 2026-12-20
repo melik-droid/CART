@@ -87,8 +87,13 @@ class WebServer:
                 event = json.loads(data)
             except ValueError:
                 continue
-            if isinstance(event, dict) and event.get("type") == "deliver" and event.get("src") in ("A", "B"):
-                self.turn = event["src"]
+            if isinstance(event, dict) and event.get("src") in ("A", "B"):
+                other = "B" if event["src"] == "A" else "A"
+                if event.get("type") == "deliver":
+                    self.turn = event["src"]  # it has the message and answers
+                elif event.get("type") == "failed":
+                    # Gave up receiving: it answers anyway. Gave up sending: the other side goes on.
+                    self.turn = other if event.get("sending") else event["src"]
             self.hub.add(event)
 
     def _handler(self):

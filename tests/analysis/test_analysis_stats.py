@@ -116,3 +116,14 @@ def test_paired_diff_drops_unpaired():
           rec("cart-fec", time_ms=400, message="m3"), rec("rs-full", time_ms=380, message="m3")]
     mean, half, n, dropped = paired_diff(rs, "cart-fec", "rs-full")
     assert (mean, n, dropped) == (0.0, 2, 1) and half > 0
+
+
+def test_paired_diff_counts_one_sided_and_refuses_duplicates():
+    from cart.analysis.stats import paired_diff
+
+    rs = [rec("cart-fec", time_ms=500, message="m1"), rec("rs-full", time_ms=520, message="m1"),
+          rec("cart-fec", time_ms=600, message="m2")]
+    assert paired_diff(rs, "cart-fec", "rs-full")[2:] == (1, 1)
+    dup = rs + [rec("cart-fec", time_ms=700, message="m1", rtt_ms=900.0)]
+    with pytest.raises(ValueError):
+        paired_diff(dup, "cart-fec", "rs-full")  # rtt not fixed: two rows for one (message, seed)
