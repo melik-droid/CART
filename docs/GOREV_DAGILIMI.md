@@ -213,6 +213,19 @@ Sorumluluk: eksik metnin tahmini, doğrulanması, deney verisi ve sonuçların y
 - Ana yöntem `cart-fec`: kalın siyah çizgi, kazanç haritası ve geçmiş grafiği onun üzerinden (`--main`, yoksa `cart`).
 - Grafik 8 (`8_pairs_time_vs_loss`): üç panel, her CART + FEC yöntemi aynı yedek sayılı rakibiyle: `cart-fec`/`rs-full`, `cart-fec-2`/`rs-2`, `cart-fec-equal`/`rs-equal`. Grafik 9 (`9_pairs_gain_map`): her panelde hücre başına yöntem eksi kendi rakibi.
 - Gerçek modelli veri Colab T4'te üretilir: B2 `tune` mesajları (`final`'e dokunulmaz), 9 yöntem (`cart`, üç CART + FEC, `rs-full`, `rs-2`, `rs-equal`, `tcp-full`), kanallar kayıpsız, %2, %5, %10, %20, %10 burst 3 ve 6; %10'da RTT 300 ve 900 de. Ön sonuçtur.
+- **Sonuç (20 Aralık 2026, ön sonuç):** `python -m cart.analysis.colab_data` Colab T4'te 324 `tune` mesajıyla 23.328 satır üretti (69 s); veri `data/b7/onsonuc_tune.csv.gz`. 9 grafik `python -m cart.analysis.figures` ile üretildi. Ortalama süre (ms, RTT 600):
+
+  | Kayıp | `cart` | `cart-fec` | `rs-full` | `cart-fec-2` | `rs-2` | `tcp-full` |
+  |---|---|---|---|---|---|---|
+  | %2 | 420 | 361 | 359 | 361 | 359 | 383 |
+  | %10 | 522 | 380 | 379 | 366 | 363 | 500 |
+  | %20 | 678 | **474** | 487 | **388** | 396 | 812 |
+  | %10, burst 3 | 522 | 459 | **443** | 433 | **418** | 481 |
+  | %10, burst 6 | 551 | 492 | **459** | 479 | **454** | 483 |
+
+  - **DENEY_4 ile sıra yalnızca %20'de aynı.** Bu mesajlarda `cart-fec` %10 bağımsız kayıpta `rs-full` ile berabere (380 ve 379), burst'lü kayıpta 16-34 ms geride, yalnızca %20'de önde. Düşük kayıpta her CART + FEC yöntemi rakibinden yaklaşık 3 ms yavaş.
+  - Olası neden: `tune` mesajları kısa (CAMEL ortanca 37 kelime, 2 metin paketi); DENEY_4'ün ana sonucu uzun mesajlarla, ve DENEY_4 de kısa mesajda farkın kaybolduğunu söylüyor. IoT mesajlarında da %10'da berabere (396 ve 394). Burst'lü kayıpta neden geride kaldığı açıklanmadı; Alperen'le bakılmalı.
+  - Yeniden istemeden biten mesaj (%10 bağımsız): `cart-fec` %99,1, `rs-full` %97,8, `cart` %87,7, `tcp-full` %81,2.
 
 ### B8. UDP sürücüsü ve demo
 - A'nın çekirdeğini gerçek socket üzerinde çalıştırır. Araya kayıp ve gecikme ekleyen bir proxy girer.

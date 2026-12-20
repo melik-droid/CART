@@ -26,6 +26,12 @@ Ana deneylerin konuşmaları (B2). Tasarım ve istatistik: `docs/GOREV_DAGILIMI.
 
 - `camel` konuşmaları [CAMEL AI Society](https://huggingface.co/datasets/camel-ai/ai_society) veri setinden (CC BY-NC 4.0, aşağıdaki tablo). En az 12 mesajlı ve ilk 12 mesajı ASCII olan konuşmalardan `random.Random(476)` ile 60 tanesi seçildi, ilk 12 mesajı alındı, boşluklar teke indirildi.
 
+## `b7/`
+
+| Dosya | İçinde ne var? |
+|---|---|
+| `onsonuc_tune.csv.gz` | B7 grafikleri için gerçek modelli (ModernBERT large, Colab T4) ön veri: B2 `tune` mesajları, 8 yöntem, 7 kanal ve 3 RTT; her mesaj bir satır (`cart.sim.experiment.Record`). Üretim: `python -m cart.analysis.colab_data`. Ön sonuçtur; mesajlar B2'den (lisanslar yukarıda). |
+
 ## `exact_etiketli.jsonl`
 
 B3'ün (exact tespiti) ölçüm seti, 100 mesaj. Her satır: `src`, `text`, `exact` (metinde exact olması gereken farklı alt metinler; her bağımsız geçişi sayılır). Etiketler kurala bakılmadan, metin okunarak kondu.
