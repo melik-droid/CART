@@ -87,6 +87,7 @@ En yeni kayıt en üstte.
 
 | Tarih | Kim | Ne oldu? |
 |---|---|---|
+| 20 Aralık 2026 | Melik | Ana deney 1. kısım ([DENEY_5](deneyler/DENEY_5.md)): görülmemiş 1.086 mesaj, gerçek model, 3 tohum. Uzun mesajlarda %10 kayıpta `cart-fec` 498 ms, aynı yedekli `rs-full` 547 ms (eşli −49 ± 12 ms), %20'de −158 ms; kısa mesajlarda fark yok. 2. kısım (Sionna, DENEY_6) A6'yı bekliyor. |
 | 20 Aralık 2026 | Melik | B8b bitti: demonun tarayıcı ekranı (`cart.udp.web`), seçilmiş kayıp, "Sonraki mesaj" düğmesi, boşluklu ve tamamlanan metin, modelin düzeltilen tahminleri. Mac'te gerçek modelle denendi. |
 | 20 Aralık 2026 | Melik | B7'ye CART + FEC eklendi: ana yöntem `cart-fec`, eşleştirme grafikleri (8, 9). Colab T4'te `tune` mesajlarıyla gerçek modelli ön veri (`data/b7/onsonuc_tune.csv.gz`). Bu kısa mesajlarda CART + FEC ile rakibi arasındaki farklar, düşük kayıptaki yaklaşık 3 ms'lik hash maliyeti dışında, gürültü içinde; DENEY_4'ün kısa mesaj sonucuyla (5. bölüm) uyumlu. |
 | 20 Aralık 2026 | Melik | Karar (Alperen ve Melik): projenin ana yöntemi CART + FEC; digest'li CART ilk sürüm olarak kalır (`KARARLAR.md` 11. bölüm). |
