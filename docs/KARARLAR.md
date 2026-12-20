@@ -290,6 +290,8 @@ Kelime sütunlarında token sayısı alıcıya verilmedi. Yarım kaydırma ilk s
 
 **Karar:** Ana plandadır (17 Aralık 2026'da ek hedef olmaktan çıkarıldı). İlk kayıpları yedek paketler, fazlasını LM karşılar. 20 Aralık 2026'da yapıldı ve gerçek modelle ölçüldü: [DENEY_4.md](deneyler/DENEY_4.md).
 
+**Ana deneyin mesajları (karar, 20 Aralık 2026, Melik):** B2 `final` ve ayarda hiç kullanılmamış yeni uzun mesajlar; DENEY_4'ün mesajları ayarda kullanıldığı için son deneye girmez. Tasarım: [GOREV_DAGILIMI.md](GOREV_DAGILIMI.md), "Ana deney, 1. kısım".
+
 **Projenin ana yöntemi CART + FEC'tir (karar, 20 Aralık 2026, Alperen ve Melik).** Neden: digest'li CART her kanalda FEC'ten yavaş kaldı; CART + FEC uzun mesajda ve %10 ve üstü kayıpta aynı yedek sayılı FEC'i geçti (DENEY_4). Digest'li CART raporda ve sunumda "ilk sürüm" olarak, karşılaştırmalarda da yer alır. Bedeli: CART + FEC exact alanları ayrı pakette göndermediği için öneri metnindeki "ID, tarih ve tutar tahmin edilmez" iddiası "doğrulanmadan teslim edilmez" olur; yanlış metni mesaj hash'i engeller.
 
 **Nasıl? (kod: `src/cart/baselines/hybrid.py`, `solver.py`)**

@@ -281,6 +281,14 @@ LM ile kurtarma, veri seti, deney sonuçları ve tartışma.
 - **Sunum (25 dakika):** bir konsept ve gelecek fikri anlatır, kod anlatımı değildir. Önerilen sıra, anlatılacak noktalar, örnek ve olası sorular: [SUNUM.md](SUNUM.md).
 - Birbirinin kodunu gözden geçirme. İkiniz de projenin tamamını anlatabilmelisiniz.
 
+### Ana deney, 1. kısım: varsayımsal kanallar (tasarım, 20 Aralık 2026, Melik)
+- **Mesajlar (karar, 20 Aralık 2026):** B2 `final` (53 konuşma, 636 mesaj; geçmişin etkisi ve kısa mesaj sonucu) ve yeni, hiç kullanılmamış uzun mesajlar (`data/b2/uzun_final.jsonl`): CAMEL, OASST ve Bitext'ten 150'şer, 100-200 kelime, ASCII, her birinin önceki en fazla 10 mesajı geçmiş olarak. `deney_2/items.json` ve B2'deki hiçbir mesaj alınmaz (test edilir). Seçim `random.Random(2026)` ile. Neden: CART + FEC'in kazancı uzun mesajda; bu iddia ayarın görmediği veriyle doğrulanmalı, DENEY_4'ün mesajları ayarda kullanıldığı için son deneyde kullanılmaz.
+- **Yöntemler:** `cart`, `cart-fec`, `cart-fec-2`, `cart-fec-equal`, `rs-full`, `rs-2`, `rs-equal`, `tcp-full`; gerçek ModernBERT, `ParityRecoverer`.
+- **Kanallar:** RTT 600 ms'de kayıpsız, %2, %5, %10, %20 bağımsız, %10 burst 3 ve 6; %10'da ayrıca RTT 300 ve 900 ms. 3 tohum (0, 1, 2).
+- **Raporlama:** eşli fark (aynı mesaj, aynı tohum; CART + FEC eksi aynı yedek sayılı rakip) ve %95 aralık; B7'nin 9 grafiği. Rapor `docs/deneyler/DENEY_5.md`, kod, ham CSV ve grafikler `deney_5/`.
+- **Kural:** bu sonuçlara bakılarak hiçbir ayar değiştirilmez.
+- **2. kısım:** Sionna kayıp listeleri (A6) gelince aynı betikle DENEY_6.
+
 ### Arayüz (onaylandı 17 Aralık 2026, tokenizer kısmı 18 Aralık 2026'da değişti)
 
 Kodda: `src/cart/interface.py`. Değişiklik iki tarafın onayıyla yapılır.

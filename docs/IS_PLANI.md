@@ -61,8 +61,8 @@ Alperen'in bitirdiği işlerden çıkan ve bu işleri etkileyen bilgiler. İş b
 | Sıra | İş | Ne gerekir? | Durum |
 |---|---|---|---|
 | 1 | **Sunumun hikâyesi:** problem, fikir, gelecek vizyonu ve slayt sırası. Notlar hazır: [SUNUM.md](SUNUM.md) | | ⬜ |
-| 2 | **Entegrasyon:** sahte `recover` yerine gerçeği takılır, CART uçtan uca çalışır | A3, B5 | ⬜ |
-| 3 | **Ana deneyler:** CART, rakipler ve CART + FEC; sonuç grafikleri | Entegrasyon, A4-A7, B2, B7 | ⬜ |
+| 2 | **Entegrasyon:** sahte `recover` yerine gerçeği takılır, CART uçtan uca çalışır | A3, B5 | ✅ |
+| 3 | **Ana deneyler:** CART, rakipler ve CART + FEC; sonuç grafikleri. 1. kısım varsayımsal kanallar (DENEY_5), 2. kısım Sionna (DENEY_6, A6 bekleniyor) | Entegrasyon, A4-A7, B2, B7 | 🔄 |
 | 4 | **Rapor:** Overleaf'te, IEEE LaTeX formatında | Ana deneyler | ⬜ |
 | 5 | **Sunumun son hali ve prova** (25 dakika, demo dahil) | Ana deneyler, B8 | ⬜ |
 | 6 | **MS Teams'e yükleme:** sunum, belgeler, kod | Hepsi | ⬜ |
