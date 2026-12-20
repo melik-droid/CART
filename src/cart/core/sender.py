@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 
 from .events import Acked, Action, Failed, Send, SendStats, Timing
 from .packet import ControlPacket, PacketType, decode, request_answer
-from .packetizer import PacketConfig, hash_packets, packetize
+from .packetizer import Format, PacketConfig, hash_packets
 
 MESSAGE_NUMBERS = 0x10000
 _EPS = 1e-6
@@ -26,7 +26,7 @@ class _Outgoing:
 class Sender:
     def __init__(
         self,
-        config: PacketConfig = PacketConfig(),
+        config: Format = PacketConfig(),
         timing: Timing = Timing(),
         first_message_no: int = 0,
     ) -> None:
@@ -43,7 +43,7 @@ class Sender:
         while self._next_no in self._out:
             self._next_no = (self._next_no + 1) % MESSAGE_NUMBERS
         no = self._next_no
-        in_order = packetize(no, tokens, self.config)
+        in_order = self.config.packetize(no, tokens)
         self._next_no = (no + 1) % MESSAGE_NUMBERS
 
         numbers = [decode(p).header.packet_no for p in in_order]

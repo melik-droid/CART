@@ -7,7 +7,7 @@ from dataclasses import replace
 from ..interface import Result, Tokenizer
 from .events import Action, Deliver, Recover, Timing
 from .packet import DataPacket, decode
-from .packetizer import PacketConfig
+from .packetizer import Format, PacketConfig
 from .receiver import GapPolicy, Receiver, recover_first
 from .sender import Sender
 
@@ -23,7 +23,7 @@ class Endpoint:
     def __init__(
         self,
         tokenizer: Tokenizer,
-        config: PacketConfig = PacketConfig(),
+        config: Format = PacketConfig(),
         timing: Timing = Timing(),
         policy: GapPolicy = recover_first,
         first_message_no: int = 0,

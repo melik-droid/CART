@@ -153,6 +153,12 @@ ns-3 elendi: C++ ve LM entegrasyonu bu kapsam için ağır.
 
 **Karar (17 Aralık 2026):** TCP tarzı ve FEC, 85 B'lık çerçeveyi dolduran paketlerle de ölçülür. Gerçek bir protokol küçük paket göndermek zorunda değildir; yalnızca küçük paketli rakiple karşılaştırmak CART'ı haksız yere iyi gösterir.
 
+### Rakiplerin ayarı (19 Aralık 2026, kod: `src/cart/baselines/`)
+
+- Rakipler CART'ın gönderici ve alıcısını kullanır, yalnızca LM adımı kapalıdır. Digest, mesaj hash'i ve exact kopyaları taşımazlar; header'ları 7 B'dır.
+- Küçük paket, CART'ın metin paketi gibi 24 token taşır; dolu çerçeve 39 token.
+- FEC bütçesi digest'lerin byte'ı kadardır, en az 1 yedek. **Ek rakip:** CART'ın kullandığı çerçeve sayısına ulaşana kadar yedek gönderen FEC (`rs-equal`). Uyduda asıl maliyet çerçeve olduğu için en zorlu ve en adil rakip budur.
+
 ### Hesaplanan karşılaştırma
 
 17 küçük pakete bölünen mesaj. Bütün yöntemler token numarası gönderir. Varsayımlar: kayıplar bağımsız ve paket boyutuna bağlı değil, exact paket yok, digest'ler ulaşıyor, FEC Reed-Solomon. CART'ın kurtarma oranları ikinci deneyde ölçüldü; 4 ve 5'ten fazla kayıp için tahmindir.
@@ -169,6 +175,23 @@ Retransmission beklemeden tamamlanan mesajlar:
 Toplam byte: CART yaklaşık 520, dolu çerçeveli TCP tarzı 360, dolu çerçeveli FEC 440. Geçmişsiz CART bu tablodan zayıftır; token dağıtımıyla henüz ölçülmedi.
 
 **Simülasyonda sınanacak ana hipotez:** CART, yüksek kayıpta (yaklaşık %10) dolu çerçeveli FEC'i geçer; %5 ve altında geçmez. Burst'te durum ayrıca ölçülmeli. Hesabın kodu: `docs/deneyler/deney_2/8_dolu_cerceve_hesabi.py`.
+
+### Simülasyondaki ilk karşılaştırma (19 Aralık 2026)
+
+**Sahte LM ile, rapora girmez.** 450 mesaj, 26 kbps, RTT 600 ms; varsayım: LM her bloğu %97 ihtimalle 40 ms'de kurtarıyor. Ortalama tamamlanma süresi (ms):
+
+| Kayıp | CART | TCP tarzı, dolu çerçeve | FEC, dolu çerçeve (digest bütçesi) | FEC, CART kadar çerçeve |
+|---|---|---|---|---|
+| %2 | 527 | 486 | 433 | 431 |
+| %5 | 554 | 580 | 448 | 435 |
+| %10 | 607 | 741 | 525 | 446 |
+| %10, ortalama burst 3 | 623 | 630 | 565 | 494 |
+| Çerçeve / mesaj (ACK ve NACK dahil) | 10-11 | 6-7 | 7-8 | 10 |
+
+- **Yukarıdaki hipotez bu ayarda tutmadı:** CART, %10 kayıpta da dolu çerçeveli FEC'ten yavaş. Neden: CART mesaj başına ortalama 8,9 veri çerçevesi gönderiyor, FEC yaklaşık 6.
+- **Model iyileşse de sonuç değişmiyor:** LM kusursuz ve 0 ms olsa bile, CART kadar çerçeve kullanan FEC denenen altı kanalın hepsinde daha hızlı (%10 kayıp; burst yok, 3 ve 6; 26 kbps ve 1 Mbps).
+- **CART'ın önde olduğu yer:** çerçeve süresi önemsizken (1 Mbps, RTT 600 ms), kusursuz LM ile digest bütçeli FEC'i geçiyor (345 ve 382 ms).
+- Sonraki adım: LM'i FEC'in yerine değil, üstüne koymak (11. bölüm).
 
 **CART'ın paket boyutu yeniden ölçüldü:** 16, 24 ve 36 token'lık paketlerde kurtarma belirgin şekilde düştü, 8 token seçildi (6. bölüm, [DENEY_3.md](deneyler/DENEY_3.md)).
 

@@ -45,7 +45,8 @@ Sorumluluk: mesajın paketlere bölünmesinden karşı tarafta tamamlanmasına k
 - FEC: XOR parity ve Reed-Solomon, CART'ın digest'iyle aynı byte bütçesi ([KARARLAR.md](KARARLAR.md) 7. bölüm).
 - TCP tarzı ve FEC iki boyutta ölçülür: CART ile aynı küçük paketler ve 85 B'lık çerçeveyi dolduran paketler.
 - Tek büyük paket.
-- Üçü de aynı link modeli ve aynı mesajlarla çalışır.
+- Ek: CART ile aynı sayıda çerçeve kullanan Reed-Solomon.
+- Hepsi aynı link modeli ve aynı mesajlarla çalışır.
 - **Bitti sayılır:** küçük örneklerde sonuçlar elle yapılan hesapla uyuşur.
 
 ### A5. Ölçüm kaydı
