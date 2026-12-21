@@ -1,0 +1,26 @@
+message: Hourly pressure from WX-114, oldest first: {"hours": ["10:00", "11:00", "12:00", "13:00", "14:00", "15:00"], "pressure_hpa": [614.8, 614.1, 613.5, 612.9, 612.3, 611.6], "flag": "ok"}. The drop is about 3.2 hPa in six hours, which matches what you see on the regional model. Gusts above 15 m/s from now on will carry the low confidence flag as you asked. Shall I increase the reporting rate while the front passes?
+tokens 137, data packets 4, parity packets 1
+
+# delivery time, ms (slide 3)
+retransmission only, no loss       572
+retransmission only, packet 1 lost 1252
+CART + FEC, packets 0 and 2 lost   845 (model 205, requests 0)
+
+# packets 0 and 2 lost: 69 tokens, first guess right 52
+
+# one sentence of it (slide 5)
+sent         The drop is about 3.2 hPa in six hours, which matches what you see on the regional model.
+received     The ___ is ___ 3_2 ___Pa ___ six ___, ___ matches ___ you ___ on ___ regional ___.
+first guess  The pressure is down 3.2 hPa in six hours, which matches what you see on the regional model.
+lost here 11 first guess right 9
+  for 'drop': ' pressure' 0.703
+  for 'drop': ' drop' 0.059
+  for 'drop': ' reading' 0.018
+
+# one equation (slide 9)
+slot 28 [(0, 's', 84), (1, ' W', 411), (2, '15', 1010), (3, '":', 1381)]
+  guess 's' 0.990 -> '15', model there 0.333
+  guess 'h' 0.002 -> 'ople', model there 0.000
+  guess 'sec' 0.002 -> 'iff', model there 0.000
+  guess 'S' 0.001 -> ' num', model there 0.000
+  model alone, for '15': [('16', 0.346), ('15', 0.333), ('17', 0.101)]
