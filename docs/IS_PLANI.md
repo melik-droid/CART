@@ -19,7 +19,7 @@ Durumlar: ⬜ başlamadı · 🔄 sürüyor · ✅ bitti · ⛔ bekliyor
 | 1 | A8. Sionna listelerinin kanal adı: grafik kodu `sionna` ile başlayan adları tanıyor, listeler `robust_` ve `fast_` ile başlıyor | | ✅ |
 | 2 | A9. Rapor iskeleti (IEEE LaTeX) ve A'nın rapor bölümleri | | ✅ |
 | 3 | A10. Kısa literatür taraması: tahmini FEC ile birleştiren çalışmalar; 85 B'nin 3GPP metninden kontrolü | | ✅ |
-| 4 | A11. Slaytların ilk taslağı | Sunumun hikâyesi | ⬜ |
+| 4 | A11. Slaytların ilk taslağı ([sunum/](../sunum/)) | Sunumun hikâyesi | ✅ |
 
 ## Melik (B)
 
@@ -35,13 +35,14 @@ Alperen'in bitirdiği işlerden çıkan ve bu işleri etkileyen bilgiler. İş b
 
 | İş | Not |
 |---|---|
+| Sunum | Slaytların güncel sürümü: `sunum/CART_Sunum_v2.pptx` (17 slayt), konuşmacı notları `sunum/KONUSMACI_NOTLARI.md`. v2'de iki yeni slayt var: 6 (kelimeleri neden farklı paketlere dağıtıyoruz) ve 15 (nerede işe yarayabilir). Notlarda 10-14. slaytlar (ilk deney, demo, test düzeni, sonuçlar, sınırlar) Melik'e, kalanı Alperen'e yazıldı. Yer açmak için Melik'in 10. slaytı 3:00'dan 2:35'e indi, demo 4:00 kaldı. Hikâye ve bölüşüm Melik'in onayını bekliyor. Yedek demo kaydı sunum günü 11. slayt için elde olmalı. Alperen'in Mac'inde `.venv` içinde torch yok, demo orada açılacaksa `.[lm]` kurulmalı. |
 | B4, B5 | `MaskedLM.predict` veya `LMRecoverer.__init__` değişirse `tests/test_hybrid.py` koşulmalı: CART + FEC ikisini de kullanıyor. |
 
 ## Buluşma noktaları (birlikte)
 
 | Sıra | İş | Ne gerekir? | Durum |
 |---|---|---|---|
-| 1 | **Sunumun hikâyesi:** problem, fikir, gelecek vizyonu ve slayt sırası. Notlar hazır: [SUNUM.md](SUNUM.md) | | ⬜ |
+| 1 | **Sunumun hikâyesi:** problem, fikir, gelecek vizyonu ve slayt sırası. Notlar: [SUNUM.md](SUNUM.md). Alperen'in seçtiği sırayla ilk sürüm yapıldı (A11), Melik'in onayı bekleniyor | | 🔄 |
 | 2 | **Ana deneyler:** 1. kısım bitti ([DENEY_5.md](deneyler/DENEY_5.md)), 2. kısım bitti ([DENEY_6.md](deneyler/DENEY_6.md)) | B9 | ✅ |
 | 3 | **Rapor:** özet, giriş, sonuç ve son okuma birlikte; Overleaf'te, IEEE LaTeX formatında. "First" / "novel" denmez ([KARARLAR.md](KARARLAR.md) 13. bölüm). Bitince son hali `report/` içine alınır | A9, A10, B10 | ⬜ |
 | 4 | **Sunumun son hali ve prova** (25 dakika, demo dahil). `SUNUM.md` içindeki ön sayılar ana deneylerinkiyle değiştirilir | A11, B9, B11 | ⬜ |
@@ -68,6 +69,8 @@ En yeni kayıt en üstte.
 
 | Tarih | Kim | Ne oldu? |
 |---|---|---|
+| 21 Aralık 2026 | Alperen | Sunumun ikinci sürümü (`CART_Sunum_v2`, 17 slayt): interleaving ve kullanım senaryoları eklendi, süre 25 dakika. Interleaving için tek mesajlık ek ölçüm: aynı 2 paket kaybolunca modelin ilk tahmini dağıtılmış halde 52/69, sıralı halde 11/72 doğru (`sunum/kaynak/dagitim.txt`; gösterim, rapora girmez). |
+| 21 Aralık 2026 | Alperen | A11 bitti: 15 slaytlık Türkçe sunum, PDF ve konuşmacı notları `sunum/` içinde. Sonuç sayıları DENEY_5 ve DENEY_6'dan; 3, 5, 7 ve 8. slaytlardaki örnek `sunum/kaynak/ornek.py` ile gerçek modelden üretildi. |
 | 21 Aralık 2026 | Alperen | Birleşmeden kalanlar temizlendi: 85 B açık sorusu (A10'da cevaplandı) ve biten B9, B10 notları silindi. |
 | 21 Aralık 2026 | Melik | B11 bitti: demo tek komutla açılıyor (`python -m cart.udp.demo`), Melik'in Mac'inde iki tam prova sorunsuz, yedek ekran kaydı hazır (depoda değil, Melik'te). İki sorun bulunup düzeltildi (`GOREV_DAGILIMI.md` B11). |
 | 21 Aralık 2026 | Melik | B10 bitti: B'nin rapor bölümleri Overleaf'te (`recovery.tex`, `results.tex`, `evaluation.tex` içinde "Messages" ve "Method"); sayılar DENEY_5 ve DENEY_6'dan. `refs.bib`'e üç veri seti, `figures/`'a `satellite_results.pdf` eklendi. Giriş, özet ve sonuç birlikte yazılacak. Alperen'e: yöntem tablosu (Table IV) sütundan taşıyor, Overleaf'teki `make_figures.py` depodakinden eski. |
