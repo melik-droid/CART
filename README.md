@@ -11,7 +11,7 @@ CSE 476/575, Fall 2026. Ekip: Yusuf Alperen Çelik, Melik Ahmet Caymazoğlu.
 | **Şu an neredeyiz, sırada ne var?** | [docs/IS_PLANI.md](docs/IS_PLANI.md) |
 | Neye, neden karar verdik? | [docs/KARARLAR.md](docs/KARARLAR.md) |
 | Bir işin ayrıntısı ne, ne zaman bitmiş sayılır? | [docs/GOREV_DAGILIMI.md](docs/GOREV_DAGILIMI.md) |
-| Deneylerde ne bulduk? | [docs/deneyler/](docs/deneyler/): [1](docs/deneyler/DENEY_1.md), [2](docs/deneyler/DENEY_2.md), [3](docs/deneyler/DENEY_3.md), [4](docs/deneyler/DENEY_4.md), [5](docs/deneyler/DENEY_5.md), [7](docs/deneyler/DENEY_7.md) |
+| Deneylerde ne bulduk? | [docs/deneyler/](docs/deneyler/): [1](docs/deneyler/DENEY_1.md), [2](docs/deneyler/DENEY_2.md), [3](docs/deneyler/DENEY_3.md), [4](docs/deneyler/DENEY_4.md), [5](docs/deneyler/DENEY_5.md), [6](docs/deneyler/DENEY_6.md), [7](docs/deneyler/DENEY_7.md) |
 | Sunumda ve raporda ne anlatacağız? | [docs/SUNUM.md](docs/SUNUM.md) |
 | Hocaya verilen öneri | [CSE476_CART_Team_Proposal.pdf](CSE476_CART_Team_Proposal.pdf) |
 
@@ -54,4 +54,4 @@ Demo (üç terminalde, UDP üzerinden; ayrıntı `docs/GOREV_DAGILIMI.md` B8):
 .venv/bin/python -m cart.udp.agent A --lm none --script iot-00   # CART + FEC varsayılan; gerçek LM: --lm real --cache lm.sqlite (iki agent aynı --method ve --lm ile)
 ```
 
-Tarayıcı ekranıyla sunum demosu (ayrıntı `docs/GOREV_DAGILIMI.md` B8b): `python -m cart.udp.web`, proxy'ye `--mode selected --viewer 9100 --control 9102`, agent'lara `--step --viewer 9100 --control 9101` (A) ve `9103` (B) eklenir; sayfa `http://127.0.0.1:8080/`.
+Sunum demosu, tek komutla: `.venv/bin/python -m cart.udp.demo`, sonra `http://127.0.0.1:8080/` (gerçek model için `.[lm]` kurulu olmalı; ayrıntı `docs/GOREV_DAGILIMI.md` B11). Aynısı elle (B8b): `python -m cart.udp.web`, proxy'ye `--mode selected --viewer 9100 --control 9102`, agent'lara `--step --viewer 9100 --control 9101` (A) ve `9103` (B) eklenir; sayfa `http://127.0.0.1:8080/`.

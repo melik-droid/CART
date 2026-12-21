@@ -25,9 +25,9 @@ Durumlar: ⬜ başlamadı · 🔄 sürüyor · ✅ bitti · ⛔ bekliyor
 
 | Sıra | İş | Ne gerekir? | Durum |
 |---|---|---|---|
-| 1 | B9. Ana deney, 2. kısım: Sionna kayıplarıyla (DENEY_6) | A8 | ⬜ |
-| 2 | B10. B'nin rapor bölümleri. LM ve veri seti bölümleri hemen yazılabilir, sonuçlar B9'u bekler | A9 (iskelet), B9 (sonuçlar) | ⬜ |
-| 3 | B11. Demonun sunum bilgisayarında denenmesi ve yedek ekran kaydı | | ⬜ |
+| 1 | B9. Ana deney, 2. kısım: Sionna kayıplarıyla ([DENEY_6](deneyler/DENEY_6.md)) | A8 | ✅ |
+| 2 | B10. B'nin rapor bölümleri. LM ve veri seti bölümleri hemen yazılabilir, sonuçlar B9'u bekler | A9 (iskelet), B9 (sonuçlar) | ✅ |
+| 3 | B11. Demonun sunum bilgisayarında denenmesi ve yedek ekran kaydı | | ✅ |
 
 ### Melik'in işleri için notlar
 
@@ -47,7 +47,7 @@ Alperen'in bitirdiği işlerden çıkan ve bu işleri etkileyen bilgiler. İş b
 | Sıra | İş | Ne gerekir? | Durum |
 |---|---|---|---|
 | 1 | **Sunumun hikâyesi:** problem, fikir, gelecek vizyonu ve slayt sırası. Notlar hazır: [SUNUM.md](SUNUM.md) | | ⬜ |
-| 2 | **Ana deneyler:** 1. kısım bitti ([DENEY_5.md](deneyler/DENEY_5.md)), 2. kısım B9 | B9 | 🔄 |
+| 2 | **Ana deneyler:** 1. kısım bitti ([DENEY_5.md](deneyler/DENEY_5.md)), 2. kısım bitti ([DENEY_6.md](deneyler/DENEY_6.md)) | B9 | ✅ |
 | 3 | **Rapor:** giriş, sonuç ve son okuma birlikte; Overleaf'te, IEEE LaTeX formatında | A9, A10, B10 | ⬜ |
 | 4 | **Sunumun son hali ve prova** (25 dakika, demo dahil). `SUNUM.md` içindeki ön sayılar ana deneylerinkiyle değiştirilir | A11, B9, B11 | ⬜ |
 | 5 | **MS Teams'e yükleme:** sunum, belgeler, kod | Hepsi | ⬜ |
@@ -64,6 +64,8 @@ Alperen'in bitirdiği işlerden çıkan ve bu işleri etkileyen bilgiler. İş b
 
 Cevaplanınca buradan silinir; sonuç bir kararsa `KARARLAR.md` dosyasına yazılır.
 
+- **Uydu çerçeve boyutu (85 B):** 680 bit, srsRAN kodunun TS 36.213'ten (v13.2.0) aktardığı NB-IoT uplink ve downlink blok boyutları arasında var. Standardın kendi metninden henüz bakılmadı (A10).
+- **Göndericinin 200 ms'lik LM payı gerekli mi?** (`Timing.recover_ms`, Alperen'in kodu) CART + FEC'te gönderici cevabı 200 ms daha uzun bekliyor; bütün mesaj ya da cevap kaybolunca bu, kısa mesajdaki kazancı siliyor gibi görünüyor ([DENEY_6.md](deneyler/DENEY_6.md) 5. bölüm). Değiştirilirse yeni mesajlarla yeni deney gerekir; teslimden önce yalnızca raporda sınır olarak yazıldı.
 - **`data/b2/iot.jsonl` hangi lisansla paylaşılacak?** Depoda lisans dosyası yok ([data/README.md](../data/README.md)). Alperen ve Melik birlikte karar verecek.
 
 ## Günlük
@@ -72,6 +74,9 @@ En yeni kayıt en üstte.
 
 | Tarih | Kim | Ne oldu? |
 |---|---|---|
+| 21 Aralık 2026 | Melik | B11 bitti: demo tek komutla açılıyor (`python -m cart.udp.demo`), Melik'in Mac'inde iki tam prova sorunsuz, yedek ekran kaydı hazır (depoda değil, Melik'te). İki sorun bulunup düzeltildi (`GOREV_DAGILIMI.md` B11). |
+| 21 Aralık 2026 | Melik | B10 bitti: B'nin rapor bölümleri Overleaf'te (`recovery.tex`, `results.tex`, `evaluation.tex` içinde "Messages" ve "Method"); sayılar DENEY_5 ve DENEY_6'dan. `refs.bib`'e üç veri seti, `figures/`'a `satellite_results.pdf` eklendi. Giriş, özet ve sonuç birlikte yazılacak. Alperen'e: yöntem tablosu (Table IV) sütundan taşıyor, Overleaf'teki `make_figures.py` depodakinden eski. |
+| 21 Aralık 2026 | Melik | B9 bitti ([DENEY_6](deneyler/DENEY_6.md)): 14 Sionna listesi, 364.896 satır, gerçek model. Uzun mesajda `cart-fec`, `rs-full`'ü 9 listede anlamlı geçti (şehir 0 dB: 837 ve 912 ms), bekleyen mesaj 14'ünde de az. Kısa mesajda süre kazancı yok; bir yedek daha göndermek en az model kadar iyi. |
 | 21 Aralık 2026 | Alperen | A10 bitti: "Related Work" bölümü yazıldı, 85 B (680 bit) TS 36.306 ve TS 36.213'ten doğrulandı ([KARARLAR.md](KARARLAR.md) 8. ve 13. bölüm). "İlk biziz" denmeyecek: tahmini kontrol edip emin değilse yeniden isteyen işler fiziksel katmanda var; bizim katkımız bunu transport katmanında, digest ve NACK ile birleştirmek. |
 | 20 Aralık 2026 | Alperen | A9 bitti: `report/` içinde IEEE iskeleti, protokol, paket formatı, Sionna ve rakipler bölümleri, iki şekil. Overleaf'te derleniyor; metin bundan sonra yalnızca Overleaf'te değiştirilir, bitince son hali `report/` içine alınır. Bölümlerdeki ölçümlerin kaynağı DENEY_7. Literatür notu (A10): SyncSC, FEC'in üstüne BERT ile metin tamamlama koyuyor; CART + FEC'e en yakın çalışma. |
 | 20 Aralık 2026 | Alperen | A8 bitti: `load_trace` kanalları `sionna-` önekiyle adlandırıyor, grafik kodu onları bağımsız kayıpla karıştırmıyor. B9 başlayabilir. |
