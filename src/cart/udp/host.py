@@ -33,6 +33,7 @@ class UdpHost:
         clock: Callable[[], float] = monotonic_ms,
         on_event: Callable[[float, Action], None] | None = None,
         on_recover: Callable[[Recover, dict], None] | None = None,
+        on_packet: Callable[[], None] | None = None,
     ) -> None:
         self.endpoint = endpoint
         self.sock = sock
@@ -41,6 +42,7 @@ class UdpHost:
         self.clock = clock
         self.on_event = on_event
         self.on_recover = on_recover  # called after the result is handed back (for the browser view)
+        self.on_packet = on_packet  # called for every datagram that comes in
         self.events: list[tuple[float, Action]] = []
         self.recovered: dict[int, set[int]] = {}  # message_no -> token positions the LM filled
         self.first_seen: dict[int, float] = {}  # message_no -> arrival of its first data packet
@@ -67,6 +69,8 @@ class UdpHost:
                     break
                 now = self.clock()
                 self.last_rx = now
+                if self.on_packet:
+                    self.on_packet()
                 try:
                     packet = decode(data)
                     if isinstance(packet, DataPacket):

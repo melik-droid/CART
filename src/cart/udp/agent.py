@@ -71,6 +71,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     p.add_argument("--viewer", type=int, help="UDP port of the browser view (cart.udp.web)")
     p.add_argument("--control", type=int, help="UDP port for commands from the browser view")
     p.add_argument("--step", action="store_true", help="send each scripted message on the view's 'next' button")
+    p.add_argument("--warm", action="store_true", help="keep the GPU awake between messages (demo, see warm.py)")
     a = p.parse_args(argv)
     if a.step and not a.control:
         p.error("--step needs --control, the port the browser view sends 'next' to")
@@ -81,6 +82,12 @@ def main(argv: Sequence[str] | None = None) -> None:
 
     tok = ModernBertTokenizer()
     recoverer = build_recoverer(a.lm, a.cache, tok)
+    activity = warm = None
+    if a.warm and recoverer is not None:
+        from .warm import Activity, WarmScorer
+
+        activity = Activity(quiet_ms=2 * a.rtt)
+        warm = recoverer.lm.scorer = WarmScorer(recoverer.lm.scorer, activity.idle)
     timing = Timing(rtt_ms=a.rtt, frame_ms=85 * 8000 / a.rate, recover_ms=200.0 if recoverer else 0.0)
     endpoint = make_endpoint(a.method, tok, timing, model=recoverer is not None)
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -122,9 +129,14 @@ def main(argv: Sequence[str] | None = None) -> None:
             if view is not None:
                 report.emit("recover", msg=action.message_no, **view)
 
-    host = UdpHost(endpoint, sock, (ADDR, proxy), recoverer, on_event=on_event, on_recover=on_recover)
+    host = UdpHost(endpoint, sock, (ADDR, proxy), recoverer, on_event=on_event, on_recover=on_recover,
+                   on_packet=activity.touch if activity else None)
+    if warm:
+        warm.start()
 
     def send(text: str) -> None:
+        if activity:
+            activity.touch()
         no = host.send(text)
         sent_at[no] = host.clock()
         print(f"→ [{name}] mesaj {no} gönderildi", flush=True)
@@ -137,6 +149,8 @@ def main(argv: Sequence[str] | None = None) -> None:
              control=control, step=a.step)
     else:
         interactive(host, name, send)
+    if warm:
+        warm.stop()
 
 
 MAX_FIXES = 3  # corrections shown on screen; the rest is counted
@@ -244,15 +258,14 @@ def play(host: UdpHost, name: str, messages: list[str], send, timeout_ms: float,
 
     end = host.clock() + timeout_ms
     while not done():
-        if host.clock() > end:
+        # With step the presenter sets the pace, and both sides wait for as long as they talk.
+        if not step and host.clock() > end:
             raise SystemExit(f"[{name}] script did not finish in time")
         # Message i may go once every peer message before it is over (delivered or failed).
         # Limit: a message the peer's sender gave up on never arrives here; then this side
-        # waits until --timeout.
+        # waits until --timeout, or with --step until it is stopped.
         asked = _nexts(control) if step else 0
         ready = bool(queue) and peer_messages_done(host) >= sum(1 for j in range(queue[0]) if j not in mine)
-        if step and ready and not asked:
-            end = host.clock() + timeout_ms  # waiting for the presenter is not a failure
         if ready and (not step or asked):
             send(messages[queue.pop(0)])
         host.step(20.0)
