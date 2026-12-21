@@ -1,0 +1,9 @@
+message of 137 tokens, 4 data packets; first guess right / lost tokens (longest gap)
+packets lost   dealt out          in text order
+0 and 1         53/69  77% ( 2)       1/72   1% (72)
+0 and 2         52/69  75% ( 1)      11/72  15% (36)  <- the losses of slide 5
+0 and 3         46/69  67% ( 2)      13/65  20% (36)
+1 and 2         47/68  69% ( 2)      14/72  19% (72)
+1 and 3         40/68  59% ( 1)      20/65  31% (36)
+2 and 3         41/68  60% ( 2)       4/65   6% (65)
+all pairs      279/411  68%         63/411  15%

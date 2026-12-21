@@ -25,9 +25,9 @@ their losses from different places of the same list.
 Each frame consists of 680 random bits (85 bytes) that are encoded, transmitted and decoded with the
 processing chain of the NB-IoT downlink~\cite{ts36211,ts36212}: a 24-bit checksum, a rate-1/3
 convolutional code of constraint length 7 with rate matching, QPSK modulation and 12 subcarriers. A
-frame is lost if its checksum fails after Viterbi decoding.
-\todo{A10}{check the 680-bit block size and the number of subframes in the text of
-TS~36.213~\cite{ts36213}; so far taken from the srsRAN source code}
+frame is lost if its checksum fails after Viterbi decoding. 680 bits is the largest downlink
+transport block that a first-release NB-IoT terminal (Category NB1) can receive~\cite{ts36306}, and
+the transport block table of the NPDSCH contains it for 4 and for 10 subframes~\cite{ts36213}.
 
 \begin{table}[t]
   \caption{The two link settings}

@@ -2,7 +2,7 @@
 
 Sunumda (25 dakika, Türkçe) ve raporda anlatılacak noktalar, kanıtları ve gelebilecek sorular. Tasarım gerekçeleri [KARARLAR.md](KARARLAR.md), ölçümlerin ayrıntısı [deneyler/](deneyler/) klasöründedir.
 
-> **Sayılar ön sonuçtur.** Kanal simülasyon; 3. ve 4. bölümdeki kayıp oranları varsayım. Slayta, Sionna kayıplarıyla yapılacak ana deneylerin sayıları girecek. O zaman bu dosyadaki sayılar da güncellenir.
+> **Slaytlar:** [sunum/](../sunum/), konuşmacı notlarıyla birlikte. Slaytlardaki sonuçlar ana deneylerden (DENEY_5, DENEY_6). Bu dosyada 3. bölümdeki örnek ve 4. bölümdeki tablo ise ön deneyden (DENEY_4) ve rapora girmez. Kanal her yerde simülasyondur.
 
 ## 1. Tek cümlede fikir
 
@@ -111,7 +111,7 @@ Bu hikâye sunumu güçlendirir: bir hipotez kurduk, deney onu çürüttü, tasa
 | Sionna'yı nerede kullandınız? | Uydu kanalında hangi paketin kaybolduğunu üretmek için: 29 durum, her birinde 40.000 paket. Protokol bu kayıplarla simülatörde koşuyor ([DENEY_7.md](deneyler/DENEY_7.md)) |
 | Ağ alt katmanda zaten tekrar göndermiyor mu? | Gönderiyor; o zaman kayıp, gecikme olarak görünür. Uyduda her tekrar yine bir gidiş-dönüş sürer |
 | Model ne kadar yavaş, GPU şart mı? | Bir çalıştırma MacBook'ta (M1 Pro) yaklaşık 130 ms, Colab T4'te 28 ms. Yalnızca işlemciyle çok yavaş |
-| Bunu yapan var mı? | Ses, video ve metinde kaybı modelle tamamlayanlar var (`KARARLAR.md` 13. bölüm). Tahmini yedek paketle doğrulayan bir sistem aramadık, bu yüzden "ilk biziz" demeyelim |
+| Bunu yapan var mı? | Parçaları var: ses, video ve metinde kaybı modelle tamamlayanlar (en yakını SyncSC, ama tahmini doğrulamıyor), radyo içinde tahmini kontrol eden ve emin değilse yeniden isteyenler. Bunları transport katmanında digest ve NACK ile birleştiren bir protokol bulamadık. "İlk biziz" demeyelim ([KARARLAR.md](KARARLAR.md) 13. bölüm) |
 
 ## 8. Söylenmeyecekler
 
@@ -122,6 +122,6 @@ Bu hikâye sunumu güçlendirir: bir hipotez kurduk, deney onu çürüttü, tasa
 
 ## 9. Sunumdan önce tamamlanacaklar
 
-- Ana deneylerin son sayıları (Sionna listeleri hazır).
-- Tahmini FEC ile birleştiren çalışmalar için kısa bir literatür taraması.
-- Demo (B8): 3. bölümdeki gibi eksik metnin ekranda tamamlanması.
+- Slayt sırası ve kimin neyi anlatacağı için ikimizin onayı.
+- Demonun sunum bilgisayarında açılması ve yedek kaydın o bilgisayarda durması.
+- Süre tutarak prova (25 dakika).
