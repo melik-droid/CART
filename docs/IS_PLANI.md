@@ -35,11 +35,6 @@ Alperen'in bitirdiği işlerden çıkan ve bu işleri etkileyen bilgiler. İş b
 
 | İş | Not |
 |---|---|
-| B9 | Ana sonuçlar 10 kbps (`robust`) listeleriyle, 26 kbps (`fast`) iyi sinyal örneği olarak ([KARARLAR.md](KARARLAR.md) 8. bölüm). `channel, link = load_trace(yol)` (`cart.sim.satellite`) kanalı ve hattı birlikte verir, ikisi de `run(...)`'a geçirilmeli; liste başka hızla kullanılmaz. |
-| B9 | `channel` sütunu `sionna-` ve liste adıdır, örneğin `sionna-robust_rural_3kmh_-2dB`: hat, ortam, hız, sinyal seviyesi. Grafikler sinyal seviyesini veya kayıp oranını eksene almalı; iki hattın süreleri aynı grafikte ortalanmamalı. Grafik kodu (`stats.synthetic`) `sionna` ile başlayan satırları şu an bütün grafiklerden çıkarıyor, Sionna için ayrı grafik gerekir. |
-| B9 | İlk bakış (DENEY_4'ün mesajlarıyla, tek seed): CART + FEC 5 listenin 1'inde belirgin hızlı, beşinde de daha az mesaj yeniden istiyor ([DENEY_7.md](deneyler/DENEY_7.md) 5. bölüm). `waited` oranı da raporlanmalı. %27 ve üstü kayıpta bazı mesajlar hiç ulaşmıyor; teslim oranı ayrıca yazılmalı. |
-| B10 | Rapor Overleaf'te yazılıyor (Alperen'den davet iste), her bölüm ayrı dosya. Senin dosyaların: `sections/recovery.tex`, `sections/results.tex`, `sections/evaluation.tex` içindeki "Messages" ve "Method". Yazılacak yerler `\todo{B10}{...}` ile işaretli. CART + FEC'in denklemleri ve yöntem tablosu yazıldı, tekrar anlatma. Adlar: digest'li sürüm `\cartdigest`, ana yöntem `\cartfec`. Sayılar yalnızca DENEY_5 ve DENEY_6'dan. Rapor grafikleri siyah-gri, Times yazı tipiyle ve İngilizce etiketli; çizgiler renkle değil çizgi türü ve işaretle ayrılır (Alperen'in isteği, örnek: `report/figures/make_figures.py`). |
-| B10 | "Related Work" yazıldı (`sections/related.tex`). Raporda ve sunumda "first" / "novel" denmez; benzer işler ve farkımız [KARARLAR.md](KARARLAR.md) 13. bölümde. |
 | B4, B5 | `MaskedLM.predict` veya `LMRecoverer.__init__` değişirse `tests/test_hybrid.py` koşulmalı: CART + FEC ikisini de kullanıyor. |
 
 ## Buluşma noktaları (birlikte)
@@ -48,7 +43,7 @@ Alperen'in bitirdiği işlerden çıkan ve bu işleri etkileyen bilgiler. İş b
 |---|---|---|---|
 | 1 | **Sunumun hikâyesi:** problem, fikir, gelecek vizyonu ve slayt sırası. Notlar hazır: [SUNUM.md](SUNUM.md) | | ⬜ |
 | 2 | **Ana deneyler:** 1. kısım bitti ([DENEY_5.md](deneyler/DENEY_5.md)), 2. kısım bitti ([DENEY_6.md](deneyler/DENEY_6.md)) | B9 | ✅ |
-| 3 | **Rapor:** giriş, sonuç ve son okuma birlikte; Overleaf'te, IEEE LaTeX formatında | A9, A10, B10 | ⬜ |
+| 3 | **Rapor:** özet, giriş, sonuç ve son okuma birlikte; Overleaf'te, IEEE LaTeX formatında. "First" / "novel" denmez ([KARARLAR.md](KARARLAR.md) 13. bölüm). Bitince son hali `report/` içine alınır | A9, A10, B10 | ⬜ |
 | 4 | **Sunumun son hali ve prova** (25 dakika, demo dahil). `SUNUM.md` içindeki ön sayılar ana deneylerinkiyle değiştirilir | A11, B9, B11 | ⬜ |
 | 5 | **MS Teams'e yükleme:** sunum, belgeler, kod | Hepsi | ⬜ |
 
@@ -64,7 +59,6 @@ Alperen'in bitirdiği işlerden çıkan ve bu işleri etkileyen bilgiler. İş b
 
 Cevaplanınca buradan silinir; sonuç bir kararsa `KARARLAR.md` dosyasına yazılır.
 
-- **Uydu çerçeve boyutu (85 B):** 680 bit, srsRAN kodunun TS 36.213'ten (v13.2.0) aktardığı NB-IoT uplink ve downlink blok boyutları arasında var. Standardın kendi metninden henüz bakılmadı (A10).
 - **Göndericinin 200 ms'lik LM payı gerekli mi?** (`Timing.recover_ms`, Alperen'in kodu) CART + FEC'te gönderici cevabı 200 ms daha uzun bekliyor; bütün mesaj ya da cevap kaybolunca bu, kısa mesajdaki kazancı siliyor gibi görünüyor ([DENEY_6.md](deneyler/DENEY_6.md) 5. bölüm). Değiştirilirse yeni mesajlarla yeni deney gerekir; teslimden önce yalnızca raporda sınır olarak yazıldı.
 - **`data/b2/iot.jsonl` hangi lisansla paylaşılacak?** Depoda lisans dosyası yok ([data/README.md](../data/README.md)). Alperen ve Melik birlikte karar verecek.
 
@@ -74,6 +68,7 @@ En yeni kayıt en üstte.
 
 | Tarih | Kim | Ne oldu? |
 |---|---|---|
+| 21 Aralık 2026 | Alperen | Birleşmeden kalanlar temizlendi: 85 B açık sorusu (A10'da cevaplandı) ve biten B9, B10 notları silindi. |
 | 21 Aralık 2026 | Melik | B11 bitti: demo tek komutla açılıyor (`python -m cart.udp.demo`), Melik'in Mac'inde iki tam prova sorunsuz, yedek ekran kaydı hazır (depoda değil, Melik'te). İki sorun bulunup düzeltildi (`GOREV_DAGILIMI.md` B11). |
 | 21 Aralık 2026 | Melik | B10 bitti: B'nin rapor bölümleri Overleaf'te (`recovery.tex`, `results.tex`, `evaluation.tex` içinde "Messages" ve "Method"); sayılar DENEY_5 ve DENEY_6'dan. `refs.bib`'e üç veri seti, `figures/`'a `satellite_results.pdf` eklendi. Giriş, özet ve sonuç birlikte yazılacak. Alperen'e: yöntem tablosu (Table IV) sütundan taşıyor, Overleaf'teki `make_figures.py` depodakinden eski. |
 | 21 Aralık 2026 | Melik | B9 bitti ([DENEY_6](deneyler/DENEY_6.md)): 14 Sionna listesi, 364.896 satır, gerçek model. Uzun mesajda `cart-fec`, `rs-full`'ü 9 listede anlamlı geçti (şehir 0 dB: 837 ve 912 ms), bekleyen mesaj 14'ünde de az. Kısa mesajda süre kazancı yok; bir yedek daha göndermek en az model kadar iyi. |
