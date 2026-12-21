@@ -111,7 +111,7 @@ Bu hikâye sunumu güçlendirir: bir hipotez kurduk, deney onu çürüttü, tasa
 | Sionna'yı nerede kullandınız? | Uydu kanalında hangi paketin kaybolduğunu üretmek için: 29 durum, her birinde 40.000 paket. Protokol bu kayıplarla simülatörde koşuyor ([DENEY_7.md](deneyler/DENEY_7.md)) |
 | Ağ alt katmanda zaten tekrar göndermiyor mu? | Gönderiyor; o zaman kayıp, gecikme olarak görünür. Uyduda her tekrar yine bir gidiş-dönüş sürer |
 | Model ne kadar yavaş, GPU şart mı? | Bir çalıştırma MacBook'ta (M1 Pro) yaklaşık 130 ms, Colab T4'te 28 ms. Yalnızca işlemciyle çok yavaş |
-| Bunu yapan var mı? | Ses, video ve metinde kaybı modelle tamamlayanlar var (`KARARLAR.md` 13. bölüm). Tahmini yedek paketle doğrulayan bir sistem aramadık, bu yüzden "ilk biziz" demeyelim |
+| Bunu yapan var mı? | Parçaları var: ses, video ve metinde kaybı modelle tamamlayanlar (en yakını SyncSC, ama tahmini doğrulamıyor), radyo içinde tahmini kontrol eden ve emin değilse yeniden isteyenler. Bunları transport katmanında digest ve NACK ile birleştiren bir protokol bulamadık. "İlk biziz" demeyelim ([KARARLAR.md](KARARLAR.md) 13. bölüm) |
 
 ## 8. Söylenmeyecekler
 
