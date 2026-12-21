@@ -22,6 +22,7 @@ Projeye yeni bakan biri önce bu sayfayı, sonra `IS_PLANI.md` dosyasını okuma
 - `docs/`: yaşayan belgeler. Değiştikçe güncellenir.
 - `docs/deneyler/`: biten deneylerin raporu, kodu ve ham çıktıları. Sonradan değiştirilmez.
 - `data/`: veri setleri ve ham sonuçlar. Kaynaklar ve lisanslar: [data/README.md](data/README.md).
+- `sunum/`: slaytlar (`.pptx`, `.pdf`) ve konuşmacı notları. `kaynak/` slaytları üreten koddur.
 - `report/`: final raporu (İngilizce, IEEE LaTeX). Açılacak dosya `main.tex`.
 - `src/cart/`: kod. `tests/`: testler.
 
