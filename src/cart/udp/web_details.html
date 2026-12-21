@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CART + FEC: teknik ayrıntı</title>
+<style>
+  /* The colours of the slides. Dark: packet. Blue: parity. Dashed: lost. Red: recovered, or the row that counts. */
+  :root { --black:#171717; --box:#515151; --grey:#62625d; --rule:#d8d5cb; --pale:#e9e5da; --white:#f5f2e9; --red:#d63b30; --fill:#ad433c; --blue:#536d80; --mono:Menlo, monospace;
+          --gap:24px; --side:40px; }
+  * { box-sizing:border-box; margin:0; }
+  html, body { height:100%; }
+  body { background:var(--white); color:var(--black); font-family:"Helvetica Neue", Helvetica, Arial, sans-serif;
+         font-size:17px; line-height:1.4; -webkit-font-smoothing:antialiased;
+         display:grid; grid-template-rows:auto minmax(0,1fr) auto; }
+
+  .top { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); column-gap:var(--gap); padding:20px var(--side) 0; font-size:15px; }
+  .top b { grid-column:span 4; font-weight:700; }
+  .top span { grid-column:span 5; }
+  .top .right { grid-column:span 3; text-align:right; color:var(--grey); }
+
+  .sheet { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); column-gap:var(--gap); padding:26px var(--side) 18px; min-height:0; }
+  .words { grid-column:span 4; border-top:2px solid var(--black); padding:12px 24px 0 0; display:flex; flex-direction:column; min-height:0; overflow:auto; }
+  h1 { font-size:clamp(38px,4.1vw,62px); line-height:1; letter-spacing:-.035em; font-weight:700; }
+  .words p { margin-top:18px; font-size:clamp(18px,1.45vw,24px); line-height:1.42; max-width:34em; }
+  .words p.small { font-size:clamp(15px,1.1vw,18px); color:var(--grey); }
+  .stage { grid-column:span 8; border-top:1px solid var(--black); padding-top:16px; min-height:0; overflow:auto; }
+
+  /* text of the message */
+  .text { font-family:var(--mono); font-size:clamp(18px,min(2vw,3.5vh),34px); line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .text.long { font-size:clamp(16px,min(1.75vw,3.1vh),30px); }
+  .text.lead { font-size:clamp(20px,1.9vw,30px); margin-bottom:14px; }
+  .text.tail { font-size:clamp(18px,1.7vw,26px); margin-top:14px; }
+  .tok { border-bottom:2px solid var(--black); margin-right:3px; }
+  .here { color:var(--grey); }
+  .hole { display:inline-block; min-width:1.7em; border:1.5px dashed var(--black); height:1em; margin:0 .12em; vertical-align:baseline; }
+  .got { font-weight:700; color:var(--red); }
+  .bad.got { color:var(--grey); font-weight:400; text-decoration:line-through; text-decoration-color:var(--black); }
+  .number { font-size:11px; font-weight:700; vertical-align:super; line-height:0; margin-right:1px; }
+
+  /* packets */
+  .row { display:grid; grid-template-columns:128px minmax(0,1fr); column-gap:16px; border-bottom:1px solid var(--rule); padding:9px 0; }
+  .row .name { font-weight:700; font-size:17px; }
+  .row .name small { display:block; font-weight:400; font-size:14px; color:var(--grey); }
+  .row .body { font-size:clamp(15px,min(1.35vw,2.4vh),22px); line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .row .body span { border-bottom:1px solid var(--black); margin-right:4px; }
+  .row.lost .name, .row.lost .name small { color:var(--red); }
+
+  /* the grid of the protocol: rows are packets, columns are equations */
+  .cells { display:grid; gap:2px; align-self:center; }
+  .cell { height:clamp(26px,5.4vh,52px); background:var(--box); }
+  .cell.hash { background:#9b988d; }
+  .cell.none { background:var(--pale); }
+  .cell.dim { background:var(--rule); }
+  .cell.parity { background:var(--blue); }
+  .cell.dim.parity { background:#bcc6cc; }
+  .cell.lost, .cell.lost.parity { background:var(--white); border:1.5px dashed var(--black); }
+  .cell.dim.lost { opacity:.35; }
+  .grid .row { border:0; padding:4px 0; align-items:center; }
+  .sum { margin-top:26px; display:flex; flex-wrap:wrap; align-items:baseline; gap:8px 16px; font-size:clamp(20px,2vw,28px); letter-spacing:-.01em; }
+  .sum b { border-bottom:3px solid var(--black); } .sum i { font-style:normal; color:var(--grey); }
+  .key { margin-top:24px; display:flex; gap:26px; flex-wrap:wrap; font-size:15px; }
+  .key span { display:flex; align-items:center; gap:8px; } .key .cell { width:16px; height:16px; }
+
+  table { width:100%; border-collapse:collapse; font-size:clamp(20px,1.8vw,30px); }
+  th { text-align:left; font-weight:400; font-size:15px; color:var(--grey); padding:0 28px 8px 0; border-bottom:1px solid var(--black); vertical-align:bottom; }
+  td { padding:14px 28px 14px 0; border-bottom:1px solid var(--rule); vertical-align:top; font-variant-numeric:tabular-nums; }
+  th:last-child, td:last-child { padding-right:0; }
+  tr.right td { font-weight:700; color:var(--red); }
+  td.num, th.num { text-align:right; }
+  td small { display:block; font-size:14px; font-weight:400; color:var(--grey); }
+  .context { display:grid; grid-template-columns:1fr 1fr; column-gap:var(--gap); margin-bottom:26px; font-size:clamp(20px,1.7vw,28px); line-height:1.4; }
+  .context div { border-top:3px solid var(--blue); padding-top:8px; }
+  .context small { display:block; color:var(--grey); font-size:15px; margin-bottom:2px; }
+  .hashes { display:grid; grid-template-columns:repeat(4,1fr); column-gap:var(--gap); margin-top:30px; }
+  .hashes div { border-top:3px solid var(--black); padding-top:8px; font-size:clamp(30px,3.6vw,52px); font-weight:700; letter-spacing:-.03em; }
+  .hashes div small { display:block; font-size:15px; font-weight:400; letter-spacing:0; line-height:1.35; margin-top:4px; }
+  .hashes .lost { border-top-style:dashed; }
+
+  .bars { margin-bottom:26px; } .bar { display:grid; grid-template-columns:210px minmax(0,1fr); column-gap:16px; align-items:center; margin-bottom:8px; font-size:16px; }
+  .bar .track { display:flex; align-items:center; gap:10px; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .bar .fill { height:clamp(28px,4.4vh,44px); background:var(--fill); } .bar.ref .fill { background:var(--blue); }
+
+  .rail { padding:0 var(--side) 22px; display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:var(--gap); align-items:end; }
+  .rail ol { list-style:none; padding:0; display:flex; gap:6px; }
+  .rail li { flex:1 1 0; min-width:0; }
+  .rail li button { width:100%; border:0; border-top:2px solid var(--rule); background:none; padding:7px 0 0; text-align:left; font:inherit; font-size:14px; line-height:1.25; color:var(--grey); cursor:pointer; }
+  .rail li button b { display:block; }
+  .rail li.done button { border-color:var(--black); color:var(--black); }
+  .rail li.now button { border-top-width:6px; padding-top:3px; border-color:var(--red); color:var(--red); font-weight:700; }
+  .rail li button:disabled { cursor:default; }
+  .go { display:flex; gap:8px; }
+  .go button { font:inherit; font-size:17px; font-weight:700; height:52px; padding:0 22px; border:2px solid var(--black); background:var(--white); color:var(--black); cursor:pointer; white-space:nowrap; }
+  .go #next { background:var(--box); color:var(--white); min-width:206px; }
+  .go button:disabled { border-color:var(--rule); color:var(--grey); background:var(--white); cursor:default; }
+  .link { align-self:flex-start; margin-top:14px; font:inherit; font-size:15px; background:none; border:0; border-bottom:1px solid var(--black); padding:0 0 1px; cursor:pointer; }
+  button:focus-visible { outline:3px solid var(--black); outline-offset:3px; }
+  @media (max-width:900px) {
+    body { display:block; } .words, .stage, .top b, .top span, .top .right { grid-column:1/-1; text-align:left; }
+    .stage { margin-top:24px; } .rail { grid-template-columns:1fr; row-gap:16px; } .rail ol { flex-wrap:wrap; } .rail li { flex-basis:84px; }
+    :root { --side:20px; }
+  }
+</style>
+</head>
+<body>
+<header class="top"><b id="kind">CART + FEC, UDP üzerinden canlı</b><span id="who"></span><span class="right" id="tally"></span></header>
+<main class="sheet">
+  <section class="words"><h1 id="title">Bağlanıyor</h1><div id="copy" aria-live="polite"></div></section>
+  <section class="stage" id="stage"></section>
+</main>
+<nav class="rail" aria-label="Adımlar">
+  <ol id="steps"></ol>
+  <div class="go"><button id="back">Geri</button><button id="next">İleri</button></div>
+</nav>
+<script src="demo.js"></script>
+<script>
+"use strict";
+if (RECORDED) $("kind").textContent = "CART + FEC, gerçek bir koşunun kaydı";
+// ---- building blocks
+function textBlock(m, draw) {
+  const box = el("div", "text" + (m.pieces.join("").length > 330 ? " long" : ""));
+  m.pieces.forEach((piece, i) => { const d = draw(piece, i); if (d) box.append(d); });
+  return box;
+}
+function gapText(m, open) {      // neighbours that are both missing share one gap
+  let before = false;
+  return textBlock(m, (piece, i) => {
+    if (!open.has(i)) { before = false; return document.createTextNode(piece); }
+    const hole = before ? null : el("span", "hole");
+    before = true;
+    return hole;
+  });
+}
+function grid(m, { column = null, status = false } = {}) {
+  const box = el("div", "grid"), size = m.packets[0].length;
+  for (let i = 0; i < dataCount(m) + m.parity; i++) {
+    const isParity = i >= dataCount(m), gone = status && m.lost.has(i);
+    const cells = el("div", "cells");
+    cells.style.gridTemplateColumns = `repeat(${size},minmax(0,1fr))`;
+    for (let j = 0; j < size; j++) {
+      const x = isParity ? 0 : m.packets[i][j];
+      let cls = "cell";
+      if (gone) cls += " lost"; else if (isParity) cls += " parity"; else if (x === null) cls += " none"; else if (x >= m.pieces.length) cls += " hash";
+      if (column !== null && j !== column) cls += " dim";
+      cells.append(el("div", cls));
+    }
+    const state = !status ? null : gone ? "kayıp" : m.passed.has(i) ? "ulaştı" : "gönderilmedi";
+    box.append(el("div", "row" + (gone ? " lost" : ""), el("div", "name", isParity ? (m.parity > 1 ? `Yedek ${i - dataCount(m) + 1}` : "Yedek") : `Paket ${i + 1}`, state && el("small", "", state)), cells));
+  }
+  return box;
+}
+function key(...entries) {
+  return el("div", "key", ...entries.map(([cls, text]) => el("span", "", el("div", "cell " + cls), text)));
+}
+function columnOf(m, x) { for (const row of m.packets) { const j = row.indexOf(x); if (j >= 0) return j; } return 0; }
+function niceColumn(m) {         // an equation made of whole words, to show as the example
+  const good = (x) => x !== null && x < m.pieces.length && /^ ?[a-z]{3,}$/i.test(m.pieces[x]);
+  let best = 0, score = -1;
+  for (let j = 0; j < m.packets[0].length; j++) {
+    const s = m.packets.filter((r) => good(r[j])).length;
+    if (s > score) { score = s; best = j; }
+  }
+  return best;
+}
+function sum(m, column) {
+  const box = el("div", "sum");
+  m.packets.forEach((row, d) => {
+    const x = row[column];
+    if (d) box.append(el("i", "", "+"));
+    box.append(el("i", "", "katsayı ×"), el("b", "", x === null ? "boş" : x >= m.pieces.length ? "hash parçası" : show(m.pieces[x])));
+  });
+  box.append(el("i", "", "="), el("b", "", "yedek"));
+  return box;
+}
+function around(m, x, open) {
+  const box = el("span");
+  for (let i = Math.max(0, x - 5); i < Math.min(m.pieces.length, x + 6); i++) {
+    if (i === x) box.append(el("span", "hole"));
+    else if (!open.has(i)) box.append(document.createTextNode(m.pieces[i]));
+    else if (i - 1 === x || !open.has(i - 1) || i === Math.max(0, x - 5)) box.append(document.createTextNode(" …"));
+  }
+  return box;
+}
+
+// ---- the steps. Each has a word for the rail, a title, the explanation and what is drawn.
+const STEP = {
+  message: { word: "Mesaj", title: "Bir mesaj", draw(m) {
+    return [[p(`${NAMES[m.from].who}, ${NAMES[m.to].to} yazıyor. Aralarında bir uydu hattı var.`),
+      p(`Bir gidiş-dönüş ${RTT} ms sürer. Kayıp bir paket her yeniden istendiğinde mesaj en az bu kadar bekler.`)],
+      [textBlock(m, (t) => document.createTextNode(t))]];
+  } },
+  tokens: { word: "Token", title: "Token'lara bölünür", draw(m) {
+    return [[p("İki agent aynı dil modelinin sözlüğünü kullanır. Metin, bu sözlükteki parçalara, yani token'lara bölünür."),
+      p("Sık kullanılan kelimeler tek token'dır. İsimler, kodlar ve sayılar çoğu zaman birkaç token eder."),
+      p(`${m.pieces.length} token. Her biri 2 byte'lık bir numara olarak gider.`, "small")],
+      [textBlock(m, (t) => el("span", "tok", t))]];
+  } },
+  packets: { word: "Paketler", title: "Paketlere dağıtılır", draw(m) {
+    const owner = new Map(); m.packets.forEach((row, d) => row.forEach((x) => owner.set(x, d)));
+    const rows = m.packets.map((row, d) => {
+      const body = el("div", "body");
+      row.filter((x) => x !== null && x < m.pieces.length).sort((a, b) => a - b).forEach((x) => body.append(el("span", "", m.pieces[x])));
+      return el("div", "row", el("div", "name", `Paket ${d + 1}`), body);
+    });
+    const lead = textBlock(m, (t, i) => i < 14 ? el("span", "", el("span", "number", String(owner.get(i) + 1)), t) : null);
+    lead.append(m.pieces.length > 14 ? " …" : ""); lead.classList.add("lead");
+    return [[p(`Token'lar iskambil gibi dağıtılır: ilki 1. pakete, sonraki 2. pakete, böyle devam eder.`),
+      p("Komşular aynı pakete düşmez. Bir paket kaybolursa tek büyük delik değil, etrafı bilinen küçük boşluklar kalır.")],
+      [lead, ...rows]];
+  } },
+  parity: { word: "Yedek", title: "Her sütun bir denklem", draw(m) {
+    const c = niceColumn(m);
+    return [[p(`Öteki paketlerin hepsinden ${m.parity} yedek paket hesaplanır (Reed-Solomon).`),
+      p("Aşağıdaki her sütun bir denklemdir ve her paketten bir token'ı birbirine bağlar. Biri eksikse denklem onu geri verir."),
+      p("Bütün metnin hash'i de birlikte gider. Sonunda metnin doğru olduğunu bu parmak izi gösterir.", "small")],
+      [grid(m, { column: c }), sum(m, c), key(["", "token"], ["hash", "hash parçası"], ["parity", "yedek"])]];
+  } },
+  link: { word: "Hat", title: "Uydu üzerinden", draw(m) {
+    const words = [];
+    if (!m.sent) {
+      words.push(p("Paketler art arda yola çıkar. Kaybolan paket hiç ulaşmaz ve kimseye haber gelmez."));
+      words.push(p(loss.loss === "selected" ? `Kayıp bu demo için seçildi: her mesajda ${numbered(loss.drop)} yalnızca ilk gönderimde düşürülür.` : `Kayıp rastgele: her paket %${Math.round(100 * loss.rate)} ihtimalle kaybolur.`, "small"));
+      if (RECORDED) return [words, [grid(m, { status: true })]];
+      const b = el("button", "link", loss.loss === "selected" ? "Rastgele kayba geç" : "Seçilmiş kayba geç");
+      b.onclick = () => post({ cmd: "loss", mode: loss.loss === "selected" ? "random" : "selected" });
+      words.push(b);
+    } else {
+      const gone = [lostData(m).length ? numbered(lostData(m)) : null, ...lostParity(m).map((i) => packetName(m, i))].filter(Boolean);
+      words.push(p(m.lost.size ? `Kayıp: ${list(gone)}.` : m.passed.size ? "Hiçbir paket kaybolmadı." : "Paketler yola çıkıyor."));
+      words.push(p(busy(m) ? "Protokol şu anda çalışıyor." : `${RECORDED ? "Bu gönderim gerçek bir koşudan kaydedildi." : "Bu gönderim canlı yapıldı."} Sonraki adımlar, ${NAMES[m.to].of} içinde olanları ağır çekimde gösterir.`));
+    }
+    return [words, [grid(m, { status: true })]];
+  } },
+  gaps: { word: "Boşluk", title: "Ulaşan metin", draw(m) {
+    const open = holes(m);
+    return [[p(`${m.pieces.length} token'dan ${open.size} tanesi eksik.`),
+      p(`${NAMES[m.to].who} boşlukların yerini ve her birinde kaç token olduğunu kesin bilir, çünkü dağıtma kuralı sabittir.`)],
+      [gapText(m, open)]];
+  } },
+  restore: { word: "Yedek", title: "Yedek paket yetti", draw(m) {
+    const open = holes(m);
+    return [[p(`Kaybolan paket sayısı gelen yedek sayısını geçmedi. Bu yüzden denklemler doğrudan çözülür.`),
+      p("Dil modeline gerek yok.")],
+      [textBlock(m, (t, i) => el("span", open.has(i) ? "got" : "here", t))]];
+  } },
+  guesses: { word: "Tahmin", title: "Model tahmin eder", draw(m) {
+    const g = m.recover.guesses, all = Object.values(g), right = all.filter((x) => x[2]).length;
+    return [[p("Dil modeli boşluklu metni ve varsa önceki mesajları okur, bütün eksik token'ları aynı anda tahmin eder."),
+      p(`İlk tahminde doğru: ${right} / ${all.length}. Yanlışların üstü çizili.`),
+      p(m.recover.ok ? "Bu metne tek başına güvenilemez." : "Hangi tahminin yanlış olduğu ancak mesajın tamamı gelince belli oldu.", "small")],
+      [textBlock(m, (t, i) => g[i] ? el("span", g[i][2] ? "got" : "bad got", g[i][0]) : el("span", "here", t))]];
+  } },
+  equation: { word: "Denklem", title: "İki boşluk, bir denklem", draw(m) {
+    const q = m.recover.pair, open = new Set(m.recover.runs[q.run - 1].open);
+    const rank = q.hard_rank === null ? `Boşluk 2'nin doğru token'ı, modelin ilk ${q.candidates} tahmininde bile yok.` : `Boşluk 2'nin doğru token'ı, modelin listesinde ancak ${q.hard_rank}. sırada.`;
+    const body = el("tbody");
+    for (const r of q.rows) body.append(el("tr", r.right ? "right" : "",
+      el("td", "", show(r.easy)), el("td", "", show(r.hard), r.first ? el("small", "", "modelin buradaki ilk tahmini") : null), el("td", "num", percent(r.p))));
+    const table = el("table", "", el("thead", "", el("tr", "", el("th", "", "Boşluk 1"), el("th", "", "Boşluk 2"), el("th", "num", "Birlikte metne uyma"))), body);
+    return [[p("Bu iki boşluk metinde uzak, ama aynı sütunda. Birine bir token seçince denklem ötekini belirler."),
+      p(rank + " Denklem onu yine de buluyor, çünkü yanlış seçim öteki boşluğa anlamsız bir token getirir."),
+      p("Her çifti model puanlar. Kırmızı satır doğru çift.", "small")],
+      [el("div", "context", el("div", "", el("small", "", "Boşluk 1"), around(m, q.easy, open)), el("div", "", el("small", "", "Boşluk 2"), around(m, q.hard, open))), table]];
+  } },
+  search: { word: "Arama", title: (m) => m.recover.ok ? "Dene, kontrol et" : "Tutan metin yok", draw(m) {
+    const runs = m.recover.runs, body = el("tbody");
+    runs.forEach((r, i) => body.append(el("tr", r.found ? "right" : "", el("td", "", `${i + 1}. tur`), el("td", "num", String(r.equations)),
+      el("td", "num", r.tries.toLocaleString("tr-TR")), el("td", "", r.found ? "Hash tuttu" : r.filled.length ? `Tutmadı. Emin olunan ${r.filled.length} token yerine kondu` : "Tutmadı"))));
+    const table = el("table", "", el("thead", "", el("tr", "", el("th", "", "Model"), el("th", "num", "Açık denklem"), el("th", "num", "Denenen metin"), el("th", "", "Sonuç"))), body);
+    const words = [p("Her denklemin en iyi çifti birleşince tam bir metin çıkar. Hash'i tutmazsa sıradaki en olası metin denenir, tur başına en fazla 3.000."),
+      p("Hash yalnızca evet ya da hayır der. Aramayı kısa tutan, denklemler ve modeldir.")];
+    if (!m.recover.ok) words.push(p("Burada çok fazla denklem belirsiz kaldı ve hash'i tutan bir metin çıkmadı."));
+    if (runs.length > 1) words.push(p("Turlar arasında, neredeyse kesin olan token'lar yerine konur. Boşluk azaldıkça model daha iyi tahmin eder.", "small"));
+    const out = [table];
+    const left = runs.length > 1 ? new Set(runs[runs.length - 1].open) : null;
+    if (left) { const g = gapText(m, left); g.classList.add("tail"); out.push(p(`${runs.length}. turdan önce açık kalan token: ${left.size}`, "small"), g); out[1].style.marginTop = "26px"; }
+    return [words, out];
+  } },
+  hash: { word: "Hash", title: "Doğrulama", draw(m) {
+    const gone = new Set(lostData(m)), box = el("div", "hashes");
+    m.hash.forEach((h, k) => {
+      const d = m.packets.findIndex((row) => row.includes(m.pieces.length + k)), lost = gone.has(d);
+      box.append(el("div", lost ? "lost" : "", h, el("small", "", lost ? `${d + 1}. paketteydi, denklemiyle kontrol edildi` : `${d + 1}. paketle geldi`)));
+    });
+    return [[p(`${NAMES[m.to].who}, tamamlanan metnin hash'ini hesaplar ve ${NAMES[m.from].of} gönderdiği hash ile karşılaştırır.`),
+      p("İkisi aynı, metin teslim edilir. Yanlış bir metnin geçme ihtimali en fazla yaklaşık 100 milyarda 4."),
+      p("Hesap: bir kurtarmada 12.000 metin denenir ve 48 bit kontrol edilir.", "small")],
+      [textBlock(m, (t) => document.createTextNode(t)), box]];
+  } },
+  ask: { word: "Yeniden iste", title: "Uydurmaz, ister", draw(m) {
+    const noParity = lostParity(m).length >= m.parity;
+    const why = m.recover ? "Süresinde hash'i tutan bir metin bulunamadı. Tahminle hiçbir şey teslim edilmez."
+      : noParity ? "Hiç yedek paket gelmedi. Tahmini sınayacak bir şey olmadığı için model denenmez."
+      : "Model için eksik çok fazla, bu yüzden denenmez.";
+    return [[p(why), p(`${NAMES[m.to].who} ${m.deliver ? m.deliver.requested_packets : "eksik"} paketi yeniden ister ve tam bir gidiş-dönüş bekler.`)],
+      [gapText(m, holes(m))]];
+  } },
+  result: { word: "Sonuç", title: (m) => m.failed && !m.deliver ? "Teslim edilemedi" : "Teslim edildi", draw(m) {
+    if (!m.deliver) return [[p("Agent'lar bu mesajdan vazgeçti. Yanlış bir metin teslim edilmedi.")], []];
+    const ms = Math.round(m.deliver.ms), asked = m.deliver.requests > 0, top = Math.max(ms, RTT) * 1.25;
+    const bar = (cls, name, value, text) => { const f = el("div", "fill"); f.style.width = `${100 * value / top}%`; return el("div", "bar " + cls, name, el("div", "track", f, text)); };
+    const words = [p(asked ? `Metin ${number(ms)} ms sonra tam ve doğru, ama yeniden gönderilen paketi beklemek gerekti.` : `Metin, ilk paketi ulaştıktan ${number(ms)} ms sonra tam ve doğru. Hiçbir şey yeniden istenmedi.`)];
+    if (!asked && m.lost.size) words.push(p(ms < RTT ? `Yeniden istemek ${RTT} ms veya daha uzun bekletirdi.` : `Bu bilgisayarda yeniden istemekten hızlı olmadı: model ${Math.round(m.recover ? m.recover.ms : 0)} ms çalıştı.`));
+    if (!asked && m.again.size) words.push(p(`${NAMES[m.from].who} süresinde cevap alamadığı için şunu yineledi: ${list([...m.again].map((i) => packetName(m, i)))}. Gerek kalmamıştı.`, "small"));
+    const open = holes(m);
+    const bars = el("div", "bars", bar(asked ? "over" : "", "Bizim yöntem", ms, `${number(ms)} ms`), bar("ref", "Yalnızca yeniden isteme", RTT, `en az ${RTT} ms`));
+    return [words, [m.lost.size ? bars : "", textBlock(m, (t, i) => asked || !open.has(i) ? el("span", asked ? "" : m.lost.size ? "here" : "", t) : el("span", "got", t))]];
+  } },
+};
+const isSend = (step) => step === "link";
+function stepsOf(m) {
+  const first = ["message", "tokens", "packets", "parity", "link"];
+  if (!m.sent || !known(m)) return first;
+  if (!m.lost.size || (!lostData(m).length && !m.deliver?.requests)) return [...first, "result"];
+  const out = [...first, "gaps"], asked = m.deliver && m.deliver.requests > 0;
+  if (m.recover) {
+    if (Object.keys(m.recover.guesses).length) out.push("guesses");
+    if (m.recover.pair) out.push("equation");
+    out.push("search");
+    if (m.recover.ok) out.push("hash");
+  } else if (!asked && m.deliver) out.push("restore");
+  if (asked) out.push("ask");
+  return [...out, "result"];
+}
+
+function render() {
+  const m = messages[at.m];
+  if (!m) { $("title").textContent = "Agent'lar bekleniyor"; $("copy").replaceChildren(p("Dil modeli yükleniyor. Sayfa kendiliğinden başlar.")); $("next").disabled = $("back").disabled = true; return; }
+  const steps = stepsOf(m);
+  at.s = Math.min(at.s, steps.length - 1);
+  const name = steps[at.s], step = STEP[name];
+  $("who").textContent = `Mesaj ${m.index + 1} / ${m.total}, ${NAMES[m.from].who} → ${NAMES[m.to].who}`;
+  const done = messages.filter((x) => x.deliver && x.lost.size), asked = done.filter((x) => x.deliver.requests > 0).length;
+  $("tally").textContent = done.length ? `${done.length - asked} tamamlandı, ${asked} yeniden istendi` : "";
+  $("title").textContent = typeof step.title === "function" ? step.title(m) : step.title;
+  const [words, stage] = step.draw(m);
+  $("copy").replaceChildren(...words); $("stage").replaceChildren(...stage);
+
+  const more = !m.sent || !known(m);
+  // Before the packets are sent nobody knows the way on; the usual one keeps the rail in place.
+  const rail = more ? [...steps, "gaps", "guesses", "equation", "search", "hash", "result"] : steps;
+  $("steps").replaceChildren(...rail.map((s, i) => {
+    const b = el("button", "", el("b", "", String(i + 1)), STEP[s].word);
+    b.onclick = () => go(at.m, i); b.disabled = busy(m) || i >= steps.length;
+    const li = el("li", i === at.s ? "now" : i < at.s ? "done" : "", b);
+    if (i === at.s) b.setAttribute("aria-current", "step");
+    return li;
+  }));
+  const last = at.s === steps.length - 1, final = at.m === messages.length - 1;
+  $("back").disabled = busy(m) || (at.m === 0 && at.s === 0);
+  $("next").textContent = busy(m) ? "Gönderiliyor" : name === "link" && !m.sent ? "Paketleri gönder" : last && !more ? (m.index + 1 === m.total ? "Başa dön" : "Sıradaki mesaj") : "İleri";
+  $("next").disabled = busy(m) || (last && !more && final && m.index + 1 < m.total);
+}
+</script>
+</body>
+</html>

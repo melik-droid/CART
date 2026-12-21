@@ -53,3 +53,27 @@ def test_demo_starts_and_stops_without_a_model(tmp_path):
         for p in processes.values():
             p.wait(10)
     assert not busy_ports()
+
+
+@pytest.mark.parametrize("have, lm, downloads", [
+    ((), "none", 1), (("config.json", "tokenizer.json"), "none", 0),
+    (("config.json", "tokenizer.json"), "real", 1), (("config.json", "tokenizer.json", "model.safetensors"), "real", 0),
+])
+def test_model_is_downloaded_only_if_missing(tmp_path, monkeypatch, have, lm, downloads):
+    hub = pytest.importorskip("huggingface_hub")
+    from cart.udp.demo import fetch_model
+
+    for name in have:
+        (tmp_path / name).touch()
+    online = []
+
+    def snapshot_download(repo, allow_patterns, local_files_only=False):
+        if local_files_only and not have:
+            raise hub.errors.LocalEntryNotFoundError("nothing here")
+        if not local_files_only:
+            online.append(allow_patterns)
+        return str(tmp_path)
+
+    monkeypatch.setattr(hub, "snapshot_download", snapshot_download)
+    fetch_model(lm)
+    assert len(online) == downloads

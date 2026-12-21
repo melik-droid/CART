@@ -41,8 +41,8 @@ def render(tokenizer, tokens: Sequence[int], recovered: set[int], color: bool = 
 
 def summary_line(deliver: Deliver, elapsed_ms: float, recovered_blocks: int) -> str:
     s = deliver.stats
-    waited = "beklemeden" if s.requests == 0 else f"{s.requests} kez yeniden istendi"
+    waited = "without waiting" if s.requests == 0 else f"asked again {s.requests} times"
     return (
-        f"{elapsed_ms:.0f} ms · LM ile kurtarılan blok: {recovered_blocks} · "
-        f"yeniden istenen paket: {s.requested_packets} · {waited}"
+        f"{elapsed_ms:.0f} ms · recovered by the LM: {recovered_blocks} · "
+        f"packets requested again: {s.requested_packets} · {waited}"
     )

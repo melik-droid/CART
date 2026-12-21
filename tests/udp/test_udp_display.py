@@ -26,7 +26,7 @@ def test_render_plain_equals_text(tok):
 def test_summary_line():
     d = Deliver(3, [1, 2], ReceiveStats(requests=0, blocks_recovered=2))
     line = summary_line(d, 812.4, 2)
-    assert "812 ms" in line and "kurtarılan blok: 2" in line and "beklemeden" in line
+    assert "812 ms" in line and "by the LM: 2" in line and "without waiting" in line
 
 
 class SplitBytes:

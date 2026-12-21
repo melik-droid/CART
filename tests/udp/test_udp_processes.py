@@ -40,5 +40,5 @@ def test_three_processes_play_conversation(method):
         proxy.communicate()
     assert ap.returncode == 0, out_a
     assert bp.returncode == 0, out_b
-    assert out_a.count("teslim") == 6 and out_b.count("teslim") == 6, (out_a, out_b)
-    assert "gönderilemedi" not in out_a + out_b and "alınamadı" not in out_a + out_b
+    assert out_a.count("delivered") == 6 and out_b.count("delivered") == 6, (out_a, out_b)
+    assert "not sent" not in out_a + out_b and "not received" not in out_a + out_b
