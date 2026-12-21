@@ -1,12 +1,42 @@
-% Alperen, task A10.
+% Alperen, task A10. Sources were read in full (SyncSC) or from their abstracts (the rest).
 \section{Related Work}
 \label{sec:related}
 
-% Checked so far, from the abstracts (20 Dec 2026):
-%   reparo       video conferencing; generates lost parts of frames; no retransmission
-%   soundspring  audio; masked language model conceals lost packets
-%   syncsc       facial video and speech; packet-level FEC, and BERT conceals lost text packets
-%                (TextPC), reported to improve on FEC alone. CLOSEST TO CART+FEC: read the whole
-%                paper before claiming anything new. Question: is its output verified?
-\todo{A10}{learned loss concealment~\cite{reparo,soundspring,syncsc}; how CART differs, after reading
-them in full}
+\paragraph{Reliable transport} TCP and QUIC recover a lost packet by sending it
+again~\cite{rfc9293,rfc9002}, and selective acknowledgments name the missing parts
+precisely~\cite{rfc2018}. Each repair costs at least one round trip. Packet-level erasure codes such
+as Reed--Solomon codes avoid the round trip by sending redundant packets in
+advance~\cite{reedsolomon,rizzo}, but they only help while the losses stay within the redundancy.
+Neither approach uses what the receiver could know about the content.
+
+\paragraph{Learned loss concealment} For media, a lost packet is often filled in rather than
+requested again. Reparo generates the missing parts of video frames~\cite{reparo}, and SoundSpring
+conceals lost audio packets with a masked language model~\cite{soundspring}. The closest work to ours
+is SyncSC~\cite{syncsc}, which sends talking-face video together with the text of the speech. Its
+text path interleaves the words, protects the packets with a Reed--Solomon code, and lets a BERT model
+predict the words that the code could not recover; above a loss rate of 0.5 this improves the BLEU
+score by about 0.1 over a rate-1/2 Reed--Solomon code alone. The structure is the same as in \cartfec: an erasure code
+first, a language model for what remains. The difference lies in what is delivered. SyncSC accepts
+whatever the model predicts and measures the result by its similarity to the original; it does not
+ask for retransmissions. This suits speech that is turned back into sound, but not messages between agents,
+where a wrong number or identifier changes the meaning. \cartfec\ accepts a prediction only if it
+matches the sender's digests and otherwise asks for the packets again, so the delivered text is
+identical to the original unless a wrong guess matches by chance (Section~\ref{sec:verification}).
+
+\paragraph{Language models in channel decoding} A second line of work uses language models inside
+the receiver of a radio link, where a text block arrives with bit errors and soft information is
+available. The model priors can enter Viterbi decoding of convolutional codes~\cite{llmviterbi} or
+list decoding of polar codes~\cite{semscl}, combine with the decoder's bit reliabilities at word
+level~\cite{clsec}, or correct short codewords after decoding~\cite{hao2026sec}. Two of these works
+also address the risk of a wrong guess: Park et~al.\ accept a correction only if it satisfies the
+parity checks of the LDPC code~\cite{park2026ldpc}, and Hao et~al.\ request a segment again when the
+model is not confident about it~\cite{hao2026sec}. These ideas are closest to our check-or-repeat
+rule, but they work at the physical layer of a link that the designer controls. CART works above it,
+where a packet arrives either whole or not at all and no soft information is left, so it can run
+over an existing network such as UDP. Our check uses a digest of the original text instead of the
+code structure.
+
+\paragraph{Summary} In a short search we did not find a transport protocol that lets the receiver
+guess erased text with a language model, verifies the guess against a digest from the sender, and
+falls back to retransmission when the check fails. The individual parts exist; we see the
+contribution of CART in their combination for text between agents over links with long round trips.

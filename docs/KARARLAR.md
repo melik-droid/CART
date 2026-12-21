@@ -225,7 +225,9 @@ Toplam byte: CART yaklaşık 520, dolu çerçeveli TCP tarzı 360, dolu çerçev
 
 Bir retransmission beklemek en az 600 ms. Yani düşük hızda küçük paketin ek süresi, CART'ın kazandırdığı RTT'den büyük olabilir. Önceki "beklemeden tamamlanan mesaj" hesapları bu süreyi içermiyor. Gerçek GEO NB-IoT ölçümünde (Skylo) gecikme 32 B'a kadar yaklaşık 9 s, 64 B'ta 11-12 s, 128 B'ta 15 s üzeri ([arXiv 2609.06280](https://arxiv.org/abs/2609.06280)); ağa erişim süresi de dahil olduğu için bizim 600 ms'lik modelimiz iyimserdir.
 
-**Doğrulanacak:** Bu değerler ikincil kaynaklardan alındı, 3GPP standardından (TS 36.213) kontrol edilmeli. 3GPP'nin uydu IoT için HARQ feedback'in kapatılmasını tartıştığı görüldü; nihai durum da kontrol edilmeli.
+**Standarttan kontrol (21 Aralık 2026, A10):** 680 bit doğru. TS 36.306 (V19.4.0) Tablo 4.1C-1: Cat NB1 terminalin alabileceği en büyük downlink bloğu 680 bit; Cat NB2'de 2536 bit (Rel-17 16QAM ile 4968). TS 36.213 (V20.0.0) Tablo 16.4.1.5.1-1, NPDSCH blok boyu tablosunda 680 bit hem 4 subframe'de (I_TBS 10) hem 10 subframe'de (I_TBS 4) var; bizim iki hattımız (`fast` 4, `robust` 10 subframe) bu iki hücreye denk geliyor.
+
+**Hâlâ ikincil kaynaktan:** tablodaki tepe hızlar (26 ve 62 kbps) ve uplink 1000 bit. 3GPP'nin uydu IoT için HARQ feedback'in kapatılmasını tartıştığı görüldü; nihai durum kontrol edilmedi.
 
 ## 9. Karar 7: paketleme
 
@@ -330,13 +332,24 @@ Proposal'daki Figure 1'de bulunmayan durumlar (kod: `src/cart/core/`, 19 Aralık
 - **Mesajlar arasında sıra beklenmez:** tamamlanan mesaj hemen teslim edilir.
 - **"LM mi, NACK mi?"** kararı `receiver.py` içindeki `recover_first` fonksiyonundadır.
 
-## 13. Benzer çalışmalar (kısa tarama)
+## 13. Benzer çalışmalar (kısa tarama, 21 Aralık 2026)
 
-- [Reparo](https://arxiv.org/abs/2305.14135): video konferansta kaybı üretken modelle tamamlar, retransmission kullanmaz.
-- [SoundSpring](https://arxiv.org/abs/2501.12696): ses paketlerindeki kaybı masked language modeling ile tamamlar.
-- [SyncSC](https://arxiv.org/html/2408.04535v1): metin paketi kaybında BERT kullanır. CART'a en yakın bulunan çalışma.
+Raporun "Related Work" bölümü bu taramaya dayanır (`report/sections/related.tex`). SyncSC tam okundu, diğerlerinin özeti okundu.
 
-Taramada, tahmini digest ile doğrulayıp tutmazsa NACK'e dönen bir sistem bulunamadı. Tarama kısa olduğu için "ilk biziz" iddiası daha geniş bir literatür taraması gerektirir.
+**1. Kaybı modelle tamamlayanlar (CART'a en yakın grup):**
+- [Reparo](https://arxiv.org/abs/2305.14135): video konferansta kaybolan görüntü parçalarını üretken modelle tamamlar, yeniden istemez.
+- [SoundSpring](https://arxiv.org/abs/2501.12696): ses paketlerindeki kaybı masked language model ile tamamlar.
+- [SyncSC](https://arxiv.org/abs/2408.04535): yüz videosu ve konuşmanın metnini gönderir. Metin tarafı CART + FEC'e çok benzer: kelimeleri karıştırır (interleaving), paketleri Reed-Solomon ile korur, kodun kurtaramadığı kelimeleri BERT tahmin eder. %50 üstü kayıpta, 1/2 oranlı RS'ye göre BLEU'yu yaklaşık 0,1 artırıyor. **Fark:** tahmini doğrulamaz ve yeniden istemez; sonucu orijinale benzerlikle (BLEU) ölçer. Konuşma için yeterli, agent mesajında yanlış bir sayı anlamı bozar. CART'ta tahmin digest tutmazsa teslim edilmez.
+
+**2. Radyo alıcısının içinde dil modeli (fiziksel katman):** Burada blok bit hatasıyla gelir ve her bitin ne kadar güvenilir olduğu bilinir. Model bu bilgiyle birlikte kullanılır: Viterbi ([LLM-Viterbi](https://arxiv.org/abs/2604.19035)), polar kod ([Semantic SCL](https://arxiv.org/abs/2610.34729)), kelime düzeyinde birleştirme ([CL-SEC](https://arxiv.org/abs/2603.26125)), kısa kodlardan sonra düzeltme ([Hao vd.](https://arxiv.org/abs/2604.22269)). İkisi yanlış tahmin riskini de ele alıyor:
+- [Park vd.](https://arxiv.org/abs/2608.14280): modelin düzeltmesini LDPC kodunun parity kontrolünden geçirip yalnızca tutanı kullanır. "Tahmin et, kontrol et" fikrine en yakın iş.
+- [Hao vd.](https://arxiv.org/abs/2604.22269): model emin değilse o parçayı yeniden ister (SHARQ).
+
+**Fark:** bu işler radyonun içinde çalışır, linki tasarlayan kişi yapar. CART üst katmandadır: paket ya tam gelir ya hiç gelmez, bit güvenilirliği bilgisi yoktur; bu yüzden UDP gibi var olan bir ağın üstünde çalışır. Kontrolü kodun yapısıyla değil, göndericinin gönderdiği digest ile yapar.
+
+**"İlk biziz" denir mi? Hayır.** Parçaların hepsi var: modelle tamamlama, tahmini kontrol etme, emin olmayınca yeniden isteme. Söylenebilecek olan: "Kısa taramada, alıcının kaybolan metni dil modeliyle tahmin ettiği, tahmini göndericinin digest'iyle doğruladığı ve tutmazsa yeniden istediği bir transport protokolü bulamadık. Katkımız bu parçaları, uzun gidiş-dönüşlü linklerde agent'lar arası metin için birleştirmek."
+
+Bulunan ama kaynak olarak kullanılmayan: GitHub'daki iTantra prototipi (T5 ile kaybolan metni tamamlıyor, doğrulama yok; makale değil).
 
 ## 14. Dersin beklentisi ve bonuslar
 

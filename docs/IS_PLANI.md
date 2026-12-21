@@ -18,7 +18,7 @@ Durumlar: ⬜ başlamadı · 🔄 sürüyor · ✅ bitti · ⛔ bekliyor
 |---|---|---|---|
 | 1 | A8. Sionna listelerinin kanal adı: grafik kodu `sionna` ile başlayan adları tanıyor, listeler `robust_` ve `fast_` ile başlıyor | | ✅ |
 | 2 | A9. Rapor iskeleti (IEEE LaTeX) ve A'nın rapor bölümleri | | ✅ |
-| 3 | A10. Kısa literatür taraması: tahmini FEC ile birleştiren çalışmalar; 85 B'nin 3GPP metninden kontrolü | | ⬜ |
+| 3 | A10. Kısa literatür taraması: tahmini FEC ile birleştiren çalışmalar; 85 B'nin 3GPP metninden kontrolü | | ✅ |
 | 4 | A11. Slaytların ilk taslağı | Sunumun hikâyesi | ⬜ |
 
 ## Melik (B)
@@ -39,6 +39,7 @@ Alperen'in bitirdiği işlerden çıkan ve bu işleri etkileyen bilgiler. İş b
 | B9 | `channel` sütunu `sionna-` ve liste adıdır, örneğin `sionna-robust_rural_3kmh_-2dB`: hat, ortam, hız, sinyal seviyesi. Grafikler sinyal seviyesini veya kayıp oranını eksene almalı; iki hattın süreleri aynı grafikte ortalanmamalı. Grafik kodu (`stats.synthetic`) `sionna` ile başlayan satırları şu an bütün grafiklerden çıkarıyor, Sionna için ayrı grafik gerekir. |
 | B9 | İlk bakış (DENEY_4'ün mesajlarıyla, tek seed): CART + FEC 5 listenin 1'inde belirgin hızlı, beşinde de daha az mesaj yeniden istiyor ([DENEY_7.md](deneyler/DENEY_7.md) 5. bölüm). `waited` oranı da raporlanmalı. %27 ve üstü kayıpta bazı mesajlar hiç ulaşmıyor; teslim oranı ayrıca yazılmalı. |
 | B10 | Rapor Overleaf'te yazılıyor (Alperen'den davet iste), her bölüm ayrı dosya. Senin dosyaların: `sections/recovery.tex`, `sections/results.tex`, `sections/evaluation.tex` içindeki "Messages" ve "Method". Yazılacak yerler `\todo{B10}{...}` ile işaretli. CART + FEC'in denklemleri ve yöntem tablosu yazıldı, tekrar anlatma. Adlar: digest'li sürüm `\cartdigest`, ana yöntem `\cartfec`. Sayılar yalnızca DENEY_5 ve DENEY_6'dan. Rapor grafikleri siyah-gri, Times yazı tipiyle ve İngilizce etiketli; çizgiler renkle değil çizgi türü ve işaretle ayrılır (Alperen'in isteği, örnek: `report/figures/make_figures.py`). |
+| B10 | "Related Work" yazıldı (`sections/related.tex`). Raporda ve sunumda "first" / "novel" denmez; benzer işler ve farkımız [KARARLAR.md](KARARLAR.md) 13. bölümde. |
 | B4, B5 | `MaskedLM.predict` veya `LMRecoverer.__init__` değişirse `tests/test_hybrid.py` koşulmalı: CART + FEC ikisini de kullanıyor. |
 
 ## Buluşma noktaları (birlikte)
@@ -63,7 +64,6 @@ Alperen'in bitirdiği işlerden çıkan ve bu işleri etkileyen bilgiler. İş b
 
 Cevaplanınca buradan silinir; sonuç bir kararsa `KARARLAR.md` dosyasına yazılır.
 
-- **Uydu çerçeve boyutu (85 B):** 680 bit, srsRAN kodunun TS 36.213'ten (v13.2.0) aktardığı NB-IoT uplink ve downlink blok boyutları arasında var. Standardın kendi metninden henüz bakılmadı (A10).
 - **`data/b2/iot.jsonl` hangi lisansla paylaşılacak?** Depoda lisans dosyası yok ([data/README.md](../data/README.md)). Alperen ve Melik birlikte karar verecek.
 
 ## Günlük
@@ -72,6 +72,7 @@ En yeni kayıt en üstte.
 
 | Tarih | Kim | Ne oldu? |
 |---|---|---|
+| 21 Aralık 2026 | Alperen | A10 bitti: "Related Work" bölümü yazıldı, 85 B (680 bit) TS 36.306 ve TS 36.213'ten doğrulandı ([KARARLAR.md](KARARLAR.md) 8. ve 13. bölüm). "İlk biziz" denmeyecek: tahmini kontrol edip emin değilse yeniden isteyen işler fiziksel katmanda var; bizim katkımız bunu transport katmanında, digest ve NACK ile birleştirmek. |
 | 20 Aralık 2026 | Alperen | A9 bitti: `report/` içinde IEEE iskeleti, protokol, paket formatı, Sionna ve rakipler bölümleri, iki şekil. Overleaf'te derleniyor; metin bundan sonra yalnızca Overleaf'te değiştirilir, bitince son hali `report/` içine alınır. Bölümlerdeki ölçümlerin kaynağı DENEY_7. Literatür notu (A10): SyncSC, FEC'in üstüne BERT ile metin tamamlama koyuyor; CART + FEC'e en yakın çalışma. |
 | 20 Aralık 2026 | Alperen | A8 bitti: `load_trace` kanalları `sionna-` önekiyle adlandırıyor, grafik kodu onları bağımsız kayıpla karıştırmıyor. B9 başlayabilir. |
 | 20 Aralık 2026 | Alperen | Karar: ana deneyin 2. kısmı 10 kbps hattıyla yapılır, 26 kbps iyi sinyal örneği olur (`KARARLAR.md` 8. bölüm). Kalan işler bölüşüldü: A8-A11 ve B9-B11. |
