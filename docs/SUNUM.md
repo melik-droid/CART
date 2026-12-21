@@ -59,7 +59,7 @@ Yeniden istemeden tamamlanan uzun mesajlar (tam bu kadar paket düşürüldü):
 
 Bu hikâye sunumu güçlendirir: bir hipotez kurduk, deney onu çürüttü, tasarımı değiştirdik ve işe yaradı. Kaynak: [DENEY_4.md](deneyler/DENEY_4.md) 4. ve 7. bölüm.
 
-**Sionna kayıplarıyla tablo daha ölçülü** ([DENEY_7.md](deneyler/DENEY_7.md) 5. bölüm): CART + FEC, 5 uydu listesinin 1'inde FEC'ten belirgin hızlı (şehir, %14 kayıp: 850 ve 914 ms), dördünde fark belirsiz. Yeniden isteyen mesaj ise beşinde de az (şehirde %21 yerine %11). Sunumda ikisi birlikte söylenmeli.
+**Sionna kayıplarıyla da geçerli, ama daha ölçülü** ([DENEY_6.md](deneyler/DENEY_6.md), ana deney): uzun mesajlarda CART + FEC, aynı yedekli FEC'i 14 uydu listesinin 9'unda belirgin geçti (şehir, %14 kayıp: 837 ve 912 ms; %32 kayıp: 1.622 ve 1.972 ms), beşinde fark belirsiz. Bekleyen mesaj 14'ünde de az (şehir, %14 kayıpta %21 yerine %10). Kısa mesajda süre kazancı yok. Modelsiz bir yedek daha göndermek en az o kadar iyi. Sunumda bunlar birlikte söylenmeli.
 
 ### Sionna ne işe yaradı?
 

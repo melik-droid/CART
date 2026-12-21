@@ -1,0 +1,14 @@
+robust_rural_3kmh_-8dB: 26064 rows, 1 lists, 636 short + 450 long messages, seeds (0, 1, 2), 553 s on Tesla T4
+robust_rural_3kmh_-6dB: 26064 rows, 1 lists, 636 short + 450 long messages, seeds (0, 1, 2), 516 s on Tesla T4
+robust_rural_3kmh_-4dB: 26064 rows, 1 lists, 636 short + 450 long messages, seeds (0, 1, 2), 425 s on Tesla T4
+robust_rural_3kmh_-2dB: 26064 rows, 1 lists, 636 short + 450 long messages, seeds (0, 1, 2), 349 s on Tesla T4
+robust_rural_3kmh_+0dB: 26064 rows, 1 lists, 636 short + 450 long messages, seeds (0, 1, 2), 251 s on Tesla T4
+robust_rural_3kmh_+2dB: 26064 rows, 1 lists, 636 short + 450 long messages, seeds (0, 1, 2), 186 s on Tesla T4
+robust_urban-nlos_3kmh_-4dB: 26064 rows, 1 lists, 636 short + 450 long messages, seeds (0, 1, 2), 634 s on Tesla T4
+robust_urban-nlos_3kmh_-2dB: 26064 rows, 1 lists, 636 short + 450 long messages, seeds (0, 1, 2), 398 s on Tesla T4
+robust_urban-nlos_3kmh_+0dB: 26064 rows, 1 lists, 636 short + 450 long messages, seeds (0, 1, 2), 273 s on Tesla T4
+robust_urban-nlos_3kmh_+2dB: 26064 rows, 1 lists, 636 short + 450 long messages, seeds (0, 1, 2), 202 s on Tesla T4
+robust_urban-nlos_3kmh_+4dB: 26064 rows, 1 lists, 636 short + 450 long messages, seeds (0, 1, 2), 152 s on Tesla T4
+robust_urban-nlos_3kmh_+6dB: 26064 rows, 1 lists, 636 short + 450 long messages, seeds (0, 1, 2), 127 s on Tesla T4
+fast_rural_3kmh_+10dB: 26064 rows, 1 lists, 636 short + 450 long messages, seeds (0, 1, 2), 198 s on Tesla T4
+fast_rural_50kmh_+10dB: 26064 rows, 1 lists, 636 short + 450 long messages, seeds (0, 1, 2), 184 s on Tesla T4

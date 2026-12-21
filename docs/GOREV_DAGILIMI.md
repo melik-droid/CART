@@ -286,7 +286,7 @@ Bu iş, Sionna A'ya eklendiği için A'dan B'ye kaydırıldı (onaylandı).
 
 ### B9. Ana deney, 2. kısım (Sionna)
 - 1. kısmın betiği, mesajları, yöntemleri ve seed'leri (4. bölüm), kanal olarak `data/sionna/` listeleri. Öneri (Alperen'in ajanı): açık arazi ve şehirdeki 12 `robust` listesi, ayrıca iyi sinyal için `fast_rural_3kmh_+10dB` ve `fast_rural_50kmh_+10dB`. Liste seçimi sonuçlar görülmeden sabitlenir.
-- **Bitti sayılır:** DENEY_6 yazılmış; eşli fark, yeniden isteyen mesaj ve teslim oranı raporlanmış, sinyal seviyesine göre bir grafik var.
+- **Bitti sayılır:** DENEY_6 yazılmış; eşli fark, yeniden isteyen mesaj ve teslim oranı raporlanmış, sinyal seviyesine göre bir grafik var. Sonuç: [DENEY_6.md](deneyler/DENEY_6.md).
 
 ### B10. B'nin rapor bölümlerinin yazılması
 - A9'un iskeletine yazılır; İngilizce.
@@ -295,6 +295,10 @@ Bu iş, Sionna A'ya eklendiği için A'dan B'ye kaydırıldı (onaylandı).
 ### B11. Demo hazırlığı
 - Sunumda kullanılacak bilgisayarda gerçek modelle baştan sona deneme; bir aksilik için ekran kaydı.
 - **Bitti sayılır:** demo iki kez sorunsuz oynatılmış, kayıt hazır.
+- **Komut:** `.venv/bin/python -m cart.udp.demo` (dört süreci açar, model yüklenince adresi yazar, Ctrl-C hepsini kapatır; internet gerekmez).
+- **Sonuç (21 Aralık 2026, Melik'in M3 Mac'i, pilde):** `iot-03`, 12 mesaj, iki tam prova: hepsi doğru teslim, ikisinde de 7'si yeniden istemeden. İlk 5 mesaj (kayıtlı prova): 276, 502, 365, 1.355 (yeniden istendi), 374 ms. Gösterimdir, ölçüm değildir.
+- **Provada bulunup düzeltilenler:** (1) GPU birkaç saniye boş kalınca ilk çağrı yavaşlıyordu (ilk mesaj 970 ms); `--warm` boşta küçük bir girdi çalıştırır, tahminleri değiştirmez. (2) Sunucu 120 saniyeden uzun konuşursa bekleyen agent kapanıyordu; `--step` ile artık süre sınırı yok.
+- **Konuşma seçimi:** 20 IoT konuşması aynı kayıpla denendi, ilk 8 mesajda en çok kurtarma `iot-03`'te (5). Sunumda kaybın ve örneğin seçildiği söylenir.
 
 ### B'nin rapor bölümleri
 LM ile kurtarma, veri seti, deney sonuçları ve tartışma.
@@ -316,6 +320,14 @@ LM ile kurtarma, veri seti, deney sonuçları ve tartışma.
 - **Raporlama:** eşli fark (aynı mesaj, aynı tohum; CART + FEC eksi aynı yedek sayılı rakip) ve %95 aralık; B7'nin 9 grafiği. Rapor `docs/deneyler/DENEY_5.md`, kod, ham CSV ve grafikler `deney_5/`.
 - **Kural:** bu sonuçlara bakılarak hiçbir ayar değiştirilmez.
 - **2. kısım:** Sionna kayıp listeleriyle DENEY_6 (3. bölüm, B9).
+
+### Ana deney, 2. kısım: Sionna kayıpları (tasarım, 21 Aralık 2026, Melik)
+Sonuçlar görülmeden sabitlendi.
+- **Aynı kalanlar:** 1. kısmın mesajları, 8 yöntemi ve 3 tohumu.
+- **Kanallar (14 liste):** `robust` hattın 12 listesinin tamamı (açık arazi -8 ile +2 dB, şehir -4 ile +6 dB). İyi sinyal örneği olarak `fast_rural_3kmh_+10dB` ve `fast_rural_50kmh_+10dB`. Her liste kendi hattıyla koşulur.
+- **Raporlama:** eşli fark, yeniden isteyen mesaj oranı ve teslim oranı; ana sonuç uzun mesajlar ve `cart-fec` ile `rs-full`. İki hat ayrı raporlanır, ortalanmaz.
+- **Güven aralığı:** aynı kullanıcının kaybını paylaşan denemeler bağımsız değil. Bu yüzden aralık, listedeki 80 kullanıcı üzerinden de hesaplanır (cluster bootstrap); sonuç buna göre okunur.
+- **Kural:** bu sonuçlara bakılarak hiçbir ayar değiştirilmez.
 
 ### Arayüz (onaylandı 17 Aralık 2026, tokenizer kısmı 18 Aralık 2026'da değişti)
 
