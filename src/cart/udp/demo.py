@@ -1,9 +1,9 @@
 """The whole browser demo from one command; Ctrl-C ends it.
 
-    python -m cart.udp.demo [--script iot-03] [--lm real] [--drop 1,2] [--limit N]
+    python -m cart.udp.demo [--script simple] [--lm real] [--drop 0,1] [--limit N]
 
 Starts the browser view, the proxy and both agents, waits until the models are loaded and then
-says where the page is. Works without a network connection once the model has been downloaded.
+says where the page is. The first start downloads the model (1.6 GB); after that no network is needed.
 The output of every process goes to a file in the folder that is printed.
 """
 from __future__ import annotations
@@ -40,6 +40,25 @@ def commands(script: str, lm: str, drop: str, limit: int | None) -> dict[str, li
         if limit is not None:
             out[name] += ["--limit", str(limit)]
     return out
+
+
+def fetch_model(lm: str) -> None:
+    """Download what the agents need if this computer does not have it yet; they run offline."""
+    from huggingface_hub import snapshot_download
+    from huggingface_hub.errors import LocalEntryNotFoundError
+
+    from ..recovery.tokenizer import MODEL_NAME
+
+    files = ["*.json", "model.safetensors"] if lm == "real" else ["*.json"]
+    wanted = {"tokenizer.json", "config.json"} | ({"model.safetensors"} if lm == "real" else set())
+    try:
+        here = Path(snapshot_download(MODEL_NAME, allow_patterns=files, local_files_only=True))
+        if all((here / name).exists() for name in wanted):
+            return
+    except LocalEntryNotFoundError:
+        pass
+    print(f"downloading {MODEL_NAME}, only this once ({'1.6 GB' if lm == 'real' else '2 MB'})...", flush=True)
+    snapshot_download(MODEL_NAME, allow_patterns=files)
 
 
 def udp_bound(port: int) -> bool:
@@ -79,25 +98,26 @@ def wait_ready(processes: Mapping[str, subprocess.Popen], ports: Sequence[int] =
 
 def main(argv: Sequence[str] | None = None) -> None:
     p = argparse.ArgumentParser(prog="python -m cart.udp.demo")
-    p.add_argument("--script", default="iot-03", help="B2 conversation id")
+    p.add_argument("--script", default="simple", help="simple, or a B2 conversation id such as iot-03")
     p.add_argument("--lm", choices=["real", "none"], default="real")
-    p.add_argument("--drop", default="1,2", help="packet numbers dropped from every message")
+    p.add_argument("--drop", default="0,1", help="packets dropped from every message, counted from 0")
     p.add_argument("--limit", type=int, help="only the first N messages")
     a = p.parse_args(argv)
     if busy := busy_ports():
-        raise SystemExit(f"portlar dolu: {busy}. Önceki demo hâlâ açık olabilir, önce onu kapatın.")
+        raise SystemExit(f"ports in use: {busy}. Another demo may still be running; stop it first.")
+    fetch_model(a.lm)
     logs = Path(tempfile.mkdtemp(prefix="cart-demo-"))
-    print(f"başlıyor, model yükleniyor... (kayıtlar: {logs})", flush=True)
+    print(f"starting, loading the model... (logs: {logs})", flush=True)
     signal.signal(signal.SIGTERM, signal.default_int_handler)  # end the four processes too
     processes = start_all(commands(a.script, a.lm, a.drop, a.limit), logs)
     try:
         wait_ready(processes)
-        print(f"HAZIR: http://{ADDR}:{HTTP}/  (kapatmak için Ctrl-C)", flush=True)
+        print(f"READY: http://{ADDR}:{HTTP}/  (Ctrl-C to stop)", flush=True)
         processes["web"].wait()
     except KeyboardInterrupt:
         pass
     except RuntimeError as e:
-        raise SystemExit(f"{e}; ayrıntı: {logs}") from e
+        raise SystemExit(f"{e}; see {logs}") from e
     finally:
         for proc in processes.values():
             proc.terminate()

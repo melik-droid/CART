@@ -154,9 +154,13 @@ class Proxy:
                 if cmd["mode"] == "selected" and self.selected is None:
                     continue
                 self.mode = cmd["mode"]
-                self.log(f"kayıp kipi: {self.mode}")
+                self.log(f"loss mode: {self.mode}")
                 if self.reporter:
-                    self.reporter.emit("mode", loss=self.mode)
+                    self.reporter.emit("mode", **self.mode_view())
+
+    def mode_view(self) -> dict:
+        return {"loss": self.mode, "rate": getattr(self.ab.loss, "rate", 0.0),
+                "drop": sorted(self.selected.drop) if self.selected else []}
 
     def delivery(self, channel: Channel, label: str, data: bytes) -> float | None:
         """When the packet arrives, or None if dropped. In selected mode only the chosen packets
@@ -177,9 +181,9 @@ class Proxy:
             self._seen.add(key)
             self.reporter.emit("packet", dir=label, dropped=at is None, retry=retry, **info)
         if at is None:
-            self.log(f"{label} paket {slot:4d} ({len(data):3d} B)  DÜŞTÜ")
+            self.log(f"{label} packet {slot:4d} ({len(data):3d} B)  LOST")
             return
-        self.log(f"{label} paket {slot:4d} ({len(data):3d} B)  geçti")
+        self.log(f"{label} packet {slot:4d} ({len(data):3d} B)  passed")
         self._count += 1
         heapq.heappush(self._queue, (at, self._count, sock, addr, data))
 
@@ -215,7 +219,7 @@ def main(argv=None) -> None:
         s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         s.bind(("127.0.0.1", port))
         socks.append(s)
-    print(f"proxy: kayıp %{a.loss * 100:g}, burst {a.burst:g}, RTT {a.rtt:g} ms, {a.rate:g} bps", flush=True)
+    print(f"proxy: loss {a.loss * 100:g}%, burst {a.burst:g}, RTT {a.rtt:g} ms, {a.rate:g} bps", flush=True)
     from .events import Reporter
 
     control = None
@@ -228,7 +232,7 @@ def main(argv=None) -> None:
                   log=lambda line: print(line, flush=True), selected=selected, mode=a.mode,
                   reporter=Reporter("proxy", ("127.0.0.1", a.viewer) if a.viewer else None), control=control)
     if proxy.reporter:
-        proxy.reporter.emit("mode", loss=proxy.mode)
+        proxy.reporter.emit("mode", **proxy.mode_view())
     try:
         proxy.run()
     except KeyboardInterrupt:

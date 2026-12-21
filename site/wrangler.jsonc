@@ -1,0 +1,11 @@
+{
+  // Static copy of the demo (a recorded run) at https://cart.melik.dev
+  //   python -m cart.udp.site && cd site && npx wrangler deploy
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/config-schema.json",
+  "name": "cart-demo",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public" },
+  "routes": [{ "pattern": "cart.melik.dev", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false
+}

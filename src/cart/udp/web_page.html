@@ -2,178 +2,362 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<title>CART + FEC demo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CART: canlı demo</title>
 <style>
-  :root { --ink:#1c1917; --mute:#78716c; --line:#e7e5e4; --bg:#fafaf9; --ok:#15803d; }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font-family: ui-sans-serif, -apple-system, "Segoe UI", sans-serif; }
-  main { max-width: 1200px; margin: 0 auto; padding: 28px 32px; }
-  .link { display:flex; align-items:center; gap:18px; }
-  .agent { width:190px; background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 14px; }
-  .agent b { font-size:18px; } .agent div { color:var(--mute); font-size:13px; }
-  .agent.active { border-color:#a8a29e; box-shadow:0 0 0 3px #f5f5f4; }
-  .wire { flex:1; text-align:center; }
-  .wire .info { color:var(--mute); font-size:13px; margin-bottom:8px; }
-  .strip { display:flex; gap:8px; justify-content:center; min-height:34px; flex-wrap:wrap; }
-  .pkt { padding:6px 12px; border-radius:6px; background:#e7e5e4; font-size:15px; }
-  .pkt.dropped { background:#fecaca; color:#991b1b; }
-  .pkt.parity { background:#bfdbfe; color:#1e3a8a; }
-  .pkt.retry { outline:2px dashed #ea580c; }
-  .arrow { color:#a8a29e; margin-top:6px; letter-spacing:2px; }
-  .panel { margin-top:22px; background:#fff; border:1px solid var(--line); border-radius:14px; padding:20px 26px; }
-  .label { font-size:12px; letter-spacing:.07em; color:var(--mute); text-transform:uppercase; margin-top:14px; }
-  .label:first-child { margin-top:0; }
-  .text { font-family: Georgia, "Times New Roman", serif; font-size:27px; line-height:1.55; white-space:pre-wrap; min-height:42px; }
-  .text.gaps { color:#a8a29e; font-size:24px; }
-  .rec { color:var(--ok); font-weight:700; }
-  .chips { margin-top:14px; display:flex; gap:10px; flex-wrap:wrap; font-size:15px; }
-  .chip { padding:5px 12px; border-radius:999px; background:#f5f5f4; }
-  .chip.fix { background:#fef9c3; } .chip.ok { background:#dcfce7; } .chip.req { background:#ffedd5; }
-  .controls { margin-top:18px; display:flex; gap:12px; align-items:center; }
-  button { font-size:16px; padding:10px 18px; border-radius:10px; border:1px solid #d6d3d1; background:#fff; cursor:pointer; }
-  button.primary { background:var(--ink); color:#fff; border-color:var(--ink); }
-  .count { margin-left:auto; color:var(--mute); font-size:14px; }
+  /* The look of the slides. Dark box: packet. Blue: parity. Dashed: lost. Red: what this step is about. */
+  :root { --paper:#f5f2e9; --ink:#171717; --box:#515151; --grey:#62625d; --rule:#d8d5cb; --red:#d63b30; --fill:#ad433c; --blue:#536d80;
+          --mono:Menlo, "SF Mono", monospace; --side:4.5vw; --big:min(2.3vw,4.1vh); --body:min(1.75vw,3.1vh); --small:max(13px,min(1.3vw,2.3vh)); }
+  * { box-sizing:border-box; margin:0; }
+  html, body { height:100%; }
+  body { background:var(--paper); color:var(--ink); font-family:"Helvetica Neue", Helvetica, Arial, sans-serif; font-size:var(--body); line-height:1.35;
+         -webkit-font-smoothing:antialiased; display:grid; grid-template-rows:auto minmax(0,1fr) auto; padding:5.5vh var(--side) 3.4vh; }
+  h1 { font-size:min(4.4vw,7.8vh); line-height:1.1; letter-spacing:-.025em; font-weight:700; }
+  main { min-height:0; overflow:hidden auto; padding:4.2vh 0 2vh; }
+  .split { display:grid; grid-template-columns:minmax(0,29fr) minmax(0,64fr); column-gap:5vw; }
+  .say { font-size:var(--big); line-height:1.3; font-weight:700; }
+  .why { margin-top:3.2vh; color:var(--grey); }
+  .why + .why { margin-top:1.8vh; }
+  .huge { font-size:min(8.6vw,15.2vh); line-height:.95; letter-spacing:-.04em; font-weight:700; color:var(--red); margin-bottom:2.4vh; white-space:nowrap; }
+  .say + .huge { margin:3.4vh 0 0; } .huge + .why { margin-top:1.4vh; }
+  .huge small { font-size:.42em; letter-spacing:-.01em; margin-left:.2em; }
+  .huge.plain { color:var(--ink); }
+
+  h2 { font-size:var(--big); font-weight:700; border-top:2px solid var(--ink); padding-top:1.3vh; margin-bottom:1.6vh; }
+  h2.red { color:var(--red); border-color:var(--red); }
+  .text { font-family:var(--mono); font-size:min(1.72vw,3.05vh); line-height:1.62; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .hole { border:1.5px dashed var(--ink); color:transparent; user-select:none; line-height:1.1; }
+  .got { color:var(--red); font-weight:700; }
+  .wrong { color:var(--grey); text-decoration:line-through; text-decoration-color:var(--ink); text-decoration-thickness:2px; }
+  .key { display:flex; flex-wrap:wrap; gap:.4em 2em; margin-top:2vh; font-size:var(--small); color:var(--grey); }
+
+  .deal { font-family:var(--mono); font-size:min(1.72vw,3.05vh); display:flex; flex-wrap:wrap; gap:.7vh .62em; margin-bottom:4vh; }
+  .deal span { text-align:center; line-height:1.25; white-space:pre; } .deal .joined { margin-left:-.62em; }
+  .deal i { display:block; font:400 .74em/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif; color:var(--grey); }
+  .deal .one i { color:var(--red); font-weight:700; } .deal .one { color:var(--red); font-weight:700; }
+  .boxes { display:flex; gap:1vw; align-items:flex-start; }
+  .box { width:min(9vw,16vh); text-align:center; font-size:var(--small); color:var(--grey); line-height:1.25; }
+  .box b { display:grid; place-items:center; height:min(4.8vw,8.6vh); margin-bottom:.9vh; background:var(--box); color:var(--paper); font-size:var(--big); }
+  .box.one b { background:var(--fill); } .box.spare b { background:var(--blue); } .box.spare { margin-left:1vw; }
+  .box.lost b { background:none; border:2px dashed var(--ink); color:var(--grey); } .box.lost { color:var(--red); font-weight:700; }
+
+  svg { display:block; width:100%; height:auto; max-height:46vh; margin-bottom:2.4vh; }
+  svg text { font-family:inherit; font-size:17px; fill:var(--ink); } svg .num { font-weight:700; fill:var(--paper); text-anchor:middle; font-size:15px; }
+  svg .line { stroke:var(--ink); stroke-width:1.5; fill:none; } svg .solid { fill:var(--box); } svg .clear { fill:var(--paper); stroke:var(--ink); stroke-width:1.5; }
+  svg .gone rect { fill:var(--paper); stroke:var(--ink); stroke-width:1.5; stroke-dasharray:4 3; } svg .gone .num { fill:var(--grey); }
+
+  .context { display:grid; grid-template-columns:1fr 1fr; column-gap:4vw; font-family:var(--mono); font-size:min(1.72vw,3.05vh); white-space:pre-wrap; text-align:center; }
+  .context .hole { padding:0 .1em; white-space:nowrap; }
+  .tie { width:50%; margin:1.2vh auto 0; height:2.6vh; border:2px solid var(--blue); border-top:0; position:relative; }
+  .tie span { position:absolute; left:50%; top:100%; transform:translate(-50%,-50%); background:var(--paper); padding:0 .8em; color:var(--blue); white-space:nowrap; }
+  table { width:100%; border-collapse:collapse; font-size:var(--big); }
+  th { text-align:left; color:var(--paper); font-weight:700; padding:1.3vh 1vw; border-right:1.6vw solid var(--paper); }
+  th:nth-child(1) { background:var(--fill); } th:nth-child(2) { background:var(--blue); } th:nth-child(3) { background:var(--box); border-right:0; }
+  td { padding:1.2vh 1vw; border-bottom:1px solid var(--rule); color:var(--grey); } td.mono { font-family:var(--mono); }
+  tr.right td { color:var(--red); font-weight:700; }
+  .end { margin-top:5vh; }
+
+  .prints { display:grid; grid-template-columns:auto auto 1fr; gap:.4vh 2.4vw; align-items:center; margin-bottom:.8vh; }
+  .prints b { font-family:var(--mono); font-size:min(2.9vw,5.2vh); letter-spacing:-.02em; }
+  .prints .ok { grid-row:1 / span 2; grid-column:3; justify-self:start; background:var(--fill); color:var(--paper); font-weight:700; font-size:var(--big); padding:1.6vh 1.6vw; }
+  .bar { margin-bottom:2.6vh; font-size:var(--big); }
+  .bar div { display:flex; align-items:center; gap:1vw; font-weight:700; margin-top:.8vh; white-space:nowrap; }
+  .bar i { display:block; height:8.4vh; background:var(--box); } .bar.this i { background:var(--fill); }
+
+  footer { display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:4vw; align-items:end; }
+  .note { grid-column:1/-1; display:flex; justify-content:space-between; gap:2vw; font-size:max(12px,min(1.12vw,2vh)); color:var(--grey); padding-bottom:1.6vh; }
+  #steps { list-style:none; padding:0; display:flex; gap:.6vw; }
+  #steps li { flex:1 1 0; min-width:0; }
+  #steps button { width:100%; border:0; border-top:2px solid var(--rule); background:none; padding:.9vh 0 0; text-align:left; font:inherit; font-size:max(12px,min(1.12vw,2vh)); color:var(--grey); cursor:pointer; white-space:nowrap; }
+  #steps .done button { border-color:var(--ink); color:var(--ink); }
+  #steps .now button { border-top-width:5px; padding-top:calc(.9vh - 3px); border-color:var(--red); color:var(--red); font-weight:700; }
+  #steps button:disabled { cursor:default; }
+  .go { display:flex; gap:.7vw; }
+  .go button { font:inherit; font-weight:700; padding:.62em 1.2em; border:2px solid var(--box); background:none; color:var(--ink); cursor:pointer; white-space:nowrap; }
+  .go #next { background:var(--box); color:var(--paper); min-width:10.5em; }
+  .go #next.send { background:var(--fill); border-color:var(--fill); }
+  .go button:disabled, .go #next:disabled { border-color:var(--rule); background:none; color:var(--grey); cursor:default; }
+  @media (max-width:820px) {     /* phones: one column, the page scrolls, the buttons stay */
+    :root { --side:20px; --big:20px; --body:16px; --small:14px; }
+    html, body { height:auto; } body { display:block; padding:22px var(--side) 150px; }
+    h1 { font-size:30px; } main { overflow:visible; padding:18px 0 10px; }
+    .split { grid-template-columns:minmax(0,1fr); row-gap:22px; } .why { margin-top:12px; } .huge { font-size:64px; margin-bottom:8px; }
+    .text, .deal, .context { font-size:14.5px; } .context { column-gap:14px; } .tie { margin-top:10px; } .tie span { font-size:13px; padding:0 6px; } .end { margin-top:30px; }
+    .box { width:21%; } .box b { height:46px; } .box.spare { margin-left:6px; } .boxes { gap:8px; }
+    table { font-size:16px; } th { border-right-width:6px; padding:8px; } td { padding:9px 8px; }
+    .prints { grid-template-columns:auto 1fr; gap:6px 12px; } .prints b { font-size:17px; } .prints .ok { grid-row:auto; grid-column:1/-1; padding:8px 14px; }
+    .bar { font-size:16px; margin-bottom:18px; } .bar div { gap:8px; } .bar i { height:40px; max-width:62%; }
+    footer { position:fixed; left:0; right:0; bottom:0; display:block; background:var(--paper); padding:10px var(--side) calc(12px + env(safe-area-inset-bottom)); border-top:1px solid var(--rule); }
+    .note { font-size:12px; line-height:1.3; padding-bottom:8px; } .note #who { white-space:nowrap; } #steps { gap:4px; margin-bottom:10px; } #steps button { font-size:0; height:14px; }
+    .go { gap:8px; } .go button { font-size:17px; padding:13px 18px; } .go #next { flex:1; min-width:0; }
+  }
+  button:focus-visible { outline:3px solid var(--blue); outline-offset:3px; }
 </style>
 </head>
 <body>
-<main>
-  <div class="link">
-    <div class="agent" id="agentA"><b>Agent A</b><div>saha istasyonu</div></div>
-    <div class="wire">
-      <div class="info" id="info">uydu hattı · bağlanıyor…</div>
-      <div class="strip" id="strip"></div>
-      <div class="arrow" id="arrow"></div>
-    </div>
-    <div class="agent" id="agentB"><b>Agent B</b><div>kontrol merkezi</div></div>
-  </div>
-
-  <section class="panel">
-    <div class="label" id="gapsLabel">Gelen</div>
-    <div class="text gaps" id="gaps"></div>
-    <div class="label">Tamamlanan</div>
-    <div class="text" id="done"></div>
-    <div class="chips" id="chips"></div>
-  </section>
-
-  <div class="controls">
-    <button class="primary" id="next">Sonraki mesaj ▶</button>
-    <button id="mode">Kayıp: …</button>
-    <span class="count" id="count"></span>
-  </div>
-</main>
+<header aria-live="polite"><h1 id="title">CART</h1></header>
+<main id="stage"></main>
+<footer>
+  <div class="note"><span id="note"></span><span id="who"></span></div>
+  <ol id="steps" aria-label="Adımlar"></ol>
+  <div class="go"><button id="back">Geri</button><button id="next">İleri</button></div>
+</footer>
+<script src="demo.js"></script>
 <script>
 "use strict";
-const $ = (id) => document.getElementById(id);
-const messages = new Map();     // "A→B:3" -> state
-let current = null;              // key of the message on screen
-let lossMode = "selected";
-let sentCount = 0;
+// ---- building blocks
+const split = (left, ...right) => el("div", "split", el("div", "", ...left), el("div", "", ...right));
+const say = (t) => p(t, "say"), why = (t) => p(t, "why");
+const head = (t, red) => el("h2", red ? "red" : "", t);
+const huge = (value, unit, plain) => { const h = el("p", "huge" + (plain ? " plain" : ""), value); if (unit) h.append(el("small", "", unit)); return h; };
+const text = (m, draw) => { const box = el("div", "text"); m.pieces.forEach((t, i) => box.append(draw(t, i))); return box; };
+const spaced = (t, cls, inner) => {                // the space before a word stays outside of its box
+  const s = document.createDocumentFragment(), space = t.match(/^\s*/)[0];
+  s.append(space, el("span", cls, inner ?? t.slice(space.length)));
+  return s;
+};
+const plainText = (m) => text(m, (t) => document.createTextNode(t));
+const gaps = (m) => { const open = holes(m); return text(m, (t, i) => open.has(i) ? spaced(t, "hole") : document.createTextNode(t)); };
+const solved = (m) => { const open = holes(m); return text(m, (t, i) => open.has(i) ? spaced(t, "got") : document.createTextNode(t)); };
+const total = (m) => dataCount(m) + m.parity;
+const isCode = (t) => /\d/.test(t ?? "");
+const coded = (m) => m.pieces.some(isCode);
+const label = (m, i) => i < dataCount(m) ? String(i + 1) : "Y";
 
-function el(tag, cls, text) {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text !== undefined) e.textContent = text;
-  return e;
+function dealt(m) {                                // the start of the text, each piece with the number of its packet
+  const owner = new Map(); m.packets.forEach((row, d) => row.forEach((x) => owner.set(x, d)));
+  const box = el("div", "deal");
+  m.pieces.slice(0, 30).forEach((t, i) => box.append(el("span", (owner.get(i) === 0 ? "one" : "") + (i && !t.startsWith(" ") ? " joined" : ""), t.trim(), el("i", "", String(owner.get(i) + 1)))));
+  return box;
 }
-function state(key) {
-  if (!messages.has(key)) messages.set(key, { packets: new Map(), parity: 0, recover: null, deliver: null, text: "" });
-  return messages.get(key);
-}
-function otherSide(src) { return src === "A" ? "B" : "A"; }
-
-function handle(e) {
-  if (e.type === "mode") { lossMode = e.loss; }
-  else if (e.type === "sent") {
-    current = `${e.src}→${otherSide(e.src)}:${e.msg}`;
-    state(current).text = e.text;
-    sentCount += 1;
-  } else if (e.type === "packet" && e.kind === "data") {
-    const s = state(`${e.dir}:${e.msg}`);
-    s.parity = Math.max(s.parity, e.parity_packets || 0);
-    const p = s.packets.get(e.pkt) || { dropped: false, retry: false };
-    if (e.retry) p.retry = true; else p.dropped = e.dropped;
-    s.packets.set(e.pkt, p);
-  } else if (e.type === "recover") {
-    state(`${otherSide(e.src)}→${e.src}:${e.msg}`).recover = e;
-  } else if (e.type === "deliver") {
-    state(`${otherSide(e.src)}→${e.src}:${e.msg}`).deliver = e;
+function boxes(m, state) {
+  const out = el("div", "boxes");
+  for (let i = 0; i < total(m); i++) {
+    const [cls, word] = state(i);
+    out.append(el("div", `box ${i >= dataCount(m) ? "spare" : ""} ${cls}`, el("b", "", label(m, i)), el("span", "", word)));
   }
+  return out;
 }
+
+// ---- the satellite of the title slide; packets really move along the two legs
+const NS = "http://www.w3.org/2000/svg";
+function svg(tag, attrs, ...kids) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); e.append(...kids); return e; }
+const FROM = [104, 226], SKY = [400, 52], TO = [696, 226];
+const between = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+function dish(x, flip) {
+  return svg("g", { transform: `translate(${x} 268) scale(${flip ? -1 : 1} 1)`, class: "solid" },
+    svg("path", { d: "M-9 2 H9 L17 32 H-17 Z" }), svg("path", { d: "M-36 0 A36 36 0 0 0 36 0 Z", transform: "translate(0 -22) rotate(42)" }));
+}
+const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const move = ([x, y]) => `translate(${x}px, ${y}px)`;
+// What is drawn is the end state; the animation only leads to it, so nothing depends on it finishing.
+const later = (e, frames, duration, delay = 0) => requestAnimationFrame(() => e.isConnected && e.animate(frames, { duration, delay, fill: "backwards" }));
+function parcel(name, color, wide) {
+  const num = svg("text", { class: "num", y: 5 }), w = wide ? 58 : 38; num.append(name);
+  return svg("g", {}, svg("rect", { x: -w / 2, y: -14, width: w, height: 28, fill: color }), num);
+}
+function scene(m, state) {
+  const names = [m.from, m.to], out = svg("svg", { viewBox: "0 0 800 336", role: "img", "aria-label": "Paketler uydu üzerinden gidiyor" },
+    svg("path", { class: "line", d: `M${FROM} L${between(FROM, SKY, .92)} M${between(SKY, TO, .08)} L${TO} M20 300 H780 M330 30 H470` }),
+    ...[322, 348, 428, 454].map((x) => svg("rect", { class: "clear", x, y: 13, width: 24, height: 34 })),
+    svg("rect", { class: "solid", x: 382, y: 6, width: 36, height: 48 }), dish(70, false), dish(730, true));
+  const left = svg("text", { x: 20, y: 326 }), right = svg("text", { x: 780, y: 326, "text-anchor": "end" });
+  left.append(NAMES[names[0]].who); right.append(NAMES[names[1]].who); out.append(left, right);
+  if (state === "ask") return askAgain(m, out);
+  const n = total(m), quiet = still() || m.played;
+  for (let i = 0; i < n; i++) {
+    const lost = state === "sent" && m.lost.has(i), g = parcel(label(m, i), i < dataCount(m) ? "var(--box)" : "var(--blue)");
+    const share = .2 + .66 * (n - 1 - i) / Math.max(1, n - 1);      // the first packet is the furthest
+    const end = state === "sent" ? between(SKY, TO, share) : between(FROM, SKY, .14 + .66 * (n - 1 - i) / Math.max(1, n - 1));
+    g.style.transform = move(end);
+    if (state === "sent" && !quiet) {
+      requestAnimationFrame(() => { const run = g.animate([{ transform: move(FROM), opacity: 0 }, { transform: move(between(FROM, SKY, .05)), opacity: 1, offset: .05 }, { transform: move(SKY), offset: .5 }, { transform: move(end) }],
+        { duration: 1900, delay: 260 * i, easing: "linear", fill: "backwards" });
+      if (lost) run.onfinish = () => g.classList.add("gone"); });
+    } else if (lost) g.classList.add("gone");
+    out.append(g);
+  }
+  if (state === "sent") m.played = true;
+  return out;
+}
+// ---- asking again: the request goes back over the satellite, then the packet comes the same way
+const TRIP = 1700;
+const resent = (m) => { const again = lostData(m).filter((i) => m.again.has(i)); return again.length ? again.slice(0, m.deliver.requested_packets) : lostData(m).slice(0, m.deliver.requested_packets); };
+function askAgain(m, out) {
+  const send = (g, from, to, delay) => {
+    const end = between(SKY, to, .74);
+    g.style.transform = move(end); out.append(g);
+    if (!still()) later(g, [{ transform: move(from), opacity: 0 }, { transform: move(between(from, SKY, .06)), opacity: 1, offset: .06 }, { transform: move(SKY), offset: .54 }, { transform: move(end), opacity: 1 }], TRIP, delay);
+  };
+  send(parcel("istek", "var(--blue)", true), TO, FROM, 300);
+  resent(m).forEach((i, k) => send(parcel(label(m, i), "var(--fill)"), FROM, between(TO, SKY, .22 * k), 300 + TRIP + 260 * k));
+  return out;
+}
+function refilled(m) {                             // the lost boxes stay dashed until the packet is back
+  const back = resent(m), rest = lostData(m).filter((i) => !back.includes(i));
+  const out = boxes(m, (i) => back.includes(i) ? ["one", "yeniden geldi"] : rest.includes(i) ? ["one", "hesaplandı"] : m.lost.has(i) ? ["lost", "kayıp"] : ["", "elinde"]);
+  if (!still()) [...out.children].forEach((box, i) => {
+    const at = 300 + 2 * TRIP + (rest.includes(i) ? 700 : 0);
+    if (!back.includes(i) && !rest.includes(i)) return;
+    const empty = { background: "#f5f2e9", color: "#62625d", outline: "2px dashed #171717", outlineOffset: "-2px" };
+    later(box.firstChild, [empty, { background: "#ad433c", color: "#f5f2e9", outline: "2px dashed transparent", outlineOffset: "-2px" }], 300, at);
+    later(box.lastChild, [{ opacity: 0 }, { opacity: 1 }], 300, at);
+  });
+  return out;
+}
+
+// ---- guessing: the gaps fill up one after the other, and only then it shows which guesses were wrong
+function guessed(m) {
+  const g = m.recover.guesses, count = Object.keys(g).length, fill = 2600, mark = fill + 1100, all = mark + 400;
+  let k = 0;
+  const box = text(m, (t, i) => {
+    if (!g[i]) return document.createTextNode(t);
+    const part = spaced(g[i][0].trim() ? g[i][0] : " ¶", g[i][2] ? "got" : "wrong"), word = part.querySelector("span"), at = (400 + (fill - 400) * k++ / count) / all;
+    const gap = { color: "transparent", outline: "1.5px dashed #171717", textDecorationColor: "transparent", fontWeight: 400 };
+    const plain = { color: "#171717", outline: "1.5px dashed transparent", textDecorationColor: "transparent", fontWeight: 400 };
+    if (!still()) later(word, [gap, { ...gap, offset: at }, { ...plain, offset: at + .02 }, { ...plain, offset: mark / all },
+      g[i][2] ? { color: "#d63b30", outline: "1.5px dashed transparent", fontWeight: 700 } : { color: "#62625d", outline: "1.5px dashed transparent", textDecorationColor: "#171717", fontWeight: 400 }], all);
+    return part;
+  });
+  return [box, (e) => { if (!still()) later(e, [{ opacity: 0 }, { opacity: 1 }], 400, mark); return e; }];
+}
+function around(m, x, letter) {
+  const box = el("div");
+  for (let i = Math.max(0, x - 3); i < Math.min(m.pieces.length, x + 4); i++) box.append(i === x ? spaced(m.pieces[i], "hole mark") : m.pieces[i]);
+  const mark = box.querySelector(".mark"); mark.textContent = ` ${letter} `; mark.style.color = "var(--red)"; mark.style.fontWeight = "700";
+  return box;
+}
+function bar(cls, name, ms, top, words) {
+  const i = el("i"); i.style.width = `${70 * ms / top}%`;
+  return el("div", "bar " + cls, name, el("div", "", i, words));
+}
+const CHOSEN = () => loss.loss === "selected" ? "Kayıp paketler bu demo için seçildi." : "Kayıplar rastgele.";
+
+// ---- the steps: name on the rail, title, what is drawn, small print
+const STEP = {
+  message: { word: "Mesaj", title: () => "Bir mesaj yola çıkacak", draw: (m) => split(
+    [say(`${NAMES[m.from].who}, ${NAMES[m.to].to} yazıyor. Aralarında yalnızca uydu var.`),
+     why("İki tarafta da birer yapay zekâ agent'ı var. Kendi aralarında İngilizce konuşuyorlar."),
+     why(coded(m) ? "Bu mesajda kodlar da var. Bir kod, etrafındaki kelimelerden tahmin edilemez." : "Amaç: mesajın bir kısmı yolda kaybolsa bile beklemeden tamamlamak.")],
+    head("Gönderilecek mesaj"), plainText(m)) },
+  split: { word: "Paketler", title: () => "Komşu kelimeler ayrı pakette", draw: (m) => split(
+    [say("Kelimeler, iskambil dağıtır gibi sırayla paketlere dağıtılır."),
+     why("Böylece bir paket kaybolursa büyük bir delik değil, küçük boşluklar oluşur. Boşlukların etrafı dolu kalır."),
+     why(`Y: yedek paket. Öteki paketlerden hesaplanır, kayıpları bulmaya yarar.`)],
+    head("Altındaki rakam, kelimenin gittiği paket"), dealt(m), boxes(m, (i) => [i === 0 ? "one" : "", i < dataCount(m) ? `${i + 1}. paket` : "yedek"])),
+    note: () => "Metnin yalnızca başı gösteriliyor. Uzun kelimeler ve ekler birden çok parçaya bölünebilir." },
+  send: { word: "Gönderim", title: (m) => !m.sent ? "Paketler uyduya gidiyor" : busy(m) ? "Paketler yolda" : m.lost.size ? `${m.lost.size} paket kayboldu` : "Bütün paketler ulaştı",
+    draw: (m) => {
+      const ready = m.sent && !busy(m);
+      return split(!ready
+        ? [say("Paketler sırayla yola çıkar."), why("Uydu hattı zayıf. Bazı paketler yolda kaybolur ve kimseye haber gelmez."), why(m.sent ? "Gönderiliyor…" : "Göndermek için kırmızı düğmeye basın.")]
+        : [say(m.lost.size ? `${m.lost.size} paket ${NAMES[m.to].to} hiç ulaşmadı.` : "Kayıp yok."),
+           why(m.lost.size ? "Alıcı, numaralara bakarak hangi paketlerin eksik olduğunu bilir." : "Metin doğrudan okunabilir."),
+           why(RECORDED ? "Bu gönderim gerçekten yapıldı ve kaydedildi. Çizim ağır çekimdir." : "Bu gönderim az önce gerçekten yapıldı. Çizim ağır çekimdir.")],
+        scene(m, ready ? "sent" : "ready"),
+        boxes(m, (i) => !ready ? ["", i < dataCount(m) ? `${i + 1}. paket` : "yedek"] : m.lost.has(i) ? ["lost", "kayıp"] : ["", "ulaştı"]));
+    }, note: CHOSEN },
+  gaps: { word: "Eksik metin", title: () => "Gelen metin eksik", draw: (m) => split(
+    [huge(String(RTT), "ms"), say("Kayıp paketleri yeniden istemek en az bu kadar bekletir."),
+     why("Sinyalin uyduya çıkıp dönmesi ve cevabın gelmesi için geçen süre."), why("Beklemeden tamamlayabilir miyiz?")],
+    head(`${NAMES[m.to].of} elindeki metin`), gaps(m), el("div", "key", `Kesikli kutu: eksik parça. ${m.pieces.length} parçanın ${holes(m).size} tanesi eksik.`)),
+    note: () => "600 ms, bu demodaki GEO uydu varsayımıdır." },
+  guess: { word: "Tahmin", title: () => "Model boşlukları tahmin ediyor", draw: (m) => {
+    const g = m.recover.guesses, all = Object.values(g), right = all.filter((x) => x[2]).length;
+    const [filling, after] = guessed(m);
+    return split([say(m.index ? "Model, boşlukların etrafındaki kelimelere ve önceki mesajlara bakar." : "Model, boşlukların etrafındaki kelimelere bakar."),
+      after(huge(`${right}/${all.length}`)), after(why("İlk tahminde doğru bilinen parça.")),
+      after(why(right < all.length ? "Metin akıcı ama yer yer yanlış. Bu yüzden tek başına tahmine güvenilmez." : "Bu kez hepsi doğru. Ama alıcı bunu henüz bilmiyor, kontrol etmesi gerekir."))],
+      head("Modelin ilk tahmini", true), filling,
+      after(el("div", "key", el("span", "", el("span", "got", "Kırmızı"), ": doğru tahmin"), el("span", "", el("span", "wrong", "Üstü çizili"), ": yanlış tahmin"))));
+  }, note: () => "Hangi tahminin yanlış olduğu burada sonradan işaretlendi. Alıcı bu anda bilmiyor." },
+  fix: { word: "Düzeltme", title: () => "Yedek paket tahmini düzeltiyor", draw: (m) => {
+    const q = m.recover.pair, body = el("tbody");
+    q.rows.forEach((r) => body.append(el("tr", r.right ? "right" : "", el("td", "mono", show(r.easy)), el("td", "mono", show(r.hard)), el("td", "", percent(r.p)))));
+    const first = q.rows.find((r) => r.first);
+    return split([say("Yedek paket, iki boşluğu birbirine bağlar: birini bilen ötekini hesaplar."),
+      why(`Model tek başına ② için “${show(first.hard)}” derdi. Ama o zaman ① için “${show(first.easy)}” çıkıyor ve metne uymuyor.`),
+      why(`Birlikte en iyi uyan çift: “${show(q.rows[0].easy)}” ve “${show(q.rows[0].hard)}”.`),
+      isCode(q.rows[0].hard) ? why("② bir kodun parçası. Model onu ilk tahminde bilemedi, denklem hesapladı.") : ""],
+      el("div", "context", around(m, q.easy, "①"), around(m, q.hard, "②")),
+      el("div", "tie", el("span", "", "yedek paketin denklemi")),
+      el("div", "end", el("table", "", el("thead", "", el("tr", "", el("th", "", "① ise"), el("th", "", "② şu olur"), el("th", "", "Birlikte uyma"))), body)));
+  }, note: () => "Boşluklardan yalnızca ikisi gösteriliyor, etrafındaki kelimeler kolay okunsun diye dolduruldu." },
+  restore: { word: "Hesaplama", title: () => "Yedek paket tek başına yetti", draw: (m) => split(
+    [say("Kayıp azsa eksik parçalar kesin olarak hesaplanır."), why("Kaybolan paket sayısı gelen yedek sayısını geçmedi. Modele gerek kalmadı.")],
+    head("Hesaplanan metin", true), solved(m)) },
+  check: { word: "Kontrol", title: () => "Son sözü hash söylüyor", draw: (m) => split(
+    [say("Hash, metnin parmak izidir. Tek harf değişse başka bir değer çıkar."),
+     why("Alıcı, tamamladığı metnin hash'ini hesaplar ve gönderenin hash'iyle karşılaştırır."),
+     why("Tutmazsa sıradaki aday denenir. Tutmadan hiçbir metin teslim edilmez.")],
+    el("div", "prints", el("span", "", "Gönderenin"), el("b", "", m.hash.join(" ")), el("span", "", "Alıcının"), el("b", "", m.hash.join(" ")), el("span", "ok", "✓ Aynı")),
+    head("Doğrulanan metin", true), solved(m)),
+    note: () => "Hash da paketlerin içinde gider. Kaybolan kısmı yedek paketin denklemiyle kontrol edilir." },
+  ask: { word: "Yeniden iste", title: () => "Emin değilse uydurmuyor", draw: (m) => split(
+    [say(m.recover ? "Model doğru metni bulamadı." : "Bu kadar eksikle model denenmez."),
+     why(m.recover ? "Eksik bir kod, denklemdeki eşi tahmin edilebilirse hesaplanır. Burada çok kod var, bazılarının eşi de bilinmiyor." : "Kontrol edecek yeterli bilgi yok."),
+     why(`${NAMES[m.to].who} eksik paketi ister. İstek uyduya çıkıp iner, paket aynı yoldan geri gelir: en az ${RTT} ms.`),
+     lostData(m).length > resent(m).length ? why("Yalnızca yetecek kadarı istenir. Kalan eksik, yedek paketle hesaplanır.") : ""],
+    scene(m, "ask"), refilled(m)),
+    note: () => "Çizim ağır çekimdir. İsteğe NACK denir. Gönderen, cevap gecikince bir paketi kendiliğinden de yineler; hangisi önce ulaşırsa o kullanılır." },
+  done: { word: "Sonuç", title: (m) => !m.deliver ? "Mesaj teslim edilemedi" : m.deliver.requests ? "Geç ama doğru" : "Mesaj tamam", draw: (m) => {
+    if (!m.deliver) return split([say("Yanlış bir metin de teslim edilmedi.")]);
+    const ms = Math.round(m.deliver.ms), asked = m.deliver.requests > 0, top = Math.max(ms, RTT);
+    if (!m.lost.size) return split([huge(number(ms), "ms", true), say("Hiçbir paket kaybolmadı.")], head("Teslim edilen metin"), plainText(m));
+    if (asked) return split([huge(number(ms), "ms"), say("Bu kez paket yeniden istendi."),
+      why("Yeniden istemek gerekince bizim yöntem zaman kazandırmaz. Metin yine de harfi harfine doğru.")], head("Teslim edilen metin"), plainText(m));
+    const n = lostData(m).length, by = m.recover && m.recover.ok ? "Model" : "Yedek paket";
+    return split([huge(number(ms), "ms", true), say(`${by} eksikleri yerinde tamamladı. Hiçbir şey yeniden istenmedi.`),
+      why(`Yalnızca yeniden isteyen bir yöntem, kayıp ${n} paketi göndericiden yeniden beklerdi. Hepsini tek seferde istese bile en az ${RTT} ms.`),
+      ms >= RTT ? why("Bu bilgisayarda model yavaş kaldı, süre kazancı olmadı.") : ""],
+      bar("this", "Bizim yöntem (CART + FEC): bu mesajın süresi", ms, top, `${number(ms)} ms`),
+      bar("", `Karşılaştırma: kayıp ${n} paketi yeniden isteyen yöntem`, RTT, top, `en az ${RTT} ms`));
+  }, note: (m) => "Süre bu gösterimden, ilk paketin ulaşmasından itibaren." + (m.deliver && !m.deliver.requests && m.lost.size ? " Alttaki ölçülmedi: bir gidiş-dönüşün en kısa süresi." : "") },
+};
+function stepsOf(m) {
+  const first = ["message", "split", "send"];
+  if (!m.sent || !known(m)) return first;
+  const asked = m.deliver && m.deliver.requests > 0;
+  if (!lostData(m).length && !asked) return [...first, "done"];
+  const out = [...first, "gaps"];
+  if (m.recover && Object.keys(m.recover.guesses).length) out.push("guess");
+  if (m.recover && m.recover.ok) { if (m.recover.pair) out.push("fix"); out.push("check"); }
+  else if (!asked && m.deliver) out.push("restore", "check");
+  if (asked) out.push("ask");
+  return [...out, "done"];
+}
+const isSend = (step) => step === "send";
 
 function render() {
-  $("mode").textContent = `Kayıp: ${lossMode === "selected" ? "seçilmiş" : "rastgele"} ⇄`;
-  // Counted from the stored states, so the order in which events arrive does not matter.
-  let parity = 0, model = 0, request = 0;
-  for (const m of messages.values()) {
-    if (!m.deliver) continue;
-    const lost = [...m.packets.values()].some((p) => p.dropped);
-    if (m.deliver.requests > 0) request += 1;
-    else if (m.recover) model += 1;
-    else if (lost) parity += 1;
+  const m = messages[at.m];
+  if (m) at.s = Math.min(at.s, stepsOf(m).length - 1);
+  if (!changed(m)) return;
+  if (!m) {
+    $("title").textContent = "CART";
+    $("stage").replaceChildren(split([say("Kaybolan paketi yeniden istemeden tamamlamak."), why(RECORDED ? "Kayıt yükleniyor." : "Model yükleniyor. Yaklaşık yarım dakika sürer, sayfa kendiliğinden başlar.")],
+      scene({ from: "A", to: "B", packets: [[], [], []], parity: 1, lost: new Set([1]), played: true }, "sent")));
+    $("next").disabled = $("back").disabled = true;
+    return;
   }
-  $("count").textContent = `gönderilen ${sentCount} · yedekle ${parity} · modelle ${model} · yeniden istenen ${request}`;
-  if (!current) return;
-  const [dir] = current.split(":");
-  const s = state(current);
-  $("agentA").classList.toggle("active", dir.startsWith("A"));
-  $("agentB").classList.toggle("active", dir.startsWith("B"));
-  $("arrow").textContent = dir.startsWith("A") ? "──────────────▶" : "◀──────────────";
-  $("info").textContent = `uydu hattı · RTT 600 ms · 26 kbps · ${lossMode === "selected" ? "seçilmiş kayıp" : "rastgele kayıp"}`;
-
-  const strip = $("strip"); strip.replaceChildren();
-  const numbers = [...s.packets.keys()].sort((a, b) => a - b);
-  const last = numbers.length ? numbers[numbers.length - 1] : -1;
-  for (const n of numbers) {
-    const p = s.packets.get(n);
-    const isParity = s.parity > 0 && n > last - s.parity;
-    const cls = "pkt" + (p.dropped ? " dropped" : isParity ? " parity" : "") + (p.retry ? " retry" : "");
-    strip.append(el("span", cls, (isParity ? "yedek" : String(n + 1)) + (p.dropped ? " ✕" : "")));
-  }
-
-  const gaps = $("gaps"); gaps.replaceChildren();
-  const dropped = numbers.filter((n) => s.packets.get(n).dropped).length;
-  if (s.recover) {
-    $("gapsLabel").textContent = `Gelen (${dropped} paket eksik)`;
-    let text = "";
-    for (const seg of s.recover.segments) text += seg === null ? " ___" : seg;
-    gaps.textContent = text.replace(/(___\s*)+/g, "___ ").trim();
-  } else if (s.deliver) {
-    $("gapsLabel").textContent = "Gelen";
-    gaps.textContent = dropped === 0 ? "eksik yok" : s.deliver.requests > 0 ? `${dropped} paket eksik: yeniden istendi` : `${dropped} paket eksik: yedek paket tek başına tamamladı`;
-  } else {
-    $("gapsLabel").textContent = "Gelen";
-    gaps.textContent = "…";
-  }
-
-  const done = $("done"); done.replaceChildren();
-  const chips = $("chips"); chips.replaceChildren();
-  if (s.deliver) {
-    const rec = new Set(s.deliver.recovered);
-    s.deliver.segments.forEach((seg, i) => done.append(rec.has(i) ? el("span", "rec", seg) : document.createTextNode(seg)));
-    if (s.recover && s.recover.guess) {
-      for (const [pos, guess] of Object.entries(s.recover.guess)) {
-        const final = s.recover.final[Number(pos)];
-        chips.append(el("span", "chip fix", `model "${guess.trim()}" dedi → yedek düzeltti: "${final.trim()}"`));
-      }
-      if (s.recover.more_fixes > 0) chips.append(el("span", "chip fix", `+${s.recover.more_fixes} kelime daha düzeltildi`));
-    }
-    chips.append(el("span", "chip ok", "✓ hash tuttu, teslim edildi"));
-    chips.append(el("span", "chip" + (s.deliver.requests > 0 ? " req" : ""),
-      `${Math.round(s.deliver.ms)} ms · ` + (s.deliver.requests > 0 ? "yeniden istendi" : "yeniden istemeden")));
-  } else {
-    done.textContent = "…";
-  }
+  const steps = stepsOf(m), name = steps[at.s], step = STEP[name], open = !m.sent || !known(m);
+  $("title").textContent = step.title(m);
+  $("stage").replaceChildren(step.draw(m));
+  $("note").textContent = step.note ? step.note(m) : RECORDED ? "Gerçek bir koşunun kaydı: iki agent bir Mac'te UDP üzerinden konuştu. Uydu gecikmesi ve kayıplar taklit edildi."
+    : "Canlı: iki agent bu bilgisayarda UDP üzerinden konuşuyor. Uydu gecikmesi ve kayıplar taklit ediliyor.";
+  $("who").textContent = `${RECORDED ? "Kayıt · " : ""}Mesaj ${m.index + 1} / ${m.total}`;
+  const rail = open ? [...steps, "gaps", "guess", "fix", "check", "done"] : steps;     // the usual way on; not known before sending
+  $("steps").replaceChildren(...rail.map((s, i) => {
+    const b = el("button", "", `${i + 1}  ${STEP[s].word}`);
+    b.onclick = () => go(at.m, i); b.disabled = busy(m) || i >= steps.length;
+    if (i === at.s) b.setAttribute("aria-current", "step");
+    return el("li", i === at.s ? "now" : i < at.s ? "done" : "", b);
+  }));
+  const last = at.s === steps.length - 1, final = at.m === messages.length - 1, end = m.index + 1 === m.total, send = isSend(name) && !m.sent;
+  $("back").disabled = busy(m) || (at.m === 0 && at.s === 0);
+  $("next").classList.toggle("send", send);
+  $("next").textContent = busy(m) ? "Gönderiliyor" : send ? "Gönder" : last && !open ? (end ? "Başa dön" : "Sıradaki mesaj") : "İleri";
+  $("next").disabled = busy(m) || (last && !open && final && !end);
 }
-
-const source = new EventSource("/events");
-// The server replays every event on (re)connect: start from a clean state each time.
-source.onopen = () => { messages.clear(); current = null; sentCount = 0; };
-source.onmessage = (m) => { handle(JSON.parse(m.data)); render(); };
-source.onerror = () => { $("info").textContent = "bağlantı koptu, yeniden deneniyor…"; };
-const post = (body) => fetch("/control", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-$("next").onclick = () => post({ cmd: "next" });
-$("mode").onclick = () => post({ cmd: "loss", mode: lossMode === "selected" ? "random" : "selected" });
-render();
 </script>
 </body>
 </html>

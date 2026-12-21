@@ -298,7 +298,12 @@ Bu iş, Sionna A'ya eklendiği için A'dan B'ye kaydırıldı (onaylandı).
 - **Komut:** `.venv/bin/python -m cart.udp.demo` (dört süreci açar, model yüklenince adresi yazar, Ctrl-C hepsini kapatır; internet gerekmez).
 - **Sonuç (21 Aralık 2026, Melik'in M3 Mac'i, pilde):** `iot-03`, 12 mesaj, iki tam prova: hepsi doğru teslim, ikisinde de 7'si yeniden istemeden. İlk 5 mesaj (kayıtlı prova): 276, 502, 365, 1.355 (yeniden istendi), 374 ms. Gösterimdir, ölçüm değildir.
 - **Provada bulunup düzeltilenler:** (1) GPU birkaç saniye boş kalınca ilk çağrı yavaşlıyordu (ilk mesaj 970 ms); `--warm` boşta küçük bir girdi çalıştırır, tahminleri değiştirmez. (2) Sunucu 120 saniyeden uzun konuşursa bekleyen agent kapanıyordu; `--step` ile artık süre sınırı yok.
-- **Konuşma seçimi:** 20 IoT konuşması aynı kayıpla denendi, ilk 8 mesajda en çok kurtarma `iot-03`'te (5). Sunumda kaybın ve örneğin seçildiği söylenir.
+- **Demo ekranı (karar, 21 Aralık 2026, Melik):** B8b'deki tek ekranlık görünümün yerini aldı. Türkçe ve sunumun tarzında (krem zemin; koyu kutu paket, mavi yedek, kesikli çerçeve kayıp, kırmızı modelin kurtardığı). Canlı demo yalnızca sunum bilgisayarında açılır. Mesaj başına 8 adım: mesaj, paketler, gönderim, eksik metin, tahmin, düzeltme, kontrol, sonuç. Model bulamazsa "yeniden iste". Gönderim, tahmin ve yeniden isteme adımları ağır çekim animasyonludur. Agent mesajları İngilizce kalır, çünkü model İngilizce.
+  - **Konuşma:** `src/cart/udp/simple_talk.json`, demo için yazılmış sade mesajlar (kurgu, deneylerde kullanılmaz). 4 mesaj: 1. düz metin, 2. içinde iki kod olan metin (kurtarılır), 3. çok kodlu metin (model bulamaz, yeniden istenir), 4. düz metin. Örnekler bunun için seçildi. Kaybolan paketler 1 ve 2.
+  - **Herkese açık kopya (karar, 21 Aralık 2026, Melik):** https://cart.melik.dev, Cloudflare Workers. Model orada çalışamadığı için gerçek bir koşunun kaydını (`site/recording.json`) oynatır ve sayfada "Kayıt" yazar. Yayınlama: `python -m cart.udp.site`, sonra `site/` içinde `npx wrangler deploy`. Konuşma değişirse kayıt yenilenmeli (test bunu denetler).
+  - **Ayrıntılı sayfa:** `http://127.0.0.1:8080/details`, aynı koşuyu 11 teknik adımda gösterir (denklem, arama turları, hash). Soru gelirse açılır.
+  - Veriyi `src/cart/udp/explain.py` üretir: `TracingRecoverer` protokolü yalnızca izler, sonucu değiştirmez (test edildi).
+- **Eski konuşma (`--script iot-03 --drop 1,2`):** 20 IoT konuşması aynı kayıpla denendi, ilk 8 mesajda en çok kurtarma `iot-03`'te (5). Sunumda kaybın ve örneğin seçildiği söylenir.
 
 ### B'nin rapor bölümleri
 LM ile kurtarma, veri seti, deney sonuçları ve tartışma.

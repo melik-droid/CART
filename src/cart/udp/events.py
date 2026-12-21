@@ -15,6 +15,8 @@ class Reporter:
         self.src = src
         self.viewer = viewer
         self._sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM) if viewer else None
+        if self._sock is not None:  # macOS sends at most 9 KB per datagram without this
+            self._sock.setsockopt(socket.SOL_SOCKET, socket.SO_SNDBUF, 65535)
 
     def emit(self, type: str, **fields) -> None:
         if self._sock is None:

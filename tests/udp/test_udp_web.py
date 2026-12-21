@@ -80,11 +80,15 @@ def test_control_is_forwarded():
         ws.stop()
 
 
-def test_page_served():
+def test_pages_served_in_turkish():
     ws, http, _ = server()
     try:
-        page = urllib.request.urlopen(f"http://127.0.0.1:{http}/", timeout=3).read().decode()
-        assert "Sonraki mesaj" in page and "EventSource" in page and "innerHTML" not in page
+        for path, needed in (("", "demo.js"), ("details", "demo.js"), ("demo.js", "EventSource")):
+            page = urllib.request.urlopen(f"http://127.0.0.1:{http}/{path}", timeout=3).read().decode()
+            assert needed in page and "innerHTML" not in page
+            assert "yedek" in page
+            if path != "demo.js":
+                assert '<html lang="tr">' in page
     finally:
         ws.stop()
 

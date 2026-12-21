@@ -16,7 +16,12 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-PAGE = Path(__file__).with_name("web_page.html")
+HERE = Path(__file__).parent
+FILES = {  # path -> file, type. The first page is for everybody, /details explains every number
+    "/": (HERE / "web_page.html", "text/html"),
+    "/details": (HERE / "web_details.html", "text/html"),
+    "/demo.js": (HERE / "web_demo.js", "text/javascript"),
+}
 ADDR = "127.0.0.1"
 
 
@@ -104,10 +109,11 @@ class WebServer:
                 pass
 
             def do_GET(self) -> None:
-                if self.path == "/":
-                    body = PAGE.read_bytes()
+                if self.path in FILES:
+                    file, kind = FILES[self.path]
+                    body = file.read_bytes()
                     self.send_response(200)
-                    self.send_header("Content-Type", "text/html; charset=utf-8")
+                    self.send_header("Content-Type", f"{kind}; charset=utf-8")
                     self.send_header("Content-Length", str(len(body)))
                     self.end_headers()
                     self.wfile.write(body)
@@ -157,7 +163,7 @@ def main(argv=None) -> None:
     a = p.parse_args(argv)
     ws = WebServer(a.http, a.events, {"A": (ADDR, a.a), "B": (ADDR, a.b), "proxy": (ADDR, a.proxy)})
     ws.start()
-    print(f"demo ekranı: http://{ADDR}:{a.http}/", flush=True)
+    print(f"demo page: http://{ADDR}:{a.http}/", flush=True)
     try:
         threading.Event().wait()
     except KeyboardInterrupt:

@@ -69,6 +69,8 @@ En yeni kayıt en üstte.
 
 | Tarih | Kim | Ne oldu? |
 |---|---|---|
+| 21 Aralık 2026 | Melik | Demonun kayıt sürümü yayında: https://cart.melik.dev (`GOREV_DAGILIMI.md` B11). |
+| 21 Aralık 2026 | Melik | Demo sayfası yenilendi: Türkçe, sunumun tarzında, sade konuşma, mesaj başına 8 açıklamalı adım; teknik ayrıntı `/details` sayfasında (`GOREV_DAGILIMI.md` B11). Yedek kayıt eski ekranla çekilmişti, yeniden çekilmeli. |
 | 21 Aralık 2026 | Alperen | Sunumun ikinci sürümü (`CART_Sunum_v2`, 17 slayt): interleaving ve kullanım senaryoları eklendi, süre 25 dakika. Interleaving için tek mesajlık ek ölçüm: aynı 2 paket kaybolunca modelin ilk tahmini dağıtılmış halde 52/69, sıralı halde 11/72 doğru (`sunum/kaynak/dagitim.txt`; gösterim, rapora girmez). |
 | 21 Aralık 2026 | Alperen | A11 bitti: 15 slaytlık Türkçe sunum, PDF ve konuşmacı notları `sunum/` içinde. Sonuç sayıları DENEY_5 ve DENEY_6'dan; 3, 5, 7 ve 8. slaytlardaki örnek `sunum/kaynak/ornek.py` ile gerçek modelden üretildi. |
 | 21 Aralık 2026 | Alperen | Birleşmeden kalanlar temizlendi: 85 B açık sorusu (A10'da cevaplandı) ve biten B9, B10 notları silindi. |
